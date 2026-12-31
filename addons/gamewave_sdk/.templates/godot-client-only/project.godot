@@ -23,6 +23,7 @@ renderer/rendering_method="gl_compatibility"
 
 [platform_sdk]
 game_id="gamewave-local"
+mode="single"
 web_host_profile="standard"
 
 [gui]

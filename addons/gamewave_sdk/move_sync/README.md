@@ -97,8 +97,22 @@ After three consecutive local ENet drops the next four ordinary packets
 can also cover the preceding sample in case it was lost in transit.
 Overlapping bursts retain the earlier start. When confirmed state trails
 the simulation by eight ticks or more, input history can extend back to
-that state without shortening a local repair. An existing recovery request carrying input
-uses the same window so it can safely arrive first. The sender reads only
+that state without shortening a local repair. Each Character starts a
+playable run with 800 bytes and earns 24 per subsequent input tick.
+Only extra field values selected because of state lag spend this credit.
+The ordinary pool holds 800 bytes. Up to eight unused refills (192 bytes)
+can carry over for recent actions costing at least 24 bytes per sample.
+Such inputs defer repeated held prefixes during lag. A new run clears
+the carry. Neither the initial credit nor the per-packet limit increases.
+
+When changes compete, the sender prefers the oldest affordable change
+within the latest ten ticks and includes all newer samples. A single
+change can still reach farther back. A funded overlapping local repair
+can include the full history. The sender remembers omitted samples for
+a bounded retry after catch-up. A short gap can still exceed the available
+credit, packet size or replay horizon, particularly with wide inputs.
+An existing
+recovery request can reuse that tick's reservation. The sender reads only
 consecutive recorded inputs for this Character and link. Each extension
 is limited to 40 ticks and 800 bytes of encoded field values. Wide schemas
 keep at least their normal redundancy. Tick jumps, a new link, a closed

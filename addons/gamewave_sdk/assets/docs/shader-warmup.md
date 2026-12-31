@@ -59,7 +59,11 @@ delivers warmup orchestration improvements uniformly.
    setting `summary.rd_async_prewarm = true`) with two-phase drain confirmation and transparent fallback
    on older engines. Compatibility (GLES3 / WebGL2)
    starts at `2` proxies per frame (`gles3_batch_size`) to prevent synchronous
-   `glLinkProgram` freezes and ANRs. On GLES3, ARM Mali RD, and Metal RD, once
+   `glLinkProgram` freezes and ANRs; when non-blocking async GLES3 prewarm is
+   supported, submission defaults to `gles3_async_batch_size` (`16` on desktop /
+   `8` on mobile and Web via `GameWaveShaderWarmup.default_gles3_async_batch_size()`),
+   throttled by `gles3_async_max_pending` (`32` on desktop / `16` on mobile and Web
+   via `GameWaveShaderWarmup.default_gles3_async_max_pending()`). On GLES3, ARM Mali RD, and Metal RD, once
    a batch completes in under `warm_hit_threshold_ms` (`25 ms`, driver cache hit),
    batch size automatically accelerates to `warm_batch_size` (default `24`) and steps
    back down if a later cold batch exceeds `warm_slow_backoff_ms` (`40 ms`).

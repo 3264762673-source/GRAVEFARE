@@ -31,7 +31,10 @@ Client errors are collected independently of session metrics; see the
 
 ## Automatic session telemetry
 
-The SDK starts this module for you. Whichever entry point begins a session —
+For [client-only launches](../docs/client-only.md#performance-monitoring), the
+SDK owns one observer across scene changes and ends it on shutdown.
+
+For multiplayer, whichever entry point begins a session —
 `GameSession.start()` or `MoveSync` when a game drives it directly — calls
 `SessionMetrics.ensure(host)`, which creates the monitoring node, feeds frame
 time, the RTT netfox measures and the synchronization observations of the active

@@ -1251,7 +1251,8 @@ func _on_platform_game_started(value: Dictionary) -> void:
 	if _state == STATE_READY:
 		# Ignore duplicate readiness for this admission.
 		return
-	if GameSessionContext.from_wire(value) == null:
+	var started_context := GameSessionContext.from_wire(value)
+	if started_context == null:
 		_fail_from({"error": {"code": "RESULT_INVALID", "message": "Game session context has invalid typed fields"}})
 		return
 	var resumed := _recovering
@@ -1268,6 +1269,8 @@ func _on_platform_game_started(value: Dictionary) -> void:
 		_stop_sync()
 		if _closed or is_terminal() or epoch != _readiness_epoch:
 			return
+	if _current == self and is_instance_valid(_sync) and MoveSync.instance() == _sync and _sync.has_method("_set_diagnostic_tags"):
+		_sync._set_diagnostic_tags(_diagnostic_tags(started_context))
 	# This is a connection milestone. Admission was requested, not confirmed.
 	if _state in [STATE_IDLE, STATE_JOIN_REQUEST]:
 		_apply_connect_status("transport_connecting", _connect_revision + 1)
@@ -1372,6 +1375,16 @@ func _on_platform_world_transfer_changed(state: String, reason: String) -> void:
 		# Retain RPC paths until the old connection is actually retired. Packets
 		# already in flight cannot turn a suspended player back into gameplay.
 		if is_instance_valid(_sync) and _sync.has_method("_freeze_for_close"):
+			if _current == self and MoveSync.instance() == _sync and _sync.has_method("_finish_session_metrics"):
+				# Capture before the old peer loses its counters or the platform
+				# switches context. A final listener may close or replace us.
+				var lifetime := weakref(self)
+				var retiring := _sync
+				var epoch := _readiness_epoch
+				retiring._finish_session_metrics()
+				if lifetime.get_ref() == null or _closed or _current != self or epoch != _readiness_epoch \
+						or not is_instance_valid(retiring) or retiring != _sync or MoveSync.instance() != retiring:
+					return
 			_freeze_for_close()
 		else:
 			_stop_sync()
@@ -1695,6 +1708,11 @@ func _record_sync_health(previous: String, current: String) -> void:
 	metrics.monitoring().track.call_deferred("gamewave.sync_stalled" if current == SYNC_HEALTH_STALLED else "gamewave.sync_recovered", payload)
 
 
+func _diagnostic_tags(identity: GameSessionContext) -> Dictionary:
+	return {"game_id": identity.game_id, "session_id": identity.session_id,
+		"world_shard_id": identity.world_shard_id, "runtime_id": identity.runtime_id}
+
+
 func _start_sync() -> void:
 	if _closed or is_terminal() or is_instance_valid(_sync) or _player_scene == null or not is_instance_valid(_host):
 		return
@@ -1719,11 +1737,9 @@ func _start_sync() -> void:
 		telemetry_options["prediction_turn_stop_smoothing"] = true
 	if _prediction_history_seconds > 0.0:
 		telemetry_options["prediction_history_seconds"] = _prediction_history_seconds
-	var diagnostic_context := context()
-	if diagnostic_context != null:
-		telemetry_options["diagnostic_tags"] = {"game_id": diagnostic_context.game_id,
-			"session_id": diagnostic_context.session_id, "world_shard_id": diagnostic_context.world_shard_id,
-			"runtime_id": diagnostic_context.runtime_id}
+	# Peer installation can precede game_started. The retained context belongs
+	# to recovery until the new connection publishes its own identity.
+	telemetry_options["diagnostic_tags"] = _diagnostic_tags(context() if _connection_started else GameSessionContext.new())
 	var platform := _host.get_node_or_null("/root/Platform")
 	var scope := {"game_session_id": str(_entry_options.get("session_id", ""))}
 	var telemetry: Object = platform.get("telemetry") if platform != null else null

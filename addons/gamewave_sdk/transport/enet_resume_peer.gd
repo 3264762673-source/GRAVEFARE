@@ -30,6 +30,9 @@ class Packet extends RefCounted:
 class Route extends RefCounted:
 	var physical: int
 	var enabled := false
+	# The server frames DATA behind OFFER immediately. Only a client that
+	# demonstrated support can recover after losing this physical binding.
+	var offer_pending := false
 	var on_unreachable_timeout: Callable
 	var recovery_ms := 0
 	var owns_session: Callable
@@ -156,15 +159,22 @@ func _attach(id: int) -> void:
 func _disconnected(physical: int, source_id: int) -> void:
 	if _closed or _native == null or _native.get_instance_id() != source_id: return
 	_pending.erase(physical)
+	_detach(physical, false)
+
+# Native loss and a failed sequenced write must make the same decision.
+func _detach(physical: int, disconnect: bool) -> void:
 	var id: int = _logical.get(physical, 0)
 	if id == 0: return
 	_logical.erase(physical)
 	var route := _routes[id]
 	route.physical = 0
+	if disconnect and _native != null and _native.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+		_native.disconnect_peer(physical, true)
+		if _routes.get(id) != route: return
 	if not _server:
 		_route_bound_ms = -1
 		if not _recovering and _probe_until == 0: _recovery_pause_ms = 0
-	if not route.enabled or _leaving:
+	if not route.enabled or _leaving or (route.offer_pending and not _departures.has(id)):
 		_retire(id, false)
 
 func _is_unreachable(route: Route, now: int) -> bool:
@@ -210,6 +220,7 @@ func _enable_resume(id: int, on_unreachable_timeout := Callable(), recovery_ms :
 	route.recovery_ms = recovery_ms
 	route.owns_session = owns_session
 	route.enabled = _send(route.physical, _frame(Frame.OFFER, id)) == OK
+	route.offer_pending = route.enabled
 	route.seen = Time.get_ticks_msec()
 
 func _frame(kind: int, value := 0, ack := 0, payload := PackedByteArray()) -> PackedByteArray:
@@ -356,7 +367,8 @@ func _tick_client(now: int) -> void:
 		# unanswered, or a late poll leaves only one interval before recovery.
 		var missed := route.seen < _next_ping - PING_MS
 		var last_chance := now - route.seen >= SILENCE_MS - PING_MS
-		var mode := MultiplayerPeer.TRANSFER_MODE_RELIABLE if missed or last_chance else MultiplayerPeer.TRANSFER_MODE_UNRELIABLE
+		var first_offer := route.generation == 0 and _next_ping == 0
+		var mode := MultiplayerPeer.TRANSFER_MODE_RELIABLE if first_offer or missed or last_chance else MultiplayerPeer.TRANSFER_MODE_UNRELIABLE
 		_next_ping = now + PING_MS
 		_send(1, _frame(Frame.PING, route.generation, route.received), mode)
 
@@ -430,6 +442,10 @@ func _receive(physical: int, bytes: PackedByteArray, mode: MultiplayerPeer.Trans
 		var ack := bytes.decode_u32(9)
 		if not _server and bytes[4] == Frame.OFFER and not route.enabled and value == _unique:
 			route.seen = Time.get_ticks_msec()
+			# A buffered OFFER can predate a long stall. Let this poll use the
+			# existing bounded probe instead of starting a new silence window.
+			if _last_poll_ms >= 0 and route.seen - _last_poll_ms >= SILENCE_MS:
+				route.seen = _last_poll_ms
 			route.enabled = true
 			return
 		if not route.enabled: return
@@ -438,7 +454,8 @@ func _receive(physical: int, bytes: PackedByteArray, mode: MultiplayerPeer.Trans
 				if _server: _departures[id] = route
 				return
 			Frame.PING, Frame.PONG:
-				if _server != (bytes[4] == Frame.PING) or value != route.generation or not route.acknowledge(ack): return
+				if bytes.size() != HEADER or _server != (bytes[4] == Frame.PING) or value != route.generation or not route.acknowledge(ack): return
+				route.offer_pending = false
 				route.awaiting_confirmation = false
 				route.seen = Time.get_ticks_msec()
 				if not _server and _probe_until != 0:
@@ -456,6 +473,8 @@ func _receive(physical: int, bytes: PackedByteArray, mode: MultiplayerPeer.Trans
 				return
 			Frame.DATA:
 				if mode != MultiplayerPeer.TRANSFER_MODE_RELIABLE or value != route.received + 1 or ack > 255 or bytes.size() == HEADER: return
+				# Older clients may lose their first best-effort PING.
+				route.offer_pending = false
 				# The client only replays after ACCEPT. This confirms the new
 				# path even if its first unreliable PING was lost.
 				if route.awaiting_confirmation:
@@ -514,6 +533,7 @@ func _handoff(physical: int, candidate: Candidate, bytes: PackedByteArray) -> vo
 	route.physical = physical
 	_logical[physical] = id
 	route.generation = generation
+	route.offer_pending = false
 	route.next_reliable_pong = 0
 	# Issuing ACCEPT alone does not establish a working return path.
 	route.handoff_until = candidate.expires
@@ -528,11 +548,8 @@ func _write_reliable(route: Route, bytes: PackedByteArray) -> bool:
 	var physical := route.physical
 	if physical == 0: return false
 	if _send(physical, bytes) == OK: return true
-	if route.physical == physical:
-		route.physical = 0
-		_logical.erase(physical)
-		if _native != null and _native.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
-			_native.disconnect_peer(physical, true)
+	if route.physical == physical and _routes.get(_logical.get(physical, 0)) == route:
+		_detach(physical, true)
 	return false
 
 func _replay(route: Route) -> void:
@@ -566,6 +583,9 @@ func _put_packet_script(bytes: PackedByteArray) -> Error:
 			"unreachable": unreachable,
 			"leaving": _departures.has(id) if _server else _leaving,
 		})
+		# LEAVE already scheduled retirement in _poll. Even with queued == 0,
+		# the composite may still be dispatching this player's final actions.
+		if _departures.has(id): return ERR_OUT_OF_MEMORY
 		if _server: _prepare_session_timeout(id, now)
 		if _routes.get(id) == route: _retire(id, true)
 		return ERR_OUT_OF_MEMORY
@@ -573,7 +593,8 @@ func _put_packet_script(bytes: PackedByteArray) -> Error:
 	route.sent += 1
 	route.retained += frame.size()
 	route.backlog.append(frame)
-	_write_reliable(route, frame)
+	if not _write_reliable(route, frame) and _routes.get(id) != route:
+		return ERR_CONNECTION_ERROR
 	return OK
 
 func _unbound_client() -> bool:
@@ -595,6 +616,17 @@ func _client_route_bound_ms() -> int:
 func _world_udp_resume_enabled(id: int) -> bool:
 	var route: Route = _routes.get(id if _server else 1)
 	return not _closed and not _leaving and route != null and route.enabled
+
+# MoveSync samples the same native link that sends unreliable input. A
+# connected candidate is not the authority until ACCEPT restores the binding.
+func _bound_authority_link() -> ENetPacketPeer:
+	if _client_route_bound_ms() < 0 or not _world_udp_resume_enabled(1):
+		return null
+	if not _native is ENetMultiplayerPeer or _native.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+		return null
+	if _routes[1].physical != 1 or _logical.get(1) != 1:
+		return null
+	return (_native as ENetMultiplayerPeer).get_peer(1)
 
 # Delivery already owns its originals. Do not fill the route's replay suffix
 # with repeated repair fragments while the remote application cannot service it.

@@ -14,7 +14,13 @@ server together.
 
 ### World UDP recovery on the server
 
-Rebuild the server package to reclaim unreachable Players after the
+Rebuild the server to handle a disconnect during the initial recovery
+handshake as an ordinary departure. Older recovery clients can still confirm
+with their existing heartbeat or reliable traffic. Rebuild the client to
+protect the first heartbeat against loss and enable existing
+[rollback input repair](movement-sync-update.md) on an active native World route.
+
+The server also reclaims unreachable Players after the
 [five-minute recovery window](session.md#world-udp-recovery). Clients already
 negotiating World UDP recovery keep the same protocol. Existing server packages
 keep their previous behavior until replaced. The SDK runs the existing departure

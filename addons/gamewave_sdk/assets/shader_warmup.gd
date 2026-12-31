@@ -49,8 +49,12 @@ const DEFAULT_RD_DESKTOP_ASYNC_MAX_PENDING := 64
 const DEFAULT_GLES3_BATCH_SIZE := 2
 ## Default proxies submitted per frame on GLES3 backends when engine async shader prewarm is supported.
 const DEFAULT_GLES3_ASYNC_BATCH_SIZE := 8
+## Default proxies submitted per frame on desktop GLES3 backends when engine async shader prewarm is supported.
+const DEFAULT_GLES3_DESKTOP_ASYNC_BATCH_SIZE := 16
 ## Default pending async GLES3 shader compilation watermark before pausing submission frames.
 const DEFAULT_GLES3_ASYNC_MAX_PENDING := 16
+## Default pending async GLES3 shader compilation watermark on desktop platforms before pausing submission frames.
+const DEFAULT_GLES3_DESKTOP_ASYNC_MAX_PENDING := 32
 const _DEFAULT_GLES3_ASYNC_BACKPRESSURE_TIMEOUT_SECONDS := 15.0
 ## Default batch time threshold (milliseconds) below which warm-start acceleration activates.
 const DEFAULT_WARM_HIT_THRESHOLD_MS := 25.0
@@ -242,8 +246,10 @@ class Options extends RefCounted:
 	## Conservative proxies per frame on GLES3 and WebGL2 backends.
 	var gles3_batch_size := DEFAULT_GLES3_BATCH_SIZE
 	## Proxies submitted per frame on GLES3 backends when engine async shader prewarm is available.
+	## Defaults to [constant DEFAULT_GLES3_DESKTOP_ASYNC_BATCH_SIZE] on desktop platforms and [constant DEFAULT_GLES3_ASYNC_BATCH_SIZE] on mobile/web.
 	var gles3_async_batch_size := DEFAULT_GLES3_ASYNC_BATCH_SIZE
 	## Maximum pending async GLES3 shader compilations before yielding submission frames.
+	## Defaults to [constant DEFAULT_GLES3_DESKTOP_ASYNC_MAX_PENDING] on desktop platforms and [constant DEFAULT_GLES3_ASYNC_MAX_PENDING] on mobile/web.
 	var gles3_async_max_pending := DEFAULT_GLES3_ASYNC_MAX_PENDING
 	## Enables non-blocking GLES3 async shader prewarm and parallel session entry when the engine supports it.
 	var allow_gles3_async_prewarm := true
@@ -295,27 +301,73 @@ class Options extends RefCounted:
 	## fires and a warning is logged. Set to 0.0 or less to disable stall warnings.
 	var stall_warning_ms := DEFAULT_STALL_WARNING_MS
 
-	## Initializes warmup options with platform-appropriate async RenderingDevice defaults.
+	## Initializes warmup options with platform-appropriate async RenderingDevice and GLES3 defaults.
 	func _init() -> void:
 		rd_async_batch_size = GameWaveShaderWarmup.default_rd_async_batch_size()
 		rd_async_max_pending = GameWaveShaderWarmup.default_rd_async_max_pending()
+		gles3_async_batch_size = GameWaveShaderWarmup.default_gles3_async_batch_size()
+		gles3_async_max_pending = GameWaveShaderWarmup.default_gles3_async_max_pending()
 
 
 ## Detached diagnostic summary returned by [method run], [method coordinate_entry] and [method summary].
 class Summary extends RefCounted:
 	# Only the live attempt owns the log. Detached summaries never copy it.
 	var _entry_log: _WarmupLog
+	var _max_batch_ms := 0.0
+	var _compile_ms := 0.0
+	var _drain_ms := 0.0
+	var _batch_stall_count := 0
+
+	func _record_batch_timing(batch_ms: float) -> void:
+		var clamped := maxf(0.0, batch_ms)
+		_compile_ms += clamped
+		if clamped > _max_batch_ms:
+			_max_batch_ms = clamped
+		if clamped >= GameWaveShaderWarmup.DEFAULT_STALL_WARNING_MS:
+			_batch_stall_count += 1
 
 	func _end_entry_log(aborted := false, background_pending := false) -> void:
 		if _entry_log == null:
 			return
 		var log_request := _entry_log
 		_entry_log = null
+		var ok := not (cancelled or aborted or timed_out)
+		var is_cancelled := cancelled or aborted
 		log_request.finish({
-			"ok": not (cancelled or aborted or timed_out), "cancelled": cancelled or aborted,
+			"ok": ok, "cancelled": is_cancelled,
 			"timed_out": timed_out, "plan_cache_hit": plan_cache_hit,
 			"total_items": must_warm_total, "warmed_items": must_warm_completed,
 			"deferred_total": deferred_total, "background_pending": background_pending,
+		})
+		var eff_backend := backend if not backend.is_empty() else str(log_request._fields.get("backend", ""))
+		var driver := rendering_driver.strip_edges().to_lower().left(32)
+		if eff_backend == "headless" or driver.is_empty():
+			driver = GameWaveShaderWarmup._telemetry_driver_name()
+		var elapsed := total_entry_ms
+		if elapsed <= 0.0:
+			elapsed = float(maxi(0, Time.get_ticks_usec() - log_request._started_us)) / 1000.0
+		var compile_ms := _compile_ms if _compile_ms > 0.0 else maxf(0.0, must_warm_ms - _drain_ms)
+		var max_batch_ms := _max_batch_ms if _max_batch_ms > 0.0 else first_batch_ms
+		log_request.report_summary({
+			"scope": str(log_request._fields.get("api", "run")),
+			"mode": "foreground",
+			"backend": eff_backend,
+			"driver": driver,
+			"ok": ok,
+			"cancelled": is_cancelled,
+			"timed_out": timed_out,
+			"total_items": must_warm_total,
+			"warmed_items": must_warm_completed,
+			"skipped_warmed": 0,
+			"used_host_plan": false,
+			"used_async_prewarm": rd_async_prewarm or gles3_async_prewarm,
+			"elapsed_ms": snappedf(maxf(0.0, elapsed), 0.1),
+			"scan_ms": snappedf(maxf(0.0, plan_build_ms), 0.1),
+			"compile_ms": snappedf(maxf(0.0, compile_ms), 0.1),
+			"drain_ms": snappedf(maxf(0.0, _drain_ms), 0.1),
+			"max_batch_ms": snappedf(maxf(0.0, max_batch_ms), 0.1),
+			"batches": maxi(0, must_warm_batches),
+			"stall_count": maxi(0, _batch_stall_count),
 		})
 
 	## Selected backend classification: [code]rd[/code], [code]gles3[/code] or [code]headless[/code].
@@ -725,6 +777,7 @@ class _WarmItem extends RefCounted:
 	var pass_mode: int = _PASS_BOTH
 	var light_combo: int = _LIGHT_NONE
 	var vertex_format_mask: int = 0
+	var skel_eight_weights := false
 	var blend_shape_mask: int = 0
 	var strip_textures := true
 	var use_colors := false
@@ -747,6 +800,7 @@ class _RenderContext extends RefCounted:
 	var include_omni := false
 	var include_spot := false
 	var prefer_async_prewarm := true
+	var foreground_prewarm := false
 	var async_max_pending: int = DEFAULT_GLES3_ASYNC_MAX_PENDING
 	var async_backpressure_timeout_seconds := _DEFAULT_GLES3_ASYNC_BACKPRESSURE_TIMEOUT_SECONDS
 
@@ -854,6 +908,7 @@ class _OffscreenRig extends RefCounted:
 			deadline_us: int = 0,
 			on_first_batch_safe: Callable = Callable(),
 			on_live_update: Callable = Callable(),
+			preprepared_entries: Array[Dictionary] = [],
 	) -> _DrawResult:
 		var began_us := Time.get_ticks_usec()
 		var res := _DrawResult.new()
@@ -872,7 +927,11 @@ class _OffscreenRig extends RefCounted:
 			res.elapsed_ms = float(maxi(0, Time.get_ticks_usec() - began_us)) / 1000.0
 			return res
 
-		var prepared := _owner._prepare_warm_entries(items, _rd_backend, _ctx.shadows_enabled, skip_warmed, _ctx_sig, _pending_warmed_keys)
+		var prepared: Dictionary = (
+			_owner._filter_prepared_entries(preprepared_entries, skip_warmed, _pending_warmed_keys)
+			if not preprepared_entries.is_empty()
+			else _owner._prepare_warm_entries(items, _rd_backend, _ctx.shadows_enabled, skip_warmed, _ctx_sig, _pending_warmed_keys)
+		)
 		var entries: Array[Dictionary] = prepared["entries"]
 		res.skipped_warmed = int(prepared["skipped"])
 		if entries.is_empty():
@@ -884,6 +943,7 @@ class _OffscreenRig extends RefCounted:
 
 		var caller_specified_batch := batch_size > 0
 		var async_batch_cap := clampi(batch_size, 1, 64) if caller_specified_batch else maxi(1, _owner._recommended_rig_batch_size(_rd_backend, _async_prewarm))
+		var current_async_cap := async_batch_cap
 		var sync_batch_cap := clampi(batch_size, 1, 64) if caller_specified_batch else maxi(1, _owner._recommended_rig_batch_size(_rd_backend, false))
 		var current_sync_cap := sync_batch_cap
 		var warm_batch_cap := DEFAULT_WARM_BATCH_SIZE
@@ -977,11 +1037,20 @@ class _OffscreenRig extends RefCounted:
 						call_pending_keys.clear()
 						call_pending_entries.clear()
 
+			if _async_prewarm and not GameWaveShaderWarmup._is_async_prewarm_supported_for_backend(_rd_backend):
+				cursor = _downgrade_async_in_submit(entries, cursor, call_pending_keys, call_pending_entries, 0, res)
+				current_sync_cap = sync_batch_cap
+				current_async_cap = async_batch_cap
+				warm_hit_streak = 0
+				if on_live_update.is_valid():
+					on_live_update.call(res, 0)
+				continue
+
 			var batch_was_async := _async_prewarm and bool(entries[cursor]["supports_prewarm_only"])
 			var heavy_sync_cap := 0
 			if not batch_was_async and _rd_backend and not caller_specified_batch:
 				heavy_sync_cap = mini(sync_batch_cap, _RD_HEAVY_SYNC_BATCH_CAP)
-			var eff_cap := async_batch_cap if batch_was_async else current_sync_cap
+			var eff_cap := current_async_cap if batch_was_async else current_sync_cap
 			var batch := GameWaveShaderWarmup._take_entry_batch(entries, cursor, eff_cap, _rd_backend, _async_prewarm, heavy_sync_cap)
 			var batch_is_heavy_sync := false
 			if not batch_was_async and _rd_backend:
@@ -1009,7 +1078,8 @@ class _OffscreenRig extends RefCounted:
 				var wi := e["item"] as _WarmItem
 				var mat := e["mat"] as Material
 				if pin_materials and mat != null:
-					GameWaveShaderWarmup._pin_material(mat)
+					var already_tf := wi.strip_textures and wi.material is BaseMaterial3D and mat is BaseMaterial3D and mat != wi.material
+					GameWaveShaderWarmup._pin_material(mat, already_tf)
 				var offset := Vector3.ZERO
 				if wi.kind != &"canvas_2d":
 					offset = GameWaveShaderWarmup._grid_offset(spatial_idx, spatial_count)
@@ -1041,8 +1111,17 @@ class _OffscreenRig extends RefCounted:
 			for raw_node: Variant in spawned_nodes:
 				if is_instance_valid(raw_node) and raw_node is Node:
 					(raw_node as Node).queue_free()
-			if not batch_was_async and _async_prewarm and is_instance_valid(_owner) and _rig != null and is_instance_valid(_rig.viewport):
-				_owner._set_rig_prewarm_only(_rig, true)
+			if not batch_was_async and _async_prewarm:
+				if GameWaveShaderWarmup._is_async_prewarm_supported_for_backend(_rd_backend):
+					if is_instance_valid(_owner) and _rig != null and is_instance_valid(_rig.viewport):
+						_owner._set_rig_prewarm_only(_rig, true)
+				else:
+					# Async capability was lost while executing this sync batch: do NOT re-enable
+					# prewarm_only; downgrade and replay any previously unconfirmed async batches.
+					cursor = _downgrade_async_in_submit(entries, cursor, call_pending_keys, call_pending_entries, 0, res)
+					current_sync_cap = sync_batch_cap
+					current_async_cap = async_batch_cap
+					warm_hit_streak = 0
 
 			if draw_status == "cancelled" or not bool(keep_waiting.call()):
 				res.cancelled = true
@@ -1087,7 +1166,9 @@ class _OffscreenRig extends RefCounted:
 					if not also_k.is_empty() and not _pending_warmed_keys.has(also_k):
 						_pending_warmed_keys[also_k] = true
 						call_pending_keys.append(also_k)
-				if GameWaveShaderWarmup.get_pending_shader_compilations() <= 0:
+				var post_pending := GameWaveShaderWarmup.get_pending_shader_compilations()
+				var async_still_supported := GameWaveShaderWarmup._is_async_prewarm_supported_for_backend(_rd_backend)
+				if post_pending <= 0 and async_still_supported:
 					_promote_pending_warmed()
 					call_pending_keys.clear()
 					call_pending_entries.clear()
@@ -1098,7 +1179,17 @@ class _OffscreenRig extends RefCounted:
 					if not also_k.is_empty():
 						_owner._mark_warmed(also_k)
 
-			if not caller_specified_batch and not batch_was_async:
+			var warm_hit_no_yield := false
+			if not caller_specified_batch and batch_was_async and not _rd_backend:
+				var post_pending := GameWaveShaderWarmup.get_pending_shader_compilations()
+				if not GameWaveShaderWarmup._is_async_prewarm_supported_for_backend(_rd_backend):
+					current_async_cap = async_batch_cap
+				elif post_pending <= 0 and batch_ms < DEFAULT_WARM_HIT_THRESHOLD_MS:
+					current_async_cap = mini(warm_batch_cap, maxi(current_async_cap * 2, async_batch_cap))
+					warm_hit_no_yield = true
+				elif batch_ms >= DEFAULT_WARM_SLOW_BACKOFF_MS or post_pending >= max_pending:
+					current_async_cap = async_batch_cap
+			elif not caller_specified_batch and not batch_was_async:
 				var concurrent_over_budget := _rd_backend and is_concurrent and batch_ms > concurrent_budget_ms
 				var concurrent_cap := mini(current_sync_cap, maxi(2, eff_cap / 2)) if concurrent_over_budget else current_sync_cap
 				if rd_cold_adaptive:
@@ -1172,7 +1263,7 @@ class _OffscreenRig extends RefCounted:
 						break
 
 			if cursor < entries.size():
-				var yields := 1
+				var yields := 0 if (warm_hit_no_yield and _async_prewarm and bool(entries[cursor]["supports_prewarm_only"])) else 1
 				if not batch_was_async and _rd_backend:
 					if is_concurrent or rd_sync_cold_deferred:
 						yields = _RD_SYNC_STALL_YIELD_FRAMES if batch_ms >= _RD_SYNC_COLD_SESSION_DEFER_MS else MIN_CONCURRENT_YIELD_FRAMES
@@ -1272,6 +1363,8 @@ class _OffscreenRig extends RefCounted:
 			res.elapsed_ms = float(maxi(0, Time.get_ticks_usec() - began_us)) / 1000.0
 			return res
 
+		if _async_prewarm and not GameWaveShaderWarmup._is_async_prewarm_supported_for_backend(_rd_backend):
+			_async_prewarm = false
 		_owner._set_rig_prewarm_only(_rig, false)
 		if _owner._test_on_warm_environment.is_valid():
 			_owner._test_on_warm_environment.call(_rig.viewport, GameWaveShaderWarmup.get_pending_shader_compilations())
@@ -1290,7 +1383,11 @@ class _OffscreenRig extends RefCounted:
 		if is_instance_valid(proxy):
 			proxy.queue_free()
 		if _async_prewarm and is_instance_valid(_owner) and _rig != null and is_instance_valid(_rig.viewport):
-			_owner._set_rig_prewarm_only(_rig, true)
+			if GameWaveShaderWarmup._is_async_prewarm_supported_for_backend(_rd_backend):
+				_owner._set_rig_prewarm_only(_rig, true)
+			else:
+				_async_prewarm = false
+				_owner._set_rig_prewarm_only(_rig, false)
 
 		var status := str(draw_res["status"])
 		if status == "cancelled" or not bool(keep_waiting.call()):
@@ -1369,11 +1466,17 @@ static var _test_rendering_driver_override_active := false
 static var _test_rendering_driver_override := ""
 static var _test_gles3_async_override_active := false
 static var _test_gles3_async_supported := false
+static var _test_gles3_canvas_async_override: int = -1
 static var _test_rd_async_override_active := false
 static var _test_rd_async_supported := false
 static var _test_desktop_platform_override_active := false
 static var _test_desktop_platform_override := false
 static var _test_pending_compilations_provider: Callable = Callable()
+static var _test_surface_arrays_readback_count := 0
+static var _test_packed_scene_state_visits := 0
+static var _test_node_light_rescan_count := 0
+
+const _GLES3_SKEL_TF_FORMAT_MASK := Mesh.ARRAY_FORMAT_NORMAL | Mesh.ARRAY_FORMAT_TANGENT | Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
 
 var _generation := 0
 var _running := false
@@ -1381,6 +1484,7 @@ var _last_summary: Summary = Summary.new()
 var _entry_rig: _ViewportRig = null
 var _unit_mesh: ArrayMesh = null
 var _skinned_mesh: ArrayMesh = null
+var _shared_skel_tf_material: StandardMaterial3D = null
 var _format_meshes: Dictionary = {}
 var _blend_shape_meshes: Dictionary = {}
 var _warmed_keys: Dictionary = {}
@@ -1414,6 +1518,7 @@ var _bg_cold_cooldown_s := 1.2
 var _bg_stall_warning_ms := DEFAULT_STALL_WARNING_MS
 var _bg_step_in_flight := false
 var _bg_draining := false
+var _bg_cap_lost := false
 var _bg_unconfirmed_submitted := 0
 var _bg_unconfirmed_keys: Array[String] = []
 var _bg_drain_started_us := 0
@@ -1536,6 +1641,22 @@ static func is_gles3_async_prewarm_supported() -> bool:
 	return _engine_exposes_shader_async_prewarm()
 
 
+## Returns true on GLES3 backends when the active engine also supports non-blocking
+## async prewarm for 2D [code]CanvasShaderGLES3[/code] items on a prewarm-only viewport.
+## Older Phase 1 GLES3 engines without this method return false so [code]canvas_2d[/code]
+## items remain on the conservative synchronous batching path.
+static func is_gles3_canvas_async_prewarm_supported() -> bool:
+	if not is_gles3_async_prewarm_supported():
+		return false
+	if _test_gles3_canvas_async_override >= 0:
+		return _test_gles3_canvas_async_override == 1
+	if _test_gles3_async_override_active:
+		return false
+	if not RenderingServer.has_method(&"is_canvas_shader_async_prewarm_supported"):
+		return false
+	return bool(RenderingServer.call(&"is_canvas_shader_async_prewarm_supported"))
+
+
 ## Returns true on RenderingDevice backends (such as Forward Mobile on Metal or Vulkan)
 ## when the active engine exposes non-blocking async shader prewarm.
 static func is_rd_async_prewarm_supported() -> bool:
@@ -1590,10 +1711,28 @@ static func default_rd_async_max_pending() -> int:
 	return DEFAULT_RD_DESKTOP_ASYNC_MAX_PENDING if is_desktop_platform() else DEFAULT_RD_ASYNC_MAX_PENDING
 
 
+## Returns the default per-frame proxy batch size for async GLES3 shader prewarm
+## on the active platform ([constant DEFAULT_GLES3_DESKTOP_ASYNC_BATCH_SIZE] on desktop,
+## [constant DEFAULT_GLES3_ASYNC_BATCH_SIZE] on mobile/web).
+static func default_gles3_async_batch_size() -> int:
+	return DEFAULT_GLES3_DESKTOP_ASYNC_BATCH_SIZE if is_desktop_platform() else DEFAULT_GLES3_ASYNC_BATCH_SIZE
+
+
+## Returns the default pending compilation watermark for async GLES3 shader prewarm
+## on the active platform ([constant DEFAULT_GLES3_DESKTOP_ASYNC_MAX_PENDING] on desktop,
+## [constant DEFAULT_GLES3_ASYNC_MAX_PENDING] on mobile/web).
+static func default_gles3_async_max_pending() -> int:
+	return DEFAULT_GLES3_DESKTOP_ASYNC_MAX_PENDING if is_desktop_platform() else DEFAULT_GLES3_ASYNC_MAX_PENDING
+
+
 static func _set_test_gles3_async_prewarm(supported: bool, pending_provider: Callable = Callable()) -> void:
 	_test_gles3_async_override_active = true
 	_test_gles3_async_supported = supported
 	_test_pending_compilations_provider = pending_provider
+
+
+static func _set_test_gles3_canvas_async_prewarm(supported: bool) -> void:
+	_test_gles3_canvas_async_override = 1 if supported else 0
 
 
 static func _set_test_rd_async_prewarm(supported: bool, pending_provider: Callable = Callable()) -> void:
@@ -1653,7 +1792,7 @@ static func _recommended_batch_size(offscreen: bool = true) -> int:
 			return DEFAULT_RD_METAL_COLD_BATCH_SIZE
 		return DEFAULT_RD_BATCH_SIZE
 	if offscreen and is_gles3_async_prewarm_supported():
-		return DEFAULT_GLES3_ASYNC_BATCH_SIZE
+		return default_gles3_async_batch_size()
 	return DEFAULT_GLES3_BATCH_SIZE
 
 
@@ -1671,7 +1810,7 @@ static func _pin_shader(shader: Shader) -> bool:
 	return true
 
 
-static func _pin_material(mat: Material) -> bool:
+static func _pin_material(mat: Material, already_texture_free: bool = false) -> bool:
 	if mat == null:
 		return false
 	if mat is ShaderMaterial:
@@ -1687,7 +1826,7 @@ static func _pin_material(mat: Material) -> bool:
 			return true
 		if _pinned_materials.size() >= MAX_PINNED_MATERIALS:
 			return false
-		var clone := _Plan.clone_texture_free_base_material(mat as BaseMaterial3D, rd)
+		var clone: BaseMaterial3D = (mat as BaseMaterial3D) if already_texture_free else _Plan.clone_texture_free_base_material(mat as BaseMaterial3D, rd)
 		if clone == null:
 			return false
 		var _clone_rid := clone.get_rid()
@@ -1750,11 +1889,12 @@ static func _item_from_shader(shader: Shader, kind: StringName = &"mesh") -> _Wa
 	return item
 
 
-static func _extract_items_from_node(root: Node, strip_textures: bool = true, include_lights: bool = true) -> Array[_WarmItem]:
+static func _extract_items_from_node(root: Node, strip_textures: bool = true, include_lights: bool = true, light_box: Variant = null) -> Array[_WarmItem]:
 	var out: Array[_WarmItem] = []
 	if root == null or not is_instance_valid(root):
 		return out
 	var rd := is_rd_backend()
+	var has_dir_shadow := false
 	var has_omni := false
 	var has_spot := false
 	var geometries: Array[GeometryInstance3D] = []
@@ -1767,7 +1907,11 @@ static func _extract_items_from_node(root: Node, strip_textures: bool = true, in
 		if not is_instance_valid(node) or node.has_meta("_gw_warmup_internal"):
 			continue
 		var node_vis := parent_vis and (node == root or not (node is Node3D) or (node as Node3D).visible)
-		if node is OmniLight3D:
+		if node is DirectionalLight3D:
+			var dl := node as DirectionalLight3D
+			if node_vis and dl.visible and dl.shadow_enabled:
+				has_dir_shadow = true
+		elif node is OmniLight3D:
 			if node_vis and (node as OmniLight3D).visible:
 				has_omni = true
 		elif node is SpotLight3D:
@@ -1781,6 +1925,15 @@ static func _extract_items_from_node(root: Node, strip_textures: bool = true, in
 				canvas_items.append(ci)
 		for child: Node in node.get_children():
 			stack.append([child, node_vis])
+
+	if light_box is Dictionary:
+		var box := light_box as Dictionary
+		if has_dir_shadow:
+			box["dir_shadow"] = true
+		if has_omni:
+			box["omni"] = true
+		if has_spot:
+			box["spot"] = true
 
 	var combos: Array[int] = [_LIGHT_NONE]
 	if include_lights and not rd:
@@ -1822,6 +1975,25 @@ static func _packed_scene_node_is_visible(state: SceneState, node_idx: int) -> b
 	return true
 
 
+static func _record_packed_scene_node_light(state: SceneState, node_idx: int, flags: Variant) -> void:
+	if not (flags is Dictionary):
+		return
+	var out_flags := flags as Dictionary
+	var node_type: String = str(state.get_node_type(node_idx))
+	if node_type == "OmniLight3D":
+		if _packed_scene_node_is_visible(state, node_idx):
+			out_flags["omni"] = true
+	elif node_type == "SpotLight3D":
+		if _packed_scene_node_is_visible(state, node_idx):
+			out_flags["spot"] = true
+	elif node_type == "DirectionalLight3D":
+		if _packed_scene_node_is_visible(state, node_idx):
+			for p: int in range(state.get_node_property_count(node_idx)):
+				if str(state.get_node_property_name(node_idx, p)) == "shadow_enabled":
+					if bool(state.get_node_property_value(node_idx, p)):
+						out_flags["dir_shadow"] = true
+
+
 static func _packed_scene_visit_key(scene: PackedScene) -> String:
 	if scene == null:
 		return ""
@@ -1839,20 +2011,9 @@ static func _collect_packed_scene_lights(scene: PackedScene, flags: Dictionary, 
 	visited[vkey] = true
 	var state := scene.get_state()
 	if state != null:
+		_test_packed_scene_state_visits += 1
 		for node_idx: int in range(state.get_node_count()):
-			var node_type: String = str(state.get_node_type(node_idx))
-			if node_type == "OmniLight3D":
-				if _packed_scene_node_is_visible(state, node_idx):
-					flags["omni"] = true
-			elif node_type == "SpotLight3D":
-				if _packed_scene_node_is_visible(state, node_idx):
-					flags["spot"] = true
-			elif node_type == "DirectionalLight3D":
-				if _packed_scene_node_is_visible(state, node_idx):
-					for p: int in range(state.get_node_property_count(node_idx)):
-						if str(state.get_node_property_name(node_idx, p)) == "shadow_enabled":
-							if bool(state.get_node_property_value(node_idx, p)):
-								flags["dir_shadow"] = true
+			_record_packed_scene_node_light(state, node_idx, flags)
 			var sub_ps := state.get_node_instance(node_idx)
 			if sub_ps != null:
 				_collect_packed_scene_lights(sub_ps, flags, visited, depth + 1)
@@ -1870,24 +2031,24 @@ static func _collect_packed_scene_lights(scene: PackedScene, flags: Dictionary, 
 					_collect_packed_scene_lights(sub_loaded, flags, visited, depth + 1)
 
 
-static func _extract_items_from_packed_scene(scene: PackedScene, strip_textures: bool = true, include_lights: bool = true) -> Array[_WarmItem]:
+static func _extract_items_from_packed_scene(scene: PackedScene, strip_textures: bool = true, include_lights: bool = true, light_box: Variant = null) -> Array[_WarmItem]:
 	var out: Array[_WarmItem] = []
 	if scene == null:
 		return out
 	var rd := is_rd_backend()
 	var light_flags := {"omni": false, "spot": false, "dir_shadow": false}
-	_collect_packed_scene_lights(scene, light_flags, {}, 0)
-	var combos: Array[int] = [_LIGHT_NONE]
-	if include_lights and not rd:
-		if bool(light_flags["omni"]):
-			combos.append(_LIGHT_OMNI)
-		if bool(light_flags["spot"]):
-			combos.append(_LIGHT_SPOT)
-		if bool(light_flags["omni"]) and bool(light_flags["spot"]):
-			combos.append(_LIGHT_OMNI_SPOT)
-
 	var seen: Dictionary = {}
-	_extract_packed_scene_state(scene, out, seen, rd, combos, strip_textures, {}, 0)
+	_extract_packed_scene_state(scene, out, seen, rd, [_LIGHT_NONE], strip_textures, {}, 0, light_flags)
+	if light_box is Dictionary:
+		var box := light_box as Dictionary
+		if bool(light_flags["dir_shadow"]):
+			box["dir_shadow"] = true
+		if bool(light_flags["omni"]):
+			box["omni"] = true
+		if bool(light_flags["spot"]):
+			box["spot"] = true
+	if include_lights and not rd:
+		_propagate_gles3_light_combos(out, bool(light_flags["omni"]), bool(light_flags["spot"]))
 	return out
 
 
@@ -2119,7 +2280,10 @@ static func _extract_packed_scene_node(
 	if is_skinned and (node_type == "MeshInstance3D" or (node_type.is_empty() and (has_mesh_prop or has_override_prop or not surface_overrides.is_empty()))):
 		kind = &"skinned"
 
-	var default_vf := _surface_vertex_format_mask(node_mesh, 0) if node_mesh != null and node_mesh.get_surface_count() > 0 else 0
+	var need_vf := rd or kind == &"skinned"
+	var default_raw_vf := _surface_format_flags(node_mesh, 0) if need_vf and node_mesh != null and node_mesh.get_surface_count() > 0 else 0
+	var default_vf := default_raw_vf & _VERTEX_FORMAT_RELEVANT_MASK
+	var default_8w := (default_raw_vf & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS) != 0
 	var allow_blend_shape := not rd and not is_canvas and kind != &"multimesh" and kind != &"cpu_particles" and kind != &"gpu_particles"
 	var bs_skinned := false if skeleton_cleared else is_skinned
 	if not bs_skinned and not skeleton_cleared and node_type == "MeshInstance3D" and node_mesh != null:
@@ -2141,30 +2305,42 @@ static func _extract_packed_scene_node(
 					_append_extracted_canvas_item(val as ShaderMaterial, out, seen, rd, strip_textures)
 			else:
 				var eff_cs := GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if pname == "material_overlay" else cast_shadow
-				var mat_vf := default_vf
-				if pname.begins_with("surface_material_override/"):
-					var surf_str := pname.get_slice("/", 1)
-					if surf_str.is_valid_int() and node_mesh != null:
-						var surf_idx := int(surf_str)
-						if surf_idx >= 0 and surf_idx < node_mesh.get_surface_count():
-							mat_vf = _surface_vertex_format_mask(node_mesh, surf_idx)
-				_append_extracted_material_chain(val as Material, kind, eff_cs, use_colors, use_custom_data, out, seen, rd, combos, strip_textures, mat_vf)
+				if not rd and kind == &"skinned" and (pname == "material_override" or pname == "material_overlay") and node_mesh != null and node_mesh.get_surface_count() > 1:
+					for s: int in range(node_mesh.get_surface_count()):
+						var surf_raw_vf := _surface_format_flags(node_mesh, s)
+						var surf_vf := surf_raw_vf & _VERTEX_FORMAT_RELEVANT_MASK
+						var surf_8w := (surf_raw_vf & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS) != 0
+						_append_extracted_material_chain(val as Material, kind, eff_cs, use_colors, use_custom_data, out, seen, rd, combos, strip_textures, surf_vf, surf_8w)
+				else:
+					var mat_vf := default_vf
+					var mat_8w := default_8w
+					if need_vf and pname.begins_with("surface_material_override/"):
+						var surf_str := pname.get_slice("/", 1)
+						if surf_str.is_valid_int() and node_mesh != null:
+							var surf_idx := int(surf_str)
+							if surf_idx >= 0 and surf_idx < node_mesh.get_surface_count():
+								var surf_raw_vf := _surface_format_flags(node_mesh, surf_idx)
+								mat_vf = surf_raw_vf & _VERTEX_FORMAT_RELEVANT_MASK
+								mat_8w = (surf_raw_vf & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS) != 0
+					_append_extracted_material_chain(val as Material, kind, eff_cs, use_colors, use_custom_data, out, seen, rd, combos, strip_textures, mat_vf, mat_8w)
 		elif val is Shader:
 			var sm := ShaderMaterial.new()
 			sm.shader = val as Shader
 			if is_canvas or (val as Shader).code.contains("shader_type canvas_item"):
 				_append_extracted_canvas_item(sm, out, seen, rd, strip_textures)
 			else:
-				_append_extracted_material_chain(sm, kind, cast_shadow, use_colors, use_custom_data, out, seen, rd, combos, strip_textures, default_vf)
+				_append_extracted_material_chain(sm, kind, cast_shadow, use_colors, use_custom_data, out, seen, rd, combos, strip_textures, default_vf, default_8w)
 		elif val is Mesh:
 			var mesh := val as Mesh
 			for s: int in range(mesh.get_surface_count()):
 				var smat := mesh.surface_get_material(s)
-				var vf := _surface_vertex_format_mask(mesh, s)
+				var raw_vf := _surface_format_flags(mesh, s) if need_vf else 0
+				var vf := raw_vf & _VERTEX_FORMAT_RELEVANT_MASK
+				var is_8w := (raw_vf & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS) != 0
 				if smat != null:
-					_append_extracted_material_chain(smat, kind, cast_shadow, use_colors, use_custom_data, out, seen, rd, combos, strip_textures, vf)
+					_append_extracted_material_chain(smat, kind, cast_shadow, use_colors, use_custom_data, out, seen, rd, combos, strip_textures, vf, is_8w)
 				elif not has_override_prop and not surface_overrides.has(s):
-					_append_extracted_material_chain(null, kind, cast_shadow, use_colors, use_custom_data, out, seen, rd, combos, strip_textures, vf)
+					_append_extracted_material_chain(null, kind, cast_shadow, use_colors, use_custom_data, out, seen, rd, combos, strip_textures, vf, is_8w)
 			if allow_blend_shape and mesh != node_mesh and _mesh_blend_shape_count(mesh) > 0:
 				for s: int in range(mesh.get_surface_count()):
 					_append_extracted_blend_shape_item(_surface_format_flags(mesh, s), bs_skinned, out, seen, rd)
@@ -2173,7 +2349,7 @@ static func _extract_packed_scene_node(
 			if mm.mesh != null:
 				for s: int in range(mm.mesh.get_surface_count()):
 					var mmat := mm.mesh.surface_get_material(s)
-					var vf := _surface_vertex_format_mask(mm.mesh, s)
+					var vf := _surface_vertex_format_mask(mm.mesh, s) if rd else 0
 					_append_extracted_material_chain(mmat, &"multimesh", cast_shadow, mm.use_colors, mm.use_custom_data, out, seen, rd, combos, strip_textures, vf)
 
 	if allow_blend_shape and node_mesh != null and _mesh_blend_shape_count(node_mesh) > 0:
@@ -2190,6 +2366,7 @@ static func _extract_packed_scene_state(
 		strip_textures: bool,
 		visited: Dictionary,
 		depth: int,
+		light_flags: Variant = null,
 ) -> void:
 	if scene == null or depth > _Plan.MAX_DEPENDENCY_DEPTH:
 		return
@@ -2199,17 +2376,19 @@ static func _extract_packed_scene_state(
 	visited[vkey] = true
 	var state := scene.get_state()
 	if state != null:
+		_test_packed_scene_state_visits += 1
 		var instanced_map := _build_state_instanced_map(state)
 		var node_type_map := _build_state_node_type_map(state)
 		for node_idx: int in range(state.get_node_count()):
+			_record_packed_scene_node_light(state, node_idx, light_flags)
 			var sub_ps := state.get_node_instance(node_idx)
 			if sub_ps != null:
-				_extract_packed_scene_state(sub_ps, out, seen, rd, combos, strip_textures, visited, depth + 1)
+				_extract_packed_scene_state(sub_ps, out, seen, rd, combos, strip_textures, visited, depth + 1, light_flags)
 			_extract_packed_scene_node(state, node_idx, out, seen, rd, combos, strip_textures, instanced_map, node_type_map)
 
 	var scene_path := scene.resource_path
 	if scene_path.begins_with("res://"):
-		_collect_packed_scene_dep_items(scene_path, out, seen, rd, combos, strip_textures, visited, depth)
+		_collect_packed_scene_dep_items(scene_path, out, seen, rd, combos, strip_textures, visited, depth, light_flags)
 
 
 static func _append_extracted_canvas_item(
@@ -2246,6 +2425,7 @@ static func _collect_packed_scene_dep_items(
 		strip_textures: bool,
 		visited: Dictionary,
 		depth: int,
+		light_flags: Variant = null,
 ) -> void:
 	if depth > _Plan.MAX_DEPENDENCY_DEPTH:
 		return
@@ -2279,10 +2459,10 @@ static func _collect_packed_scene_dep_items(
 			if ResourceLoader.exists(dep_path):
 				var sub_ps := load(dep_path) as PackedScene
 				if sub_ps != null:
-					_extract_packed_scene_state(sub_ps, out, seen, rd, combos, strip_textures, visited, depth + 1)
+					_extract_packed_scene_state(sub_ps, out, seen, rd, combos, strip_textures, visited, depth + 1, light_flags)
 				else:
 					visited[dep_path] = true
-					_collect_packed_scene_dep_items(dep_path, out, seen, rd, combos, strip_textures, visited, depth + 1)
+					_collect_packed_scene_dep_items(dep_path, out, seen, rd, combos, strip_textures, visited, depth + 1, light_flags)
 
 
 static func _surface_format_flags(mesh: Mesh, surface_idx: int) -> int:
@@ -2290,6 +2470,7 @@ static func _surface_format_flags(mesh: Mesh, surface_idx: int) -> int:
 		return 0
 	if mesh is ArrayMesh:
 		return (mesh as ArrayMesh).surface_get_format(surface_idx)
+	_test_surface_arrays_readback_count += 1
 	var arrays := mesh.surface_get_arrays(surface_idx)
 	if arrays.size() < Mesh.ARRAY_MAX:
 		return 0
@@ -2410,6 +2591,7 @@ static func _append_extracted_material_chain(
 		combos: Array[int],
 		strip_textures: bool,
 		vertex_format_mask: int = 0,
+		skel_eight_weights: bool = false,
 ) -> void:
 	var cur: Material = mat
 	var depth := 0
@@ -2428,11 +2610,16 @@ static func _append_extracted_material_chain(
 		var sig := _Plan.material_signature(eff, rd)
 		if sig != "SM_EMPTY":
 			var shadow_sensitive := _Plan.material_is_shadow_sensitive(eff)
-			var uses_lights := _material_uses_lighting(eff)
+			var uses_lights := _material_uses_lighting(eff) and cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 			var item_combos: Array[int] = combos if uses_lights else ([_LIGHT_NONE] as Array[int])
-			var vf := vertex_format_mask & _VERTEX_FORMAT_RELEVANT_MASK
+			var vf := (vertex_format_mask & _VERTEX_FORMAT_RELEVANT_MASK) if (rd or kind == &"skinned") else 0
+			var eff_8w := skel_eight_weights or (vertex_format_mask & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS) != 0
 			for combo: int in item_combos:
 				var item_key := _Plan.build_item_key(sig, rd, kind, cast_shadow, shadow_sensitive, false, combo, "", "", "", vf, use_colors, use_custom_data)
+				if not rd and kind == &"skinned":
+					var raw_tf := vf | (Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if eff_8w else 0)
+					var stf_tag := str(raw_tf & _GLES3_SKEL_TF_FORMAT_MASK) if raw_tf != 0 else "unk"
+					item_key += "|stf=" + stf_tag
 				if seen.has(item_key):
 					continue
 				seen[item_key] = true
@@ -2442,6 +2629,7 @@ static func _append_extracted_material_chain(
 				wi.cast_shadow = cast_shadow
 				wi.light_combo = 0 if rd else combo
 				wi.vertex_format_mask = vf
+				wi.skel_eight_weights = eff_8w
 				wi.strip_textures = strip_textures
 				wi.use_colors = use_colors
 				wi.use_custom_data = use_custom_data
@@ -2469,12 +2657,17 @@ static func _extract_geometry_warm_items(
 		var explicit_skinned := not mi.skeleton.is_empty() and mi.skin != null
 		var surface_count := mi.mesh.get_surface_count()
 		var surface_vfs: Array[int] = []
+		var surface_8ws: Array[bool] = []
 		var any_boned_surface := false
-		for s: int in range(surface_count):
-			var vf := _surface_vertex_format_mask(mi.mesh, s)
-			surface_vfs.append(vf)
-			if (vf & _SKINNED_SURFACE_FORMAT_MASK) == _SKINNED_SURFACE_FORMAT_MASK:
-				any_boned_surface = true
+		var read_vf := rd or explicit_skinned
+		if read_vf:
+			for s: int in range(surface_count):
+				var raw_vf := _surface_format_flags(mi.mesh, s)
+				var vf := raw_vf & _VERTEX_FORMAT_RELEVANT_MASK
+				surface_vfs.append(vf)
+				surface_8ws.append((raw_vf & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS) != 0)
+				if (vf & _SKINNED_SURFACE_FORMAT_MASK) == _SKINNED_SURFACE_FORMAT_MASK:
+					any_boned_surface = true
 		# On RD, any boned mesh under a Skeleton3D (even with skin == null) gets an implicit rest-pose
 		# SkinReference via _resolve_skeleton_path() and creates a MeshInstance with uncompressed vertex
 		# formats; GLES3 intentionally keeps implicit-skin base materials as &"mesh" (async-eligible)
@@ -2489,27 +2682,35 @@ static func _extract_geometry_warm_items(
 		var skinned := explicit_skinned or implicit_rd_skinned
 		var kind: StringName = &"skinned" if skinned else &"mesh"
 		var first_vf := surface_vfs[0] if not surface_vfs.is_empty() else 0
+		var first_8w := surface_8ws[0] if not surface_8ws.is_empty() else false
 		if mi.material_override != null:
 			if implicit_rd_skinned:
 				for s: int in range(surface_count):
 					var vf := surface_vfs[s]
 					var surf_kind: StringName = &"skinned" if (vf & _SKINNED_SURFACE_FORMAT_MASK) == _SKINNED_SURFACE_FORMAT_MASK else &"mesh"
-					_append_extracted_material_chain(mi.material_override, surf_kind, cast_shadow, false, false, out, seen, rd, combos, strip_textures, vf)
+					_append_extracted_material_chain(mi.material_override, surf_kind, cast_shadow, false, false, out, seen, rd, combos, strip_textures, vf, surface_8ws[s])
+			elif not rd and explicit_skinned and surface_count > 1:
+				for s: int in range(surface_count):
+					_append_extracted_material_chain(mi.material_override, &"skinned", cast_shadow, false, false, out, seen, rd, combos, strip_textures, surface_vfs[s], surface_8ws[s])
 			else:
-				_append_extracted_material_chain(mi.material_override, kind, cast_shadow, false, false, out, seen, rd, combos, strip_textures, first_vf)
+				_append_extracted_material_chain(mi.material_override, kind, cast_shadow, false, false, out, seen, rd, combos, strip_textures, first_vf, first_8w)
 		else:
 			for s: int in range(surface_count):
-				var vf := surface_vfs[s]
+				var vf := surface_vfs[s] if read_vf else 0
+				var is_8w := surface_8ws[s] if read_vf else false
 				var surf_kind: StringName = &"skinned" if (explicit_skinned or (implicit_rd_skinned and (vf & _SKINNED_SURFACE_FORMAT_MASK) == _SKINNED_SURFACE_FORMAT_MASK)) else &"mesh"
-				_append_extracted_material_chain(mi.get_active_material(s), surf_kind, cast_shadow, false, false, out, seen, rd, combos, strip_textures, vf)
+				_append_extracted_material_chain(mi.get_active_material(s), surf_kind, cast_shadow, false, false, out, seen, rd, combos, strip_textures, vf, is_8w)
 		if overlay != null:
 			if implicit_rd_skinned:
 				for s: int in range(surface_count):
 					var vf := surface_vfs[s]
 					var surf_kind: StringName = &"skinned" if (vf & _SKINNED_SURFACE_FORMAT_MASK) == _SKINNED_SURFACE_FORMAT_MASK else &"mesh"
-					_append_extracted_material_chain(overlay, surf_kind, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, false, false, out, seen, rd, combos, strip_textures, vf)
+					_append_extracted_material_chain(overlay, surf_kind, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, false, false, out, seen, rd, combos, strip_textures, vf, surface_8ws[s])
+			elif not rd and explicit_skinned and surface_count > 1:
+				for s: int in range(surface_count):
+					_append_extracted_material_chain(overlay, &"skinned", GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, false, false, out, seen, rd, combos, strip_textures, surface_vfs[s], surface_8ws[s])
 			else:
-				_append_extracted_material_chain(overlay, kind, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, false, false, out, seen, rd, combos, strip_textures, first_vf)
+				_append_extracted_material_chain(overlay, kind, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, false, false, out, seen, rd, combos, strip_textures, first_vf, first_8w)
 		if not rd and _mesh_blend_shape_count(mi.mesh) > 0:
 			var bs_skinned := skinned or (not mi.skeleton.is_empty() and (mi.get_skin_reference() != null or mi.get_node_or_null(mi.skeleton) is Skeleton3D))
 			for s: int in range(surface_count):
@@ -2521,12 +2722,12 @@ static func _extract_geometry_warm_items(
 			return
 		var use_colors := mmi.multimesh.use_colors
 		var use_custom := mmi.multimesh.use_custom_data
-		var first_vf := _surface_vertex_format_mask(mmi.multimesh.mesh, 0)
+		var first_vf := _surface_vertex_format_mask(mmi.multimesh.mesh, 0) if rd else 0
 		if mmi.material_override != null:
 			_append_extracted_material_chain(mmi.material_override, &"multimesh", cast_shadow, use_colors, use_custom, out, seen, rd, combos, strip_textures, first_vf)
 		else:
 			for s: int in range(mmi.multimesh.mesh.get_surface_count()):
-				var vf := _surface_vertex_format_mask(mmi.multimesh.mesh, s)
+				var vf := _surface_vertex_format_mask(mmi.multimesh.mesh, s) if rd else 0
 				_append_extracted_material_chain(mmi.multimesh.mesh.surface_get_material(s), &"multimesh", cast_shadow, use_colors, use_custom, out, seen, rd, combos, strip_textures, vf)
 		if overlay != null:
 			_append_extracted_material_chain(overlay, &"multimesh", GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, use_colors, use_custom, out, seen, rd, combos, strip_textures, first_vf)
@@ -2585,11 +2786,15 @@ static func _reset_for_tests() -> void:
 	_test_rendering_driver_override = ""
 	_test_gles3_async_override_active = false
 	_test_gles3_async_supported = false
+	_test_gles3_canvas_async_override = -1
 	_test_rd_async_override_active = false
 	_test_rd_async_supported = false
 	_test_desktop_platform_override_active = false
 	_test_desktop_platform_override = false
 	_test_pending_compilations_provider = Callable()
+	_test_surface_arrays_readback_count = 0
+	_test_packed_scene_state_visits = 0
+	_test_node_light_rescan_count = 0
 	_pinned_materials.clear()
 	_pinned_shaders.clear()
 	_Plan._reset_test_counters()
@@ -2717,13 +2922,48 @@ func is_shaders_ready(scope_or_plan: String = "entry") -> bool:
 					var obj: Variant = (wr_v as WeakRef).get_ref()
 					if obj is Node and is_instance_valid(obj):
 						live_nodes.append(obj as Node)
-		var stored_scenes: Array[PackedScene] = []
-		var raw_scenes: Variant = rec.get("scenes", [])
-		if raw_scenes is Array:
-			for sc_v: Variant in raw_scenes:
-				if sc_v is PackedScene:
-					stored_scenes.append(sc_v as PackedScene)
-		var live_shadows := _detect_shadows_enabled(live_nodes, stored_scenes)
+		var live_shadows := false
+		if rec.has("static_scenes_dir_shadow"):
+			var static_paths: Array = rec.get("static_scene_paths", [])
+			var static_scenes: Array = rec.get("static_scenes", [])
+			var static_valid := static_scenes.size() == static_paths.size()
+			if static_valid:
+				for si: int in range(static_scenes.size()):
+					var sc_v: Variant = static_scenes[si]
+					if not (sc_v is PackedScene) or (sc_v as PackedScene).resource_path != str(static_paths[si]):
+						static_valid = false
+						break
+			if static_valid:
+				live_shadows = bool(rec["static_scenes_dir_shadow"])
+				if not live_shadows:
+					var dyn_flags := {"dir_shadow": false, "omni": false, "spot": false}
+					var dyn_visited: Dictionary = {}
+					var raw_dyn: Variant = rec.get("dynamic_scenes", [])
+					if raw_dyn is Array:
+						for ds_v: Variant in raw_dyn:
+							if ds_v is PackedScene:
+								_collect_packed_scene_lights(ds_v as PackedScene, dyn_flags, dyn_visited, 0)
+								if bool(dyn_flags["dir_shadow"]):
+									live_shadows = true
+									break
+				if not live_shadows:
+					live_shadows = _detect_live_shadows_enabled(live_nodes)
+			else:
+				var all_scenes: Array[PackedScene] = []
+				var raw_scenes: Variant = rec.get("scenes", [])
+				if raw_scenes is Array:
+					for sc_v: Variant in raw_scenes:
+						if sc_v is PackedScene:
+							all_scenes.append(sc_v as PackedScene)
+				live_shadows = _detect_shadows_enabled(live_nodes, all_scenes)
+		else:
+			var stored_scenes: Array[PackedScene] = []
+			var raw_scenes: Variant = rec.get("scenes", [])
+			if raw_scenes is Array:
+				for sc_v: Variant in raw_scenes:
+					if sc_v is PackedScene:
+						stored_scenes.append(sc_v as PackedScene)
+			live_shadows = _detect_shadows_enabled(live_nodes, stored_scenes)
 		var live_sig := _live_context_signature(custom_env, live_shadows)
 		if live_sig == str(rec.get("ctx_sig", "")):
 			return true
@@ -2808,6 +3048,7 @@ func _create_offscreen_rig(ctx: _RenderContext = null) -> _OffscreenRig:
 			screen_space_aa,
 			scaling_3d_mode,
 			1 if use_debanding else 0,
+			eff_ctx.foreground_prewarm,
 	)
 	var rig := _OffscreenRig.new(self, eff_ctx, vp_rig, rd_backend, async_prewarm, ctx_sig, target_env != null)
 	_active_rigs.append(rig)
@@ -2945,6 +3186,7 @@ func _detect_tree_lights() -> Dictionary:
 
 
 func _detect_request_lights(nodes: Array, scenes: Array[PackedScene]) -> Dictionary:
+	_test_node_light_rescan_count += 1
 	var flags := {"dir_shadow": false, "omni": false, "spot": false}
 	for raw_root: Variant in nodes:
 		if is_instance_valid(raw_root) and raw_root is Node:
@@ -2959,12 +3201,27 @@ func _detect_request_lights(nodes: Array, scenes: Array[PackedScene]) -> Diction
 	return flags
 
 
+func _detect_live_shadows_enabled(nodes: Array) -> bool:
+	var flags := {"dir_shadow": false, "omni": false, "spot": false}
+	for raw_root: Variant in nodes:
+		if is_instance_valid(raw_root) and raw_root is Node:
+			_scan_subtree_lights(raw_root as Node, false, flags)
+			if bool(flags["dir_shadow"]):
+				return true
+	var tree := get_tree()
+	if tree != null and is_instance_valid(tree.current_scene):
+		_scan_subtree_lights(tree.current_scene, true, flags)
+	return bool(flags["dir_shadow"])
+
+
 func _detect_shadows_enabled(nodes: Array, scenes: Array[PackedScene]) -> bool:
 	return bool(_detect_request_lights(nodes, scenes)["dir_shadow"])
 
 
 static func _item_uses_lighting(item: _WarmItem) -> bool:
 	if item == null or item.kind == &"canvas_2d" or item.kind == &"blend_shape":
+		return false
+	if item.pass_mode == _PASS_DEPTH_ONLY or item.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 		return false
 	if item.material != null:
 		return _material_uses_lighting(item.material)
@@ -2979,7 +3236,7 @@ static func _clone_warm_item_with_light_combo(item: _WarmItem, light_combo: int)
 	return copy
 
 
-static func _propagate_gles3_light_combos(raw_items: Array[_WarmItem], has_omni: bool, has_spot: bool) -> void:
+static func _propagate_gles3_light_combos(raw_items: Array[_WarmItem], has_omni: bool, has_spot: bool, start_idx: int = 0) -> void:
 	if not has_omni and not has_spot:
 		return
 	var target_combos: Array[int] = []
@@ -2990,7 +3247,7 @@ static func _propagate_gles3_light_combos(raw_items: Array[_WarmItem], has_omni:
 	if has_omni and has_spot:
 		target_combos.append(_LIGHT_OMNI_SPOT)
 	var base_count := raw_items.size()
-	for i: int in range(base_count):
+	for i: int in range(maxi(0, start_idx), base_count):
 		var item := raw_items[i]
 		if item == null or item.light_combo != _LIGHT_NONE or not _item_uses_lighting(item):
 			continue
@@ -3030,8 +3287,9 @@ static func _clone_warm_item(item: _WarmItem, pass_mode: int) -> _WarmItem:
 	copy.kind = item.kind
 	copy.cast_shadow = item.cast_shadow
 	copy.pass_mode = pass_mode
-	copy.light_combo = item.light_combo
+	copy.light_combo = _LIGHT_NONE if pass_mode == _PASS_DEPTH_ONLY else item.light_combo
 	copy.vertex_format_mask = item.vertex_format_mask
+	copy.skel_eight_weights = item.skel_eight_weights
 	copy.blend_shape_mask = item.blend_shape_mask
 	copy.strip_textures = item.strip_textures
 	copy.use_colors = item.use_colors
@@ -3102,80 +3360,9 @@ func _extract_packed_scene_background(
 ) -> String:
 	if scene == null:
 		return "ok"
+	var start_idx := out.size()
 	var light_flags := {"omni": false, "spot": false, "dir_shadow": false}
-	var light_visited: Dictionary = {}
-	var light_stack: Array = [[scene, 0]]
-	while not light_stack.is_empty():
-		var frame: Array = light_stack.pop_back()
-		var cur_ps := frame[0] as PackedScene
-		var depth := int(frame[1])
-		if cur_ps == null or depth > _Plan.MAX_DEPENDENCY_DEPTH:
-			continue
-		var vkey := _packed_scene_visit_key(cur_ps)
-		if vkey.is_empty() or light_visited.has(vkey):
-			continue
-		light_visited[vkey] = true
-		var state := cur_ps.get_state()
-		if state != null:
-			for node_idx: int in range(state.get_node_count()):
-				if int(slice_budget["items"]) >= _BG_EXTRACT_SLICE_ITEMS or (Time.get_ticks_usec() - int(slice_budget["started_us"])) >= _BG_EXTRACT_SLICE_USEC:
-					var st := await _await_bg_extract_slice(task, pause_when, deadline_us)
-					if st != "ready":
-						return st
-					slice_budget["items"] = 0
-					slice_budget["started_us"] = Time.get_ticks_usec()
-				slice_budget["items"] = int(slice_budget["items"]) + 1
-				var node_type: String = str(state.get_node_type(node_idx))
-				if node_type == "OmniLight3D":
-					if _packed_scene_node_is_visible(state, node_idx):
-						light_flags["omni"] = true
-				elif node_type == "SpotLight3D":
-					if _packed_scene_node_is_visible(state, node_idx):
-						light_flags["spot"] = true
-				elif node_type == "DirectionalLight3D":
-					if _packed_scene_node_is_visible(state, node_idx):
-						for p: int in range(state.get_node_property_count(node_idx)):
-							if str(state.get_node_property_name(node_idx, p)) == "shadow_enabled":
-								if bool(state.get_node_property_value(node_idx, p)):
-									light_flags["dir_shadow"] = true
-				var sub_ps := state.get_node_instance(node_idx)
-				if sub_ps != null:
-					light_stack.append([sub_ps, depth + 1])
-		var scene_path := cur_ps.resource_path
-		if scene_path.begins_with("res://"):
-			var deps := ResourceLoader.get_dependencies(scene_path)
-			for raw_dep: String in deps:
-				if int(slice_budget["items"]) >= _BG_EXTRACT_SLICE_ITEMS or (Time.get_ticks_usec() - int(slice_budget["started_us"])) >= _BG_EXTRACT_SLICE_USEC:
-					var st := await _await_bg_extract_slice(task, pause_when, deadline_us)
-					if st != "ready":
-						return st
-					slice_budget["items"] = 0
-					slice_budget["started_us"] = Time.get_ticks_usec()
-				slice_budget["items"] = int(slice_budget["items"]) + 1
-				var dep_path := _Plan.extract_dependency_path(raw_dep)
-				if not dep_path.begins_with("res://") or light_visited.has(dep_path):
-					continue
-				var lower := dep_path.to_lower()
-				if (lower.ends_with(".tscn") or lower.ends_with(".scn")) and ResourceLoader.exists(dep_path):
-					var sub_loaded := load(dep_path) as PackedScene
-					if sub_loaded != null:
-						light_stack.append([sub_loaded, depth + 1])
-
-	if bool(light_flags["dir_shadow"]):
-		light_box["dir_shadow"] = true
-	if bool(light_flags["omni"]):
-		light_box["omni"] = true
-	if bool(light_flags["spot"]):
-		light_box["spot"] = true
 	var combos: Array[int] = [_LIGHT_NONE]
-	if include_lights and not rd:
-		if bool(light_flags["omni"]):
-			combos.append(_LIGHT_OMNI)
-		if bool(light_flags["spot"]):
-			combos.append(_LIGHT_SPOT)
-		if bool(light_flags["omni"]) and bool(light_flags["spot"]):
-			combos.append(_LIGHT_OMNI_SPOT)
-
 	var seen: Dictionary = {}
 	var visited: Dictionary = {}
 	var ps_stack: Array = [[scene, 0]]
@@ -3191,6 +3378,7 @@ func _extract_packed_scene_background(
 		visited[vkey] = true
 		var state := cur_ps.get_state()
 		if state != null:
+			_test_packed_scene_state_visits += 1
 			var instanced_map := _build_state_instanced_map(state)
 			var node_type_map := _build_state_node_type_map(state)
 			for node_idx: int in range(state.get_node_count()):
@@ -3201,6 +3389,7 @@ func _extract_packed_scene_background(
 					slice_budget["items"] = 0
 					slice_budget["started_us"] = Time.get_ticks_usec()
 				slice_budget["items"] = int(slice_budget["items"]) + 1
+				_record_packed_scene_node_light(state, node_idx, light_flags)
 				var sub_ps := state.get_node_instance(node_idx)
 				if sub_ps != null:
 					ps_stack.append([sub_ps, depth + 1])
@@ -3245,6 +3434,15 @@ func _extract_packed_scene_background(
 						var sub_ps := load(dep_path) as PackedScene
 						if sub_ps != null:
 							ps_stack.append([sub_ps, depth + 1])
+
+	if bool(light_flags["dir_shadow"]):
+		light_box["dir_shadow"] = true
+	if bool(light_flags["omni"]):
+		light_box["omni"] = true
+	if bool(light_flags["spot"]):
+		light_box["spot"] = true
+	if include_lights and not rd:
+		_propagate_gles3_light_combos(out, bool(light_flags["omni"]), bool(light_flags["spot"]), start_idx)
 	return "ok"
 
 
@@ -3522,10 +3720,15 @@ func _run_prepare_task(task: PrepareTask, request: PrepareRequest) -> void:
 	var scan_began_us := Time.get_ticks_usec()
 	task._begin_stage("scan", scan_began_us)
 	var raw_items: Array[_WarmItem] = []
-	var bg_light_box := {"dir_shadow": false, "omni": false, "spot": false}
+	var req_light_box := {"dir_shadow": false, "omni": false, "spot": false}
+	var static_scenes: Array[PackedScene] = []
+	var static_scene_paths: Array[String] = []
+	var dynamic_scenes: Array[PackedScene] = []
+	var static_scenes_dir_shadow := false
 	var bg_slice_budget := {"items": 0, "started_us": Time.get_ticks_usec()}
 	var extract_rd := is_rd_backend()
 	for scene: PackedScene in scenes:
+		var scene_light_box := {"dir_shadow": false, "omni": false, "spot": false}
 		if mode == PrepareMode.BACKGROUND:
 			if task.is_cancelled() or task.is_done() or not is_inside_tree():
 				res.cancelled = true
@@ -3539,14 +3742,28 @@ func _run_prepare_task(task: PrepareTask, request: PrepareRequest) -> void:
 				res.timed_out = sc_slot == "timed_out"
 				break
 			if scene != null:
-				var sc_res := await _extract_packed_scene_background(scene, task, pause_when, deadline_us, raw_items, extract_rd, true, true, bg_light_box, bg_slice_budget)
+				var sc_res := await _extract_packed_scene_background(scene, task, pause_when, deadline_us, raw_items, extract_rd, true, false, scene_light_box, bg_slice_budget)
 				if sc_res != "ok":
 					res.cancelled = sc_res == "cancelled"
 					res.timed_out = sc_res == "timed_out"
 					break
 		else:
 			if scene != null:
-				raw_items.append_array(_extract_items_from_packed_scene(scene, true, true))
+				raw_items.append_array(_extract_items_from_packed_scene(scene, true, false, scene_light_box))
+		if scene != null:
+			if bool(scene_light_box["dir_shadow"]):
+				req_light_box["dir_shadow"] = true
+			if bool(scene_light_box["omni"]):
+				req_light_box["omni"] = true
+			if bool(scene_light_box["spot"]):
+				req_light_box["spot"] = true
+			if scene.resource_path.begins_with("res://"):
+				static_scenes.append(scene)
+				static_scene_paths.append(scene.resource_path)
+				if bool(scene_light_box["dir_shadow"]):
+					static_scenes_dir_shadow = true
+			else:
+				dynamic_scenes.append(scene)
 
 	if not res.cancelled and not res.timed_out:
 		for raw_node: Variant in nodes:
@@ -3563,14 +3780,14 @@ func _run_prepare_task(task: PrepareTask, request: PrepareRequest) -> void:
 					res.timed_out = nd_slot == "timed_out"
 					break
 				if is_instance_valid(raw_node) and raw_node is Node:
-					var nd_res := await _extract_node_background(raw_node as Node, task, pause_when, deadline_us, raw_items, extract_rd, true, true, bg_light_box, bg_slice_budget)
+					var nd_res := await _extract_node_background(raw_node as Node, task, pause_when, deadline_us, raw_items, extract_rd, true, false, req_light_box, bg_slice_budget)
 					if nd_res != "ok":
 						res.cancelled = nd_res == "cancelled"
 						res.timed_out = nd_res == "timed_out"
 						break
 			else:
 				if is_instance_valid(raw_node) and raw_node is Node:
-					raw_items.append_array(_extract_items_from_node(raw_node as Node, true, true))
+					raw_items.append_array(_extract_items_from_node(raw_node as Node, true, false, req_light_box))
 
 	if res.cancelled or res.timed_out or task.is_cancelled() or task.is_done() or not is_inside_tree():
 		res.cancelled = res.cancelled or task.is_cancelled() or not is_inside_tree()
@@ -3587,23 +3804,20 @@ func _run_prepare_task(task: PrepareTask, request: PrepareRequest) -> void:
 		if sh != null:
 			raw_items.append(_item_from_shader(sh))
 
-	var req_lights: Dictionary
-	if mode == PrepareMode.BACKGROUND:
-		var tree_lights := _detect_tree_lights()
-		req_lights = {
-			"dir_shadow": bool(bg_light_box["dir_shadow"]) or bool(tree_lights["dir_shadow"]),
-			"omni": bool(bg_light_box["omni"]) or bool(tree_lights["omni"]),
-			"spot": bool(bg_light_box["spot"]) or bool(tree_lights["spot"]),
-		}
-	else:
-		req_lights = _detect_request_lights(nodes, scenes)
+	var tree_lights := _detect_tree_lights()
+	var req_lights := {
+		"dir_shadow": bool(req_light_box["dir_shadow"]) or bool(tree_lights["dir_shadow"]),
+		"omni": bool(req_light_box["omni"]) or bool(tree_lights["omni"]),
+		"spot": bool(req_light_box["spot"]) or bool(tree_lights["spot"]),
+	}
 	if not extract_rd:
 		_propagate_gles3_light_combos(raw_items, bool(req_lights["omni"]), bool(req_lights["spot"]))
 	var shadows_enabled := bool(req_lights["dir_shadow"])
 	var ctx := _context_from_viewport(get_viewport(), env_override)
 	ctx.shadows_enabled = shadows_enabled
 	ctx.prefer_async_prewarm = true
-	ctx.async_max_pending = default_rd_async_max_pending() if is_rd_backend() else DEFAULT_GLES3_ASYNC_MAX_PENDING
+	ctx.foreground_prewarm = (mode == PrepareMode.FOREGROUND)
+	ctx.async_max_pending = default_rd_async_max_pending() if is_rd_backend() else default_gles3_async_max_pending()
 	for item: _WarmItem in raw_items:
 		if (item.light_combo & _LIGHT_SPOT) != 0:
 			ctx.include_spot = true
@@ -3615,10 +3829,13 @@ func _run_prepare_task(task: PrepareTask, request: PrepareRequest) -> void:
 	var want_env_warm := include_env and rig._has_environment
 
 	var work_items: Array[_WarmItem] = raw_items
+	if not rd_backend and rig._async_prewarm:
+		work_items = _split_gles3_skinned_items(work_items)
 	if mode == PrepareMode.BACKGROUND and not rd_backend and not rig._async_prewarm and shadows_enabled:
 		work_items = _expand_background_passes(raw_items)
 
-	var unique_preview := _prepare_warm_entries(work_items, rd_backend, shadows_enabled, false, rig._ctx_sig, {})
+	var req_tf_clones: Dictionary = {}
+	var unique_preview := _prepare_warm_entries(work_items, rd_backend, shadows_enabled, false, rig._ctx_sig, {}, req_tf_clones)
 	var unique_entries: Array[Dictionary] = unique_preview["entries"]
 	var dedup_items: Array[_WarmItem] = []
 	for e: Dictionary in unique_entries:
@@ -3638,9 +3855,12 @@ func _run_prepare_task(task: PrepareTask, request: PrepareRequest) -> void:
 		var has_uncached_work := false
 		if want_env_warm and not _is_warmed("ENV|" + rig._ctx_sig):
 			has_uncached_work = true
-		elif not dedup_items.is_empty():
-			var uncached_check := _prepare_warm_entries(dedup_items, rd_backend, shadows_enabled, true, rig._ctx_sig, rig._pending_warmed_keys)
-			has_uncached_work = not (uncached_check["entries"] as Array).is_empty()
+		elif not unique_entries.is_empty():
+			for e: Dictionary in unique_entries:
+				var ek: String = str(e["key"])
+				if not _is_warmed(ek) and not rig._pending_warmed_keys.has(ek):
+					has_uncached_work = true
+					break
 		if has_uncached_work:
 			var ff_rem_s := maxf(0.01, float(maxi(0, deadline_us - Time.get_ticks_usec())) / 1_000_000.0)
 			var ff_timeout_s := minf(DEFAULT_FIRST_FRAME_YIELD_TIMEOUT_SECONDS, ff_rem_s)
@@ -3705,7 +3925,7 @@ func _run_prepare_task(task: PrepareTask, request: PrepareRequest) -> void:
 					res.stall_count = fg_base_stalls + sub.stall_count
 					res.max_batch_ms = maxf(fg_base_max_batch, sub.max_batch_ms)
 				res.used_async_prewarm = fg_base_async or sub.used_async_prewarm
-			var sub_res := await rig.submit(dedup_items, 0, can_draw, true, true, on_batch_done, deadline_us, on_first_batch_safe, sync_fg_sub)
+			var sub_res := await rig.submit(dedup_items, 0, can_draw, true, true, on_batch_done, deadline_us, on_first_batch_safe, sync_fg_sub, unique_entries)
 			task._end_stage("compile")
 			sync_fg_sub.call(sub_res, 0)
 			if sub_res.skipped_warmed > 0 and not task.is_cancelled() and not task.is_done():
@@ -3722,6 +3942,9 @@ func _run_prepare_task(task: PrepareTask, request: PrepareRequest) -> void:
 			var bg_async_submitted := 0
 			var max_pending := maxi(1, ctx.async_max_pending)
 			var bg_queue: Array[_WarmItem] = dedup_items.duplicate()
+			var bg_preprepared_by_item: Dictionary = {}
+			for ue: Dictionary in unique_entries:
+				bg_preprepared_by_item[ue["item"]] = ue
 			while not bg_queue.is_empty():
 				if task.is_cancelled() or task.is_done() or not is_inside_tree():
 					res.cancelled = true
@@ -3811,10 +4034,21 @@ func _run_prepare_task(task: PrepareTask, request: PrepareRequest) -> void:
 					res.total_items += 1
 
 				var single_arr: Array[_WarmItem] = [item]
-				var check_prep := _prepare_warm_entries(single_arr, rd_backend, shadows_enabled, true, rig._ctx_sig, rig._pending_warmed_keys)
-				var check_entries: Array[Dictionary] = check_prep["entries"]
+				var check_entries: Array[Dictionary] = []
+				var check_skipped := 0
+				if bg_preprepared_by_item.has(item):
+					var cached_entry: Dictionary = bg_preprepared_by_item[item]
+					var cached_key: String = str(cached_entry["key"])
+					if _is_warmed(cached_key) or rig._pending_warmed_keys.has(cached_key):
+						check_skipped = 1
+					else:
+						check_entries = [cached_entry]
+				else:
+					var check_prep := _prepare_warm_entries(single_arr, rd_backend, shadows_enabled, true, rig._ctx_sig, rig._pending_warmed_keys, req_tf_clones)
+					check_entries = check_prep["entries"]
+					check_skipped = int(check_prep["skipped"])
 				if check_entries.is_empty():
-					res.skipped_warmed += int(check_prep["skipped"])
+					res.skipped_warmed += check_skipped
 					done_count += 1
 					if not task._defer_finish:
 						task._set_progress(done_count, res.total_items)
@@ -3863,7 +4097,7 @@ func _run_prepare_task(task: PrepareTask, request: PrepareRequest) -> void:
 						res.stall_count = bg_base_stalls + sub.stall_count
 						res.max_batch_ms = maxf(bg_base_max_batch, sub.max_batch_ms)
 					res.used_async_prewarm = bg_base_async or sub.used_async_prewarm
-				var step_res := await rig.submit(single_arr, 1, can_draw, true, true, Callable(), deadline_us, Callable(), sync_bg_step)
+				var step_res := await rig.submit(single_arr, 1, can_draw, true, true, Callable(), deadline_us, Callable(), sync_bg_step, check_entries)
 				task._end_stage("compile")
 				sync_bg_step.call(step_res, 0)
 				if step_res.used_async_prewarm:
@@ -3925,7 +4159,9 @@ func _run_prepare_task(task: PrepareTask, request: PrepareRequest) -> void:
 						res.batches = rfg_base_batches + sub.batches
 						res.stall_count = rfg_base_stalls + sub.stall_count
 						res.max_batch_ms = maxf(rfg_base_max_batch, sub.max_batch_ms)
-				var replay_res := await rig.submit(replay_items, 0, can_draw, true, true, on_replay_batch_done, deadline_us, Callable(), sync_fg_replay)
+				var replay_fg_prep := _prepare_warm_entries(replay_items, rd_backend, shadows_enabled, true, rig._ctx_sig, rig._pending_warmed_keys, req_tf_clones)
+				var replay_fg_entries: Array[Dictionary] = replay_fg_prep["entries"]
+				var replay_res := await rig.submit(replay_items, 0, can_draw, true, true, on_replay_batch_done, deadline_us, Callable(), sync_fg_replay, replay_fg_entries)
 				task._end_stage("compile")
 				sync_fg_replay.call(replay_res, 0)
 				done_count = int(replay_progress["done"])
@@ -3955,8 +4191,9 @@ func _run_prepare_task(task: PrepareTask, request: PrepareRequest) -> void:
 						r_item = color_item
 						res.total_items += 1
 					var single_replay: Array[_WarmItem] = [r_item]
-					var replay_prep := _prepare_warm_entries(single_replay, rd_backend, shadows_enabled, true, rig._ctx_sig, rig._pending_warmed_keys)
-					if (replay_prep["entries"] as Array).is_empty():
+					var replay_prep := _prepare_warm_entries(single_replay, rd_backend, shadows_enabled, true, rig._ctx_sig, rig._pending_warmed_keys, req_tf_clones)
+					var replay_entries: Array[Dictionary] = replay_prep["entries"]
+					if replay_entries.is_empty():
 						res.skipped_warmed += int(replay_prep["skipped"])
 						done_count += 1
 						if not task._defer_finish:
@@ -3983,7 +4220,7 @@ func _run_prepare_task(task: PrepareTask, request: PrepareRequest) -> void:
 							res.batches = rbg_base_batches + sub.batches
 							res.stall_count = rbg_base_stalls + sub.stall_count
 							res.max_batch_ms = maxf(rbg_base_max_batch, sub.max_batch_ms)
-					var r_step := await rig.submit(single_replay, 1, can_draw, true, true, Callable(), deadline_us, Callable(), sync_bg_replay)
+					var r_step := await rig.submit(single_replay, 1, can_draw, true, true, Callable(), deadline_us, Callable(), sync_bg_replay, replay_entries)
 					task._end_stage("compile")
 					sync_bg_replay.call(r_step, 0)
 					if r_step.cancelled or task.is_cancelled() or task.is_done():
@@ -4069,6 +4306,10 @@ func _run_prepare_task(task: PrepareTask, request: PrepareRequest) -> void:
 			"env": env_override,
 			"node_refs": node_refs,
 			"scenes": scenes,
+			"static_scenes": static_scenes,
+			"static_scene_paths": static_scene_paths,
+			"static_scenes_dir_shadow": static_scenes_dir_shadow,
+			"dynamic_scenes": dynamic_scenes,
 		}
 	var emit_full_progress := res.ok and res.total_items > 0 and (done_count < res.total_items or task._defer_finish)
 	_settle_prepare_task(task, scope, res, ready_record, res.ok, emit_full_progress)
@@ -4433,14 +4674,21 @@ func _execute(options: Options, coordinate_session: bool) -> Summary:
 				return _finish_cancelled(attempt_gen, summary_obj, entry_started_us, run_rig)
 		if async_prewarm:
 			var empty_failsafe_ms := maxf(0.01, options.entry_failsafe_seconds) * 1000.0
+			var empty_drain_t0_us := Time.get_ticks_usec()
+			var empty_drained_any := false
 			while get_pending_shader_compilations() > 0:
+				empty_drained_any = true
 				if not _is_current(attempt_gen):
+					summary_obj._drain_ms += float(maxi(0, Time.get_ticks_usec() - empty_drain_t0_us)) / 1000.0
 					return _finish_cancelled(attempt_gen, summary_obj, entry_started_us, run_rig)
 				if float(Time.get_ticks_usec() - entry_started_us) / 1000.0 >= empty_failsafe_ms:
 					summary_obj.timed_out = true
 					break
 				if not await _await_process_frame_checked(attempt_gen, summary_obj, options.stall_warning_ms, &"entry_frame_gap"):
+					summary_obj._drain_ms += float(maxi(0, Time.get_ticks_usec() - empty_drain_t0_us)) / 1000.0
 					return _finish_cancelled(attempt_gen, summary_obj, entry_started_us, run_rig)
+			if empty_drained_any:
+				summary_obj._drain_ms += float(maxi(0, Time.get_ticks_usec() - empty_drain_t0_us)) / 1000.0
 	else:
 		var use_real_viewport := not _test_batch_driver.is_valid()
 		if options.yield_first_frame:
@@ -4520,6 +4768,9 @@ func _execute(options: Options, coordinate_session: bool) -> Summary:
 				if not _is_current(attempt_gen):
 					return _finish_cancelled(attempt_gen, summary_obj, entry_started_us, run_rig)
 				if bool(batch_result.get("timed_out", false)):
+					var timed_out_batch_ms: float = float(batch_result.get("elapsed_ms", 0.0))
+					if timed_out_batch_ms > 0.0:
+						summary_obj._record_batch_timing(timed_out_batch_ms)
 					summary_obj.timed_out = true
 					var timed_out_remaining: Array = batch_specs.duplicate()
 					for rem_i: int in range(cursor, plan.must_warm.size()):
@@ -4552,6 +4803,7 @@ func _execute(options: Options, coordinate_session: bool) -> Summary:
 				var rendered_count: int = int(batch_result["rendered"])
 				if batch_index == 1:
 					summary_obj.first_batch_ms = batch_ms
+				summary_obj._record_batch_timing(batch_ms)
 				summary_obj.must_warm_batches = batch_index
 				summary_obj.must_warm_completed += rendered_count
 				_report_stall_if_needed(attempt_gen, summary_obj, &"entry_batch", batch_ms, options.stall_warning_ms, "batch=%d, proxies=%d, concurrent=%s" % [batch_index, rendered_count, str(is_concurrent)])
@@ -4602,15 +4854,63 @@ func _execute(options: Options, coordinate_session: bool) -> Summary:
 						return _finish_cancelled(attempt_gen, summary_obj, entry_started_us, run_rig)
 
 			if async_prewarm and not summary_obj.timed_out:
+				var drain_cap_lost := false
+				var drain_t0_us := Time.get_ticks_usec()
+				var drained_any := false
 				while get_pending_shader_compilations() > 0:
+					drained_any = true
 					if not _is_current(attempt_gen):
+						summary_obj._drain_ms += float(maxi(0, Time.get_ticks_usec() - drain_t0_us)) / 1000.0
 						return _finish_cancelled(attempt_gen, summary_obj, entry_started_us, run_rig)
+					if not _is_async_prewarm_supported_for_backend(rd_backend):
+						drain_cap_lost = true
+						break
 					if float(Time.get_ticks_usec() - entry_started_us) / 1000.0 >= failsafe_ms:
 						summary_obj.timed_out = true
 						break
 					if not await _await_process_frame_checked(attempt_gen, summary_obj, options.stall_warning_ms, &"entry_frame_gap"):
+						summary_obj._drain_ms += float(maxi(0, Time.get_ticks_usec() - drain_t0_us)) / 1000.0
 						return _finish_cancelled(attempt_gen, summary_obj, entry_started_us, run_rig)
-				if not summary_obj.timed_out and get_pending_shader_compilations() <= 0:
+				if drained_any:
+					summary_obj._drain_ms += float(maxi(0, Time.get_ticks_usec() - drain_t0_us)) / 1000.0
+				if not drain_cap_lost and not summary_obj.timed_out and not _is_async_prewarm_supported_for_backend(rd_backend):
+					drain_cap_lost = true
+				if drain_cap_lost:
+					async_prewarm = false
+					rd_async = false
+					gles3_async = false
+					summary_obj.rd_async_prewarm = false
+					summary_obj.gles3_async_prewarm = false
+					_set_rig_prewarm_only(run_rig, false)
+					# Replay unconfirmed async must_warm specs synchronously while within failsafe_ms.
+					var replay_count := mini(cursor, plan.must_warm.size())
+					summary_obj.must_warm_completed = maxi(0, summary_obj.must_warm_completed - replay_count)
+					var replay_cursor := 0
+					var replay_batch_cap := rd_sync_base_batch if rd_backend else serial_base_batch
+					while replay_cursor < replay_count:
+						if not _is_current(attempt_gen):
+							return _finish_cancelled(attempt_gen, summary_obj, entry_started_us, run_rig)
+						var elapsed_replay_ms := float(Time.get_ticks_usec() - entry_started_us) / 1000.0
+						if elapsed_replay_ms >= failsafe_ms:
+							summary_obj.timed_out = true
+							break
+						var replay_specs := _take_batch(plan.must_warm.slice(0, replay_count), replay_cursor, replay_batch_cap, rd_backend)
+						replay_cursor += replay_specs.size()
+						batch_index += 1
+						var replay_rem_s := maxf(0.01, (failsafe_ms - elapsed_replay_ms) / 1000.0)
+						var replay_res := await _render_entry_batch(attempt_gen, run_rig, replay_specs, batch_index, rd_backend, options.pin_materials, summary_obj.session_started, replay_rem_s, entry_ctx_sig)
+						if not _is_current(attempt_gen):
+							return _finish_cancelled(attempt_gen, summary_obj, entry_started_us, run_rig)
+						if bool(replay_res.get("timed_out", false)):
+							var replay_to_ms: float = float(replay_res.get("elapsed_ms", 0.0))
+							if replay_to_ms > 0.0:
+								summary_obj._record_batch_timing(replay_to_ms)
+							summary_obj.timed_out = true
+							break
+						summary_obj._record_batch_timing(float(replay_res.get("elapsed_ms", 0.0)))
+						summary_obj.must_warm_batches = batch_index
+						summary_obj.must_warm_completed += int(replay_res.get("rendered", 0))
+				elif not summary_obj.timed_out and get_pending_shader_compilations() <= 0:
 					for wi_idx: int in range(mini(cursor, plan.must_warm.size())):
 						var sp := plan.must_warm[wi_idx] as _Plan.ProxySpec
 						if sp != null:
@@ -4815,17 +5115,29 @@ static func _make_double_sided_mesh(half_size: float, skinned: bool, format_mask
 			Vector2(0.0, 0.0), Vector2(1.0, 1.0), Vector2(1.0, 0.0),
 			Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0),
 		])
+	var flags := 0
 	if skinned or (not use_all and ((format_mask & Mesh.ARRAY_FORMAT_BONES) != 0 or (format_mask & Mesh.ARRAY_FORMAT_WEIGHTS) != 0)):
-		arrays[Mesh.ARRAY_BONES] = PackedInt32Array([
-			0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-			0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		])
-		arrays[Mesh.ARRAY_WEIGHTS] = PackedFloat32Array([
-			1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0,
-			1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0,
-		])
+		if not use_all and (format_mask & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS) != 0:
+			flags |= Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
+			var bones8 := PackedInt32Array()
+			bones8.resize(48)
+			var weights8 := PackedFloat32Array()
+			weights8.resize(48)
+			for vi: int in range(6):
+				weights8[vi * 8] = 1.0
+			arrays[Mesh.ARRAY_BONES] = bones8
+			arrays[Mesh.ARRAY_WEIGHTS] = weights8
+		else:
+			arrays[Mesh.ARRAY_BONES] = PackedInt32Array([
+				0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+				0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+			])
+			arrays[Mesh.ARRAY_WEIGHTS] = PackedFloat32Array([
+				1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0,
+				1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0,
+			])
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
 	return mesh
 
 
@@ -4981,6 +5293,7 @@ func _create_warmup_viewport(
 		screen_space_aa_override: int = -1,
 		scaling_3d_mode_override: int = -1,
 		use_debanding_override: int = -1,
+		prewarm_foreground: bool = false,
 ) -> _ViewportRig:
 	var host_vp := get_viewport()
 	var raw_scale := scaling_3d_scale if scaling_3d_scale > 0.0 else (host_vp.scaling_3d_scale if host_vp != null else 1.0)
@@ -5016,6 +5329,9 @@ func _create_warmup_viewport(
 	vp.scaling_3d_scale = float(scaled_cfg["scale"])
 	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(vp)
+	vp.set_meta("_gw_prewarm_foreground", prewarm_foreground)
+	if RenderingServer.has_method(&"viewport_set_shader_prewarm_foreground"):
+		RenderingServer.call(&"viewport_set_shader_prewarm_foreground", vp.get_viewport_rid(), prewarm_foreground)
 	if prewarm_only and RenderingServer.has_method(&"viewport_set_shader_prewarm_only"):
 		RenderingServer.call(&"viewport_set_shader_prewarm_only", vp.get_viewport_rid(), true)
 
@@ -5117,7 +5433,7 @@ func _recommended_rig_batch_size(rd_backend: bool, async_prewarm: bool) -> int:
 			return DEFAULT_RD_METAL_COLD_BATCH_SIZE
 		return DEFAULT_RD_BATCH_SIZE
 	if async_prewarm:
-		return DEFAULT_GLES3_ASYNC_BATCH_SIZE
+		return default_gles3_async_batch_size()
 	return DEFAULT_GLES3_BATCH_SIZE
 
 
@@ -5134,8 +5450,10 @@ static func _resolve_effective_cast_shadow(item: _WarmItem) -> int:
 static func _item_supports_async_prewarm_only(item: _WarmItem, rd_backend: bool = false) -> bool:
 	if item == null:
 		return false
-	if item.kind == &"canvas_2d" or item.kind == &"gpu_particles" or item.kind == &"blend_shape":
+	if item.kind == &"gpu_particles" or item.kind == &"blend_shape":
 		return false
+	if item.kind == &"canvas_2d":
+		return not rd_backend and is_gles3_canvas_async_prewarm_supported()
 	if item.kind == &"skinned":
 		return rd_backend
 	return true
@@ -5223,6 +5541,99 @@ func _mark_proxy_spec_warmed(spec: _Plan.ProxySpec, ctx_sig: String) -> void:
 		_mark_warmed(k)
 
 
+func _filter_prepared_entries(
+		prepared_entries: Array[Dictionary],
+		skip_warmed: bool,
+		pending_keys: Dictionary = {},
+) -> Dictionary:
+	var entries: Array[Dictionary] = []
+	var skipped := 0
+	var local_seen: Dictionary = {}
+	for e: Dictionary in prepared_entries:
+		var key: String = str(e["key"])
+		if skip_warmed and (_is_warmed(key) or pending_keys.has(key)):
+			skipped += 1
+			continue
+		if local_seen.has(key):
+			continue
+		local_seen[key] = true
+		entries.append(e)
+	return {"entries": entries, "skipped": skipped}
+
+
+func _get_shared_skeleton_tf_material() -> StandardMaterial3D:
+	if _shared_skel_tf_material == null:
+		_shared_skel_tf_material = StandardMaterial3D.new()
+		_shared_skel_tf_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_shared_skel_tf_material.disable_fog = true
+		_shared_skel_tf_material.disable_ambient_light = true
+	return _shared_skel_tf_material
+
+
+func _get_gles3_skel_tf_proxy_mesh(tf_mask: int) -> ArrayMesh:
+	_ensure_unit_meshes()
+	if tf_mask == (Mesh.ARRAY_FORMAT_NORMAL | Mesh.ARRAY_FORMAT_TANGENT):
+		return _skinned_mesh
+	var cache_key := "gles3_skel|%d" % tf_mask
+	if _format_meshes.has(cache_key):
+		return _format_meshes[cache_key] as ArrayMesh
+	var mesh := _make_double_sided_mesh(0.3, true, tf_mask | Mesh.ARRAY_FORMAT_VERTEX)
+	if _format_meshes.size() < _MAX_CACHED_FORMAT_MESHES:
+		_format_meshes[cache_key] = mesh
+	return mesh
+
+
+func _split_gles3_skinned_items(items: Array[_WarmItem]) -> Array[_WarmItem]:
+	var has_skinned := false
+	for item: _WarmItem in items:
+		if item != null and item.kind == &"skinned":
+			has_skinned = true
+			break
+	if not has_skinned:
+		return items
+	var out: Array[_WarmItem] = []
+	var seen_skel_tf: Dictionary = {}
+	for item: _WarmItem in items:
+		if item == null or item.kind != &"skinned":
+			out.append(item)
+			continue
+		# Split the skinned mesh's surface material (SceneShaderGLES3) into the async mesh bucket
+		# and deduplicate SkeletonShaderGLES3 (Transform Feedback) by vertex format into minimal sync proxies.
+		var surface_item := _WarmItem.new()
+		surface_item.material = item.material
+		surface_item.shader = item.shader
+		surface_item.strip_textures = item.strip_textures
+		surface_item.kind = &"mesh"
+		surface_item.cast_shadow = item.cast_shadow
+		surface_item.light_combo = item.light_combo
+		surface_item.pass_mode = item.pass_mode
+		surface_item.vertex_format_mask = item.vertex_format_mask
+		surface_item.use_colors = item.use_colors
+		surface_item.use_custom_data = item.use_custom_data
+		out.append(surface_item)
+
+		var raw_flags := item.vertex_format_mask
+		if item.skel_eight_weights:
+			raw_flags |= Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
+		if item.source_mesh != null and item.source_mesh.get_surface_count() > 0:
+			raw_flags |= _surface_format_flags(item.source_mesh, 0)
+		var format_known := raw_flags != 0
+		var tf_mask := (raw_flags & _GLES3_SKEL_TF_FORMAT_MASK) if format_known else (Mesh.ARRAY_FORMAT_NORMAL | Mesh.ARRAY_FORMAT_TANGENT)
+		if not seen_skel_tf.has(tf_mask):
+			seen_skel_tf[tf_mask] = true
+			var skel_item := _WarmItem.new()
+			skel_item.material = _get_shared_skeleton_tf_material()
+			skel_item.strip_textures = false
+			skel_item.kind = &"skinned"
+			skel_item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			skel_item.light_combo = _LIGHT_NONE
+			skel_item.vertex_format_mask = tf_mask
+			skel_item.source_mesh = _get_gles3_skel_tf_proxy_mesh(tf_mask)
+			skel_item.key = "SKEL_TF|vf=%d" % tf_mask
+			out.append(skel_item)
+	return out
+
+
 func _prepare_warm_entries(
 		items: Array[_WarmItem],
 		rd_backend: bool,
@@ -5230,6 +5641,7 @@ func _prepare_warm_entries(
 		skip_warmed: bool,
 		ctx_sig: String = "",
 		pending_keys: Dictionary = {},
+		tf_clones: Dictionary = {},
 ) -> Dictionary:
 	var entries: Array[Dictionary] = []
 	var skipped := 0
@@ -5237,7 +5649,16 @@ func _prepare_warm_entries(
 	for item: _WarmItem in items:
 		if item == null:
 			continue
-		var mat := _materialize_warm_item_material(item, rd_backend)
+		var mat: Material = null
+		if item.material != null and item.strip_textures and item.material is BaseMaterial3D:
+			var mid := item.material.get_instance_id()
+			if tf_clones.has(mid):
+				mat = tf_clones[mid] as Material
+			else:
+				mat = _Plan.clone_texture_free_base_material(item.material as BaseMaterial3D, rd_backend)
+				tf_clones[mid] = mat
+		else:
+			mat = _materialize_warm_item_material(item, rd_backend)
 		if mat == null:
 			continue
 		var key := _resolve_item_key(item, mat, rd_backend, shadows_enabled, ctx_sig)
@@ -5487,7 +5908,7 @@ func _set_rig_prewarm_only(rig: _ViewportRig, enabled: bool) -> void:
 
 func _setup_entry_viewport(attempt_gen: int, shadows_enabled: bool, msaa_3d: int, prewarm_only: bool = false) -> _ViewportRig:
 	_cleanup_entry_viewport()
-	var rig := _create_warmup_viewport(attempt_gen, "ShaderWarmupViewport", Vector2i(256, 256), shadows_enabled, msaa_3d, prewarm_only)
+	var rig := _create_warmup_viewport(attempt_gen, "ShaderWarmupViewport", Vector2i(256, 256), shadows_enabled, msaa_3d, prewarm_only, null, -1.0, true, false, -1, -1, -1, -1, -1, true)
 	_entry_rig = rig
 	return rig
 
@@ -5654,6 +6075,7 @@ func _start_background_deferred(
 	_bg_stall_warning_ms = options.stall_warning_ms
 	_bg_step_in_flight = false
 	_bg_draining = false
+	_bg_cap_lost = false
 	_bg_unconfirmed_submitted = 0
 	_bg_unconfirmed_keys.clear()
 	_bg_drain_started_us = 0
@@ -5665,6 +6087,7 @@ func _stop_background() -> void:
 	_bg_queue.clear()
 	_bg_step_in_flight = false
 	_bg_draining = false
+	_bg_cap_lost = false
 	_bg_unconfirmed_submitted = 0
 	_bg_unconfirmed_keys.clear()
 	_bg_drain_started_us = 0
@@ -5686,11 +6109,19 @@ func _process(delta: float) -> void:
 		_stop_background()
 		return
 	if _bg_draining:
+		if not _is_async_prewarm_supported_for_backend(_bg_rd_backend):
+			_bg_cap_lost = true
 		var pending := get_pending_shader_compilations()
 		if pending <= 0:
-			_last_summary.deferred_completed += _bg_unconfirmed_submitted
+			var cap_ok := not _bg_cap_lost and _is_async_prewarm_supported_for_backend(_bg_rd_backend)
+			if _bg_unconfirmed_submitted > 0 and cap_ok:
+				_last_summary.deferred_completed += _bg_unconfirmed_submitted
+				_promote_bg_unconfirmed_keys()
+			else:
+				_bg_async_prewarm = false
+				_set_rig_prewarm_only(_bg_rig, false)
+				_bg_unconfirmed_keys.clear()
 			_bg_unconfirmed_submitted = 0
-			_promote_bg_unconfirmed_keys()
 			_finish_background()
 			return
 		var drain_elapsed_s := float(maxi(0, Time.get_ticks_usec() - _bg_drain_started_us)) / 1_000_000.0
@@ -5699,13 +6130,21 @@ func _process(delta: float) -> void:
 			_stop_background()
 		return
 	if _bg_queue.is_empty():
+		if (_bg_async_prewarm or _bg_unconfirmed_submitted > 0) and not _is_async_prewarm_supported_for_backend(_bg_rd_backend):
+			_bg_cap_lost = true
 		if (_bg_async_prewarm or _bg_unconfirmed_submitted > 0) and get_pending_shader_compilations() > 0:
 			_bg_draining = true
 			_bg_drain_started_us = Time.get_ticks_usec()
 			return
-		if get_pending_shader_compilations() <= 0:
+		var bg_cap_ok := not _bg_cap_lost and _is_async_prewarm_supported_for_backend(_bg_rd_backend)
+		if get_pending_shader_compilations() <= 0 and _bg_unconfirmed_submitted > 0 and bg_cap_ok:
 			_last_summary.deferred_completed += _bg_unconfirmed_submitted
 			_promote_bg_unconfirmed_keys()
+		else:
+			if _bg_async_prewarm or _bg_cap_lost:
+				_bg_async_prewarm = false
+				_set_rig_prewarm_only(_bg_rig, false)
+			_bg_unconfirmed_keys.clear()
 		_bg_unconfirmed_submitted = 0
 		_finish_background()
 		return
@@ -5749,7 +6188,7 @@ func _run_background_step(attempt_gen: int, spec: _Plan.ProxySpec) -> void:
 			if _bg_rig == null or not is_instance_valid(_bg_rig.viewport) or _bg_rig.generation != attempt_gen:
 				if _bg_rig != null:
 					_bg_rig.dispose()
-				_bg_rig = _create_warmup_viewport(attempt_gen, "ShaderWarmupBgViewport", Vector2i(64, 64), _bg_shadows_enabled, _bg_msaa_3d, _bg_async_prewarm)
+				_bg_rig = _create_warmup_viewport(attempt_gen, "ShaderWarmupBgViewport", Vector2i(64, 64), _bg_shadows_enabled, _bg_msaa_3d, _bg_async_prewarm, null, -1.0, true, false, -1, -1, -1, -1, -1, false)
 			var step_rig := _bg_rig
 			if step_rig != null and is_instance_valid(step_rig.viewport):
 				step_ctx_sig = step_rig.ctx_sig
@@ -5770,20 +6209,31 @@ func _run_background_step(attempt_gen: int, spec: _Plan.ProxySpec) -> void:
 	if not _is_current(attempt_gen) or not _bg_active or _bg_generation != attempt_gen:
 		return
 
-	if _bg_async_prewarm and not _is_async_prewarm_supported_for_backend(_bg_rd_backend):
+	if (_bg_async_prewarm or step_was_async) and not _is_async_prewarm_supported_for_backend(_bg_rd_backend):
+		_bg_cap_lost = true
 		_bg_async_prewarm = false
 		_set_rig_prewarm_only(_bg_rig, false)
+		_bg_unconfirmed_submitted = 0
+		_bg_unconfirmed_keys.clear()
 
 	if rendered:
 		if step_was_async:
-			_bg_unconfirmed_submitted += 1
-			if spec != null:
-				for k: String in _proxy_spec_warmed_keys(spec, step_ctx_sig):
-					_bg_unconfirmed_keys.append(k)
-			if get_pending_shader_compilations() <= 0:
-				_last_summary.deferred_completed += _bg_unconfirmed_submitted
-				_bg_unconfirmed_submitted = 0
-				_promote_bg_unconfirmed_keys()
+			if not _bg_cap_lost:
+				_bg_unconfirmed_submitted += 1
+				if spec != null:
+					for k: String in _proxy_spec_warmed_keys(spec, step_ctx_sig):
+						_bg_unconfirmed_keys.append(k)
+				if get_pending_shader_compilations() <= 0:
+					if _is_async_prewarm_supported_for_backend(_bg_rd_backend):
+						_last_summary.deferred_completed += _bg_unconfirmed_submitted
+						_bg_unconfirmed_submitted = 0
+						_promote_bg_unconfirmed_keys()
+					else:
+						_bg_cap_lost = true
+						_bg_async_prewarm = false
+						_set_rig_prewarm_only(_bg_rig, false)
+						_bg_unconfirmed_submitted = 0
+						_bg_unconfirmed_keys.clear()
 		else:
 			_last_summary.deferred_completed += 1
 			if spec != null:
@@ -5794,13 +6244,22 @@ func _run_background_step(attempt_gen: int, spec: _Plan.ProxySpec) -> void:
 	_bg_step_in_flight = false
 	_bg_cooldown = _bg_cold_cooldown_s if compile_ms >= _bg_cold_ms else _bg_interval_s
 	if _bg_queue.is_empty():
-		if (_bg_async_prewarm or _bg_unconfirmed_submitted > 0) and get_pending_shader_compilations() > 0:
+		var pending_end := get_pending_shader_compilations()
+		if (step_was_async or _bg_async_prewarm or _bg_unconfirmed_submitted > 0) and pending_end > 0:
+			if not _is_async_prewarm_supported_for_backend(_bg_rd_backend):
+				_bg_cap_lost = true
 			_bg_draining = true
 			_bg_drain_started_us = Time.get_ticks_usec()
 		else:
-			if get_pending_shader_compilations() <= 0:
+			var bg_end_cap_ok := not _bg_cap_lost and _is_async_prewarm_supported_for_backend(_bg_rd_backend)
+			if pending_end <= 0 and _bg_unconfirmed_submitted > 0 and bg_end_cap_ok:
 				_last_summary.deferred_completed += _bg_unconfirmed_submitted
 				_promote_bg_unconfirmed_keys()
+			else:
+				if _bg_async_prewarm or _bg_cap_lost:
+					_bg_async_prewarm = false
+					_set_rig_prewarm_only(_bg_rig, false)
+				_bg_unconfirmed_keys.clear()
 			_bg_unconfirmed_submitted = 0
 			_finish_background()
 

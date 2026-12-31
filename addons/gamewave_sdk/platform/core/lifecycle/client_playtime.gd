@@ -5,8 +5,17 @@ const Effective := preload("res://addons/gamewave_sdk/platform/core/lifecycle/ef
 const BizEvents := preload("res://addons/gamewave_sdk/platform/services/telemetry/client_biz_events.gd")
 const EVENT := "gamewave.playtime"
 const LIFECYCLE_EVENT := "gamewave.client_lifecycle"
+const INITIAL_WINDOW_MS := 30000
+const INITIAL_INTERVAL_MS := 5000
 const INTERVAL_MS := 30000
+const LOADING_HEARTBEAT_INTERVAL_MS := 10000
 const MAX_GAP_MS := 5000
+const MAX_LOAD_DURATION_MS := 86_400_000
+const BLOCKED_FAILURE_CODES := [
+	"PAID_ACCESS_DENIED", "REGISTERED_ACCOUNT_REQUIRED", "ACCESS_RESTRICTED",
+	"RELOGIN_REQUIRED", "ACCOUNT_RESTRICTED", "AGE_RESTRICTED", "REGION_RESTRICTED",
+	"CLIENT_REPLACED",
+]
 # One block/restore pair across all observations in one engine frame.
 const INPUT_HISTORY_PER_FRAME := 2
 const CapabilityLaunch := preload("res://addons/gamewave_sdk/platform/contracts/common/capability_launch.gd")
@@ -112,10 +121,22 @@ class Scope extends RefCounted:
 		return other != null and owner == other.owner and game == other.game and release == other.release and launch_generation == other.launch_generation
 	func same(other: Scope) -> bool:
 		return same_binding(other) and kind == other.kind
+	# A provisional kind may resolve without starting a new play session.
+	func continues_as(other: Scope) -> bool:
+		return same_binding(other) and (kind_pending or kind == other.kind)
+
+# Keep independent initialization gates and packs separate from room recovery.
+class ContentFailure extends RefCounted:
+	var code: String
+	var timed_out: bool
+	var wall_ms := int(Time.get_unix_time_from_system() * 1000.0)
+	var monotonic_ms := Time.get_ticks_msec()
+	var order: int
 
 var _runtime: Node
 var _retry: AdmissionRetry
 var _boundaries: Array[BoundaryRetry] = []
+var _mobile_entry: BoundaryRetry
 var _boundary_frame := -1
 var _business: BizEvents
 var _scope: Scope
@@ -123,6 +144,7 @@ var _mobile_host_id := 0
 var _session := ""
 var _sequence := 0
 var _pending := 0
+var _reported_ms := 0
 var _last := -1
 var _running := false
 var _closed := false
@@ -135,16 +157,33 @@ var _departure := Departure.new()
 var _local_entered := false
 var _gameplay_recovery := ""
 var _start_admitted := false
+var _started_timestamp_ms := 0
+var _started_monotonic_ms := -1
+var _started_real_monotonic_ms := -1
+var _scope_channel_generation := -1
+var _gameload_settled := false
+var _settling_final := false
 var _web_start_attempted := false
 var _frame_observed := false
-# One unresolved cause per launch, never a timer or a list of retries.
+var _content_failures: Dictionary[String, ContentFailure] = {}
+var _content_epoch := 0
+var _failure_order := 0
+# One unresolved network cause per launch, independent of content retries.
+var _network_failure_order := 0
 var _pending_failure := ""
+var _pending_failure_blocked := false
+var _pending_failure_time_ms := 0
+var _pending_failure_monotonic_ms := -1
 var _pending_channel_generation := 0
 var _runtime_sequence := 0
 var _preview: Node
 var _play_state := GameWave.PlayState.PLAYING
 var _effective := Effective.new()
 var _effective_enabled := false
+var _observe_epoch := 0
+var _loading_heartbeat_enabled := false
+var _loading_heartbeat_last_ms := -1
+var _exit_reason := ""
 var _include_cumulative := false
 var _generated_spans := 0
 var _skipped_inputs := 0
@@ -197,9 +236,9 @@ func _effective_clock_stats() -> Dictionary:
 func _waiting_spans() -> int:
 	var count := _boundaries.size()
 	if _retry != null:
-		if not _retry.interval.is_empty(): count += 1
+		if not _retry.interval.is_empty() and PlatformTelemetry._is_effective_span(_retry.interval): count += 1
 		for item in _retry.events:
-			if item.event.event_name == PlatformTelemetry.EFFECTIVE_EVENT: count += 1
+			if PlatformTelemetry._is_effective_span(item.event): count += 1
 	return count
 
 
@@ -210,7 +249,10 @@ func _process(_delta: float) -> void:
 		sample(now)
 	elif _frame_observed:
 		_observe_effective(now)
+	elif _loading_heartbeat_enabled and _start_admitted:
+		_observe_loading_heartbeat(now)
 	if not _boundaries.is_empty(): _retry_boundary()
+	if _mobile_entry != null: _retry_mobile_entry()
 
 func _session_route_supported(provider: Object, capability: String) -> bool:
 	if not is_instance_valid(_runtime): return false
@@ -279,6 +321,7 @@ func _bind_host_input(time_allowed: bool) -> void:
 		_host_changes = changes
 		_effective.reset_input_history()
 	_effective_enabled = time_allowed and _runtime.telemetry._accepts_effective_playtime()
+	_loading_heartbeat_enabled = time_allowed and _runtime.telemetry._accepts_loading_heartbeat()
 	if not _effective_enabled:
 		_effective.discard()
 		_retire_boundaries()
@@ -387,6 +430,16 @@ func _business_current(expected: Scope) -> bool:
 	return expected.same_binding(live) and expected.channel == live.channel and expected.host_signs == live.host_signs
 
 func _read_scope(recheck := false, business := false) -> Scope:
+	var scope := _read_launch_binding(recheck, business)
+	if scope == null or business: return scope
+	var telemetry: PlatformTelemetry = _runtime.telemetry
+	if not telemetry._routes_separately(EVENT) and not telemetry._routes_separately(LIFECYCLE_EVENT):
+		return null
+	return scope
+
+# Capture a validated launch independently of playtime route availability.
+# The first regular sample can install the direct HTTP route after registration.
+func _read_launch_binding(recheck: bool, business := false) -> Scope:
 	if not is_instance_valid(_runtime) or _runtime._is_server_process() or (_runtime._shutdown_started and not recheck) \
 			or (_preview != null and _preview.blocks_observation()) \
 			or _runtime._client_replaced or _runtime._client_conflict or CapabilityLaunch.is_unsupported_host() \
@@ -422,8 +475,6 @@ func _read_scope(recheck := false, business := false) -> Scope:
 				or context.get("game_id", _runtime.sdk_config.game_id) != _runtime.sdk_config.game_id \
 				or not telemetry.separate_host_event_names.has(BizEvents.EVENT) or not telemetry.is_event_name_allowed(BizEvents.EVENT):
 			return null
-	elif not telemetry._routes_separately(EVENT) and not telemetry._routes_separately(LIFECYCLE_EVENT):
-		return null
 	var scope := Scope.new()
 	scope.channel = channel
 	if business: scope.host_signs = controlled or is_instance_valid(_runtime.application.web_host_session)
@@ -490,38 +541,66 @@ func sample(now: int = -1, stopping := false) -> void:
 	if not duration_enabled:
 		_pending = 0
 		_running = false
-	var same := _scope != null and (_scope.same(next) or (_scope.kind_pending and _scope.same_binding(next)))
+	var same := _scope != null and _scope.continues_as(next)
 	# An inferred pre-entry kind is not a second launch. Retain its ID, counters
 	# and elapsed tail when initialization publishes the definitive kind.
 	if same and _scope.kind_pending: _scope = next
 	# Changed identity never contributes even a partial old-account tail.
 	if _scope != null and not same:
+		_content_failures.clear()
 		_stop_frame_watch()
 		if next != null and _scope.owner == next.owner:
 			_flush("stopped", now)
 		_effective_enabled = false
+		_loading_heartbeat_enabled = false
+		_loading_heartbeat_last_ms = -1
+		_started_timestamp_ms = 0
+		_started_monotonic_ms = -1
+		_started_real_monotonic_ms = -1
+		_scope_channel_generation = -1
+		_gameload_settled = false
+		_pending_failure_blocked = false
+		_pending_failure_time_ms = 0
+		_pending_failure_monotonic_ms = -1
+		_exit_reason = ""
 		_effective = Effective.new()
 		_clear_host_input()
 		_end_admission_retry()
 		_retire_boundaries()
+		_retire_mobile_entry()
 		_scope = null
 		_pending = 0
+		_reported_ms = 0
 		_running = false
 	if next != null and _scope == null:
+		_content_epoch += 1
 		_scope = next
 		_session = Crypto.new().generate_random_bytes(16).hex_encode()
 		_include_cumulative = ProjectSettings.get_setting("platform_sdk/cumulative_effective_playtime_enabled", true) == true
 		_sequence = 0
+		_reported_ms = 0
 		_lifecycle_sequence = 0
 		_departure = Departure.new()
 		_local_entered = false
 		_start_admitted = false
+		_started_timestamp_ms = 0
+		_started_monotonic_ms = -1
+		_started_real_monotonic_ms = -1
+		_scope_channel_generation = _runtime.telemetry._channel_generation
+		_gameload_settled = false
 		_web_start_attempted = false
 		_frame_observed = false
 		_pending_failure = ""
+		_pending_failure_blocked = false
+		_pending_failure_time_ms = 0
+		_pending_failure_monotonic_ms = -1
+		_loading_heartbeat_last_ms = -1
+		_exit_reason = ""
 		_runtime_sequence = 0
 		_entry_blocked = false
 		_last = now
+		_started_monotonic_ms = now
+		_loading_heartbeat_last_ms = now
 		_mobile_host_id = 0
 		if _platform() in ["android", "ios"] and Engine.has_singleton("GameWaveHost"):
 			_mobile_host_id = Engine.get_singleton("GameWaveHost").get_instance_id()
@@ -535,24 +614,60 @@ func sample(now: int = -1, stopping := false) -> void:
 	_last = now
 	if same and _running and not running:
 		_flush("suspended", now)
-	elif _pending >= INTERVAL_MS:
+	elif _pending >= _interval_ms():
 		_flush("interval", now)
 	_running = running
 	if _scope != null:
 		_bind_host_input(time_allowed)
 		if _effective_enabled and _frame_observed: _observe_effective(now, "stopped" if stopping else "", stopping)
+		elif not stopping and _loading_heartbeat_enabled and _start_admitted and not _frame_observed: _observe_loading_heartbeat(now)
+
+func _loading_heartbeat_interval_ms() -> int:
+	return clampi(int(ProjectSettings.get_setting("platform_sdk/loading_heartbeat_interval_ms", LOADING_HEARTBEAT_INTERVAL_MS)), 1000, 60000)
+
+func _observe_loading_heartbeat(now: int) -> void:
+	if _closed or _frame_observed or _gameload_settled or not _start_admitted or _scope == null or not is_inside_tree(): return
+	if _runtime._exit_requested or _runtime.is_background or get_tree().paused: return
+	if _scope_channel_generation != _runtime.telemetry._channel_generation: return
+	var clock := _effective
+	if _scope.launch_generation != null and not CapabilityLaunch.matches(_capability_host, _scope.launch_generation):
+		_clear_host_input()
+		return
+	_refresh_host_input()
+	if not _loading_heartbeat_enabled or not _host_input_current(): return
+	if _scope.launch_generation != null and not CapabilityLaunch.matches(_capability_host, _scope.launch_generation):
+		_clear_host_input()
+		return
+	if _loading_heartbeat_last_ms < 0:
+		_loading_heartbeat_last_ms = _started_monotonic_ms if _started_monotonic_ms >= 0 else now
+	if now - _loading_heartbeat_last_ms < _loading_heartbeat_interval_ms(): return
+	if clock.needs_clock():
+		var server_ms: Variant = _host_clock.call() if _host_clock.is_valid() and _host_input_current() else null
+		if clock != _effective: return
+		if server_ms is int and server_ms > 0:
+			_effective.anchor(now, server_ms, true)
+		else:
+			_effective.anchor(now, int(Time.get_unix_time_from_system() * 1000.0), false)
+	_loading_heartbeat_last_ms = now
+	var heartbeat := _effective.loading_heartbeat(now)
+	if heartbeat.is_empty() or clock != _effective: return
+	_submit_segment(heartbeat, now, false)
 
 # No scene scans, network calls or input mutation. Room membership/side is
 # cached on receipt of the authoritative room snapshot, never scanned per tick.
 func _observe_effective(now: int, stop := "", finishing := false) -> void:
 	if not _frame_observed or _closed or _scope == null or not is_inside_tree(): return
+	_observe_epoch += 1
+	var epoch := _observe_epoch
 	var clock := _effective
 	if _scope.launch_generation != null and not CapabilityLaunch.matches(_capability_host, _scope.launch_generation):
 		_clear_host_input()
 		_effective.discard()
 		return
 	_refresh_host_input()
-	if not _effective_enabled: return
+	if not _effective_enabled or clock != _effective or _closed or _scope == null \
+			or (not finishing and _observe_epoch != epoch):
+		return
 	if _scope.launch_generation != null and not CapabilityLaunch.matches(_capability_host, _scope.launch_generation):
 		_clear_host_input()
 		_effective.discard()
@@ -578,43 +693,63 @@ func _observe_effective(now: int, stop := "", finishing := false) -> void:
 		return
 	var local_input := stop.is_empty() and _local_input_available()
 	var interactive := local_input and _host_allows_input()
-	if clock != _effective: return
-	if clock.needs_clock() and stop.is_empty():
+	if clock != _effective or _closed or _scope == null \
+			or (not finishing and (_observe_epoch != epoch or (stop.is_empty() and (_runtime._exit_requested or _gameplay_terminal)))):
+		return
+	var empty_stop := finishing and stop == "stopped" and _include_cumulative
+	if clock.needs_clock() and (stop.is_empty() or (empty_stop and not clock._stopped_emitted)):
 		var server_ms: Variant = _host_clock.call() if _host_clock.is_valid() and _host_input_current() else null
-		if clock != _effective: return
-		if server_ms is int and server_ms > 0:
-			_effective.anchor(now, server_ms, true)
-		else:
-			_effective.anchor(now, int(Time.get_unix_time_from_system() * 1000.0), false)
+		if clock != _effective or _closed or _scope == null \
+				or (not finishing and (_observe_epoch != epoch or (stop.is_empty() and (_runtime._exit_requested or _gameplay_terminal)))):
+			return
+		if not _host_input_current():
+			_clear_host_input()
+			return
+		if clock.needs_clock():
+			if server_ms is int and server_ms > 0:
+				_effective.anchor(now, server_ms, true)
+			else:
+				_effective.anchor(now, int(Time.get_unix_time_from_system() * 1000.0), false)
 	# Drain before closing the old span, including pause and exit tails.
 	var parts := Effective.NO_SEGMENTS
 	if _host_changes.is_valid() and _host_input_current():
 		var changes: Variant = _host_changes.call(_effective.input_sequence)
-		if clock != _effective: return
+		if clock != _effective or _closed or _scope == null \
+				or (not finishing and (_observe_epoch != epoch or (stop.is_empty() and (_runtime._exit_requested or _gameplay_terminal)))):
+			return
 		if not _host_input_current():
 			_clear_host_input()
 			return
 		parts = _effective.replay_input(now, changes, local_input)
 	var boundary := _effective.observe(now, stop, interactive, instance, team)
 	parts = _effective.settle_reports(now, stop, parts, boundary)
-	if parts.is_empty(): return
-	if OS.has_feature("web"):
+	if OS.has_feature("web") and not parts.is_empty():
 		var cutoff: int = _runtime.application._playtime_cutoff()
-		if clock != _effective: return
+		if clock != _effective or _closed or _scope == null \
+				or (not finishing and _observe_epoch != epoch):
+			return
 		if cutoff >= 0:
 			_effective.clip_visibility(parts, cutoff, now, stop)
-			if parts.is_empty(): return
+	clock.record_emitted(parts)
+	if empty_stop and not clock._stopped_emitted:
+		var marker := clock.stopped_marker(now)
+		if not marker.is_empty():
+			if parts.is_empty(): parts = []
+			parts.append(marker)
+	if parts.is_empty(): return
 	# Freeze all spans before input shedding or synchronous provider callbacks.
 	if _include_cumulative: clock.stamp_cumulative(parts)
 	_generated_spans += parts.size()
 	# Only the input prefix is subject to the per-frame history limit.
-	var inputs := parts.size() if parts.back().reason == "input" else parts.size() - 1
+	var inputs := 0
+	while inputs < parts.size() and parts[inputs].reason == "input":
+		inputs += 1
 	var keep := _reserve_input_history(inputs) if inputs > 0 else 0
 	for i in range(inputs - keep, parts.size()):
-		if clock != _effective: return
+		if clock != _effective or _closed: return
 		# A stop after an unsampled interval closes the known span as
 		# "gap". Keep that boundary and its ordinary delivery priority.
-		var closing: bool = stop == "stopped" and i == inputs and (finishing or _runtime._exit_requested \
+		var closing: bool = stop == "stopped" and i >= inputs and (finishing or _runtime._exit_requested \
 				or _platform() == "web" or _runtime.telemetry._exit_delivery != null)
 		_submit_segment(parts[i], now, closing)
 
@@ -668,6 +803,9 @@ func observe_gameplay(owner: Node) -> void:
 	_observe_effective(Time.get_ticks_msec(), "stopped")
 	_entry_blocked = false
 	_pending_failure = ""
+	_pending_failure_blocked = false
+	_pending_failure_time_ms = 0
+	_pending_failure_monotonic_ms = -1
 	_departure = Departure.new()
 	_gameplay_owner = weakref(owner)
 	_gameplay_scope = null
@@ -692,6 +830,9 @@ func observe_gameplay_state(owner: Node, _previous: String, state: String, reaso
 	match state:
 		"READY":
 			_pending_failure = ""
+			_pending_failure_blocked = false
+			_pending_failure_time_ms = 0
+			_pending_failure_monotonic_ms = -1
 			if not _gameplay_entered:
 				_gameplay_entered = true
 				if not _is_client_only_kind(scope.kind): record_lifecycle("entered", "gameplay_ready")
@@ -731,6 +872,9 @@ func observe_room_state(owner: Node, reason: String) -> void:
 		observe_match_failure(owner, reason, true)
 	else:
 		_pending_failure = ""
+		_pending_failure_blocked = false
+		_pending_failure_time_ms = 0
+		_pending_failure_monotonic_ms = -1
 
 # Stage evidence only. A recoverable attempt may still reach its first frame.
 func observe_match_failure(owner: Node, reason: String, room_stage := false, current_match := false) -> void:
@@ -745,16 +889,26 @@ func observe_match_failure(owner: Node, reason: String, room_stage := false, cur
 	if _scope == null: return
 	if owner == null: _entry_blocked = true
 	if not room_stage or reason == "MATCH_QUEUE_TIMEOUT": _observe_failure(reason)
-	else: _pending_failure = ""
+	else:
+		_pending_failure = ""
+		_pending_failure_blocked = false
+		_pending_failure_time_ms = 0
+		_pending_failure_monotonic_ms = -1
 	_emit_lifecycle("entry_failed", reason)
 
 func _observe_failure(reason: String) -> void:
 	if _scope == null: sample()
 	if _scope == null or _closed or not _scope.same(_read_scope()): return
-	if not _frame_observed: _pending_failure = ""
-	if reason in ["CLIENT_REPLACED", "CONNECTION_CANCELLED", "LIFECYCLE_CANCELLED",
+	if not _frame_observed:
+		_pending_failure = ""
+		_pending_failure_blocked = false
+		_pending_failure_time_ms = 0
+		_pending_failure_monotonic_ms = -1
+	var blocked_in_game := not _frame_observed and (_start_admitted or _has_deferred_start()) and reason in BLOCKED_FAILURE_CODES
+	if not blocked_in_game and (reason in ["CLIENT_REPLACED", "CONNECTION_CANCELLED", "LIFECYCLE_CANCELLED",
 			"MATCH_QUEUE_CANCELLED", "OUTCOME_UNKNOWN", "ROOM_OUTCOME_UNKNOWN", "UNKNOWN"] \
-			or reason.length() > 128 or reason.ends_with("\n"): return
+			or reason.length() > 128 or reason.ends_with("\n")): return
+	if reason.length() > 128 or reason.ends_with("\n"): return
 	if not PlatformTelemetry.EntryContextSnapshot.identifier(reason):
 		# The gameplay error schema also accepts signed numeric codes.
 		if not _frame_observed or RegEx.create_from_string("^[+-]?[0-9]+([.][0-9]+)?([eE][+-]?[0-9]+)?$").search(reason) == null:
@@ -762,8 +916,45 @@ func _observe_failure(reason: String) -> void:
 	if _frame_observed:
 		_emit_runtime(PlatformTelemetry.GAMEPLAY_ERROR, {"error_code": reason})
 	else:
+		_failure_order += 1
+		_network_failure_order = _failure_order
 		_pending_failure = reason
+		_pending_failure_blocked = reason in BLOCKED_FAILURE_CODES
+		_pending_failure_time_ms = int(Time.get_unix_time_from_system() * 1000.0)
+		_pending_failure_monotonic_ms = Time.get_ticks_msec()
 		_pending_channel_generation = _runtime.telemetry._channel_generation
+
+# A download can start during scene setup before the first playtime sample.
+# Capture its launch without starting a session or creating a telemetry event.
+func watch_content_load(owner_id: int, pack_id: String) -> Callable:
+	if _closed: return Callable()
+	var origin := _read_launch_binding(true)
+	if origin == null: return Callable()
+	# Between samples the previous launch may still own the frame and failure
+	# state. A new binding is eligible only for the very next sampled launch.
+	var current := _scope != null and _scope.continues_as(origin)
+	if current and (_frame_observed or _gameload_settled): return Callable()
+	var epoch := _content_epoch if current else _content_epoch + 1
+	# Pack IDs in a validated catalog have at most 96 characters.
+	var key := "%d/%s" % [owner_id, pack_id if pack_id.length() <= 96 else "<invalid>"]
+	if current: _content_failures.erase(key)
+	return _content_failed.bind(key, origin, epoch, _runtime.telemetry._channel_generation)
+
+func _content_failed(code: String, timed_out: bool, key: String, origin: Scope, epoch: int, channel: int) -> void:
+	if _closed or _frame_observed or _gameload_settled or _scope == null: return
+	if not _start_admitted and not _has_deferred_start(): return
+	# Games may forward the pack result to GameWaveStartup.fail as well.
+	if code in ["PACK_CANCELLED", "PACK_HOST_RETIRED", "INSTANCE_RETIRED", "DOWNLOAD_ABORTED"]: return
+	if epoch != _content_epoch or channel != _scope_channel_generation or not origin.continues_as(_scope): return
+	if not _scope.continues_as(_read_scope(true)) or channel != _runtime.telemetry._channel_generation: return
+	var failure := ContentFailure.new()
+	failure.code = code if PlatformTelemetry.EntryContextSnapshot.identifier(code) else "STARTUP_FAILED"
+	failure.timed_out = timed_out or code == "PACK_TRANSPORT_%d" % HTTPRequest.RESULT_TIMEOUT
+	_failure_order += 1
+	failure.order = _failure_order
+	# One record per unresolved dependency. A count limit would discard an
+	# active failure when every newer dependency subsequently recovers.
+	_content_failures[key] = failure
 
 func _has_deferred_start() -> bool:
 	return _retry != null and ((not _retry.startup.is_empty() and _is_start(_retry.startup[0].event)) \
@@ -771,16 +962,86 @@ func _has_deferred_start() -> bool:
 
 # A failed handle or an expired ticket can be retried by the same game.
 # Only irrevocable launch shutdown settles its last unresolved cause.
-func _settle_failure() -> void:
+func _settle_failure(closing_reason := "") -> void:
 	# Host exit can admit a deferred Web or mobile start after finish().
 	# Wait for that result before emitting a conflicting failure.
 	if _has_deferred_start() and _retry.route.current(_runtime.telemetry): return
+	if _frame_observed or _gameload_settled or _scope == null or not _scope.same(_read_scope(_closed)): return
 	var code := _pending_failure
+	var blocked := _pending_failure_blocked
+	var failure_time := _pending_failure_time_ms
+	var failure_monotonic := _pending_failure_monotonic_ms
 	_pending_failure = ""
-	if code.is_empty() or _start_admitted or _frame_observed or _scope == null or not _scope.same(_read_scope(_closed)): return
+	_pending_failure_blocked = false
+	_pending_failure_time_ms = 0
+	_pending_failure_monotonic_ms = -1
+	if _start_admitted:
+		if _scope_channel_generation != _runtime.telemetry._channel_generation: return
+		if not _runtime.telemetry._accepts_gameload_status(): return
+		var now_wall := int(Time.get_unix_time_from_system() * 1000.0)
+		var now_mono := Time.get_ticks_msec()
+		var load_result := ""
+		var fail_reason := ""
+		var ended_at := 0
+		var ended_mono := now_mono
+		var timed_out := false
+		if _pending_channel_generation != _scope_channel_generation:
+			code = ""
+			blocked = false
+		if not blocked and not _content_failures.is_empty():
+			var content := _content_failures[_content_failures.keys().back()]
+			if code.is_empty() or content.order > _network_failure_order:
+				code = content.code
+				timed_out = content.timed_out
+				failure_time = content.wall_ms
+				failure_monotonic = content.monotonic_ms
+		_content_failures.clear()
+		if not code.is_empty():
+			if blocked: load_result = "blocked"
+			elif timed_out or code == "TIMEOUT" or code.ends_with("_TIMEOUT"): load_result = "timeout"
+			else: load_result = "fail"
+			fail_reason = code
+			ended_at = failure_time if failure_time > 0 else now_wall
+			if failure_monotonic >= 0: ended_mono = failure_monotonic
+		else:
+			var reason_hint := closing_reason if not closing_reason.is_empty() else _exit_reason
+			if _departure.leaving or _runtime._exit_requested or reason_hint in ["host_exit", "window_close", "game_exit", "voluntary", "closed"]:
+				load_result = "cancel"
+				ended_at = now_wall
+			else:
+				load_result = "other"
+		var payload := {"load_result": load_result, "final": true}
+		if not fail_reason.is_empty(): payload["fail_reason"] = fail_reason
+		if _started_timestamp_ms > 0: payload["platform_loaded_at"] = _started_timestamp_ms
+		if load_result != "other":
+			if _started_timestamp_ms > 0 and ended_at >= _started_timestamp_ms:
+				var wall_dur := ended_at - _started_timestamp_ms
+				if wall_dur <= MAX_LOAD_DURATION_MS:
+					payload["load_duration_ms"] = wall_dur
+			elif _started_real_monotonic_ms >= 0 and ended_mono >= _started_real_monotonic_ms:
+				var mono_dur := ended_mono - _started_real_monotonic_ms
+				if mono_dur <= MAX_LOAD_DURATION_MS:
+					payload["load_duration_ms"] = mono_dur
+		_gameload_settled = true
+		_emit_gameload_result(payload, ended_at if ended_at > 0 else now_wall)
+		return
+	if code.is_empty() or code == "CLIENT_REPLACED": return
 	if _pending_channel_generation != _runtime.telemetry._channel_generation: return
 	var result := "timeout" if code == "TIMEOUT" or code.ends_with("_TIMEOUT") else "fail"
 	_emit_runtime(PlatformTelemetry.START_RESULT, {"load_result": result, "final": true, "fail_reason": code})
+
+func _emit_gameload_result(payload: Dictionary, timestamp_ms := 0) -> void:
+	if _runtime_sequence >= 4096 or not bool(ProjectSettings.get_setting("platform_sdk/client_lifecycle_enabled", true)) \
+			or _runtime.telemetry._playtime_owner() != _scope.owner or not _runtime.telemetry._routes_separately(PlatformTelemetry.LOAD_RESULT): return
+	_runtime_sequence += 1
+	payload["play_session_id"] = _session
+	payload["error_source"] = "sdk"
+	_submit_observation({
+		"event_name": PlatformTelemetry.LOAD_RESULT, "event_id": "%s:runtime:%d" % [_session, _runtime_sequence],
+		"timestamp_ms": timestamp_ms if timestamp_ms > 0 else int(Time.get_unix_time_from_system() * 1000.0),
+		"monotonic_ms": Time.get_ticks_msec(),
+		"game_id": _scope.game, "release_id": _scope.release, "session_id": "", "payload": payload,
+	}, true)
 
 func _emit_runtime(name: String, payload: Dictionary) -> void:
 	if _runtime_sequence >= 4096 or not bool(ProjectSettings.get_setting("platform_sdk/client_lifecycle_enabled", true)) \
@@ -797,6 +1058,15 @@ func record_lifecycle(action: String, reason: String = "") -> void:
 	if _closed or _read_scope() == null: return
 	sample()
 	if _scope != null: _emit_lifecycle(action, reason)
+
+func observe_client_replaced() -> void:
+	if _closed or _read_scope() == null: return
+	sample()
+	if _scope == null: return
+	_observe_failure("CLIENT_REPLACED")
+	_emit_lifecycle("kicked", "CLIENT_REPLACED")
+	if not _frame_observed and _start_admitted and not _gameload_settled:
+		_settle_failure("kicked")
 
 func _emit_lifecycle(action: String, reason: String) -> void:
 	var refused: DeferredObservation
@@ -842,6 +1112,13 @@ func _emit_lifecycle(action: String, reason: String) -> void:
 	if _is_startup(event) and event.payload.platform in ["android", "ios"]:
 		var profile := _selected_profile()
 		if not profile.is_empty(): event.payload["selected_profile"] = profile
+	if action == "started" and _started_timestamp_ms == 0:
+		_started_timestamp_ms = event.timestamp_ms
+		_started_real_monotonic_ms = event.monotonic_ms
+		if _started_monotonic_ms < 0: _started_monotonic_ms = event.monotonic_ms
+		if _loading_heartbeat_last_ms < 0: _loading_heartbeat_last_ms = _started_monotonic_ms
+	if action == "first_playable_frame" and _started_timestamp_ms > 0 and _runtime.telemetry._accepts_gameload_status():
+		event.payload["platform_loaded_at"] = _started_timestamp_ms
 	var closing := action == "stopped" or (action == "left" and reason == "exit_requested")
 	# Remember the dependency even when a filter or a full queue removes
 	# the launch from the FIFO. Duration-only sessions never reach this point.
@@ -926,11 +1203,16 @@ func _after_draw() -> void:
 	# Visibility may have changed since the last periodic browser sample.
 	if OS.has_feature("web") and not _runtime.application._playtime_frame_visible(): return
 	_stop_frame_watch()
-	if not _scope.same(_read_scope()): return
+	if _gameload_settled or not _scope.same(_read_scope()): return
 	# Consume the observation even if the bounded queue drops it. A later
 	# reconnect or map transfer cannot stand in for the original first frame.
 	_pending_failure = ""
+	_pending_failure_blocked = false
+	_pending_failure_time_ms = 0
+	_pending_failure_monotonic_ms = -1
+	_content_failures.clear()
 	_frame_observed = true
+	_gameload_settled = true
 	var gameplay_owner := _gameplay_owner
 	var scope := _scope
 	_emit_lifecycle("first_playable_frame", "local_scene_drawn_estimate" if _is_client_only_kind(_scope.kind) else "ready_input_drawn")
@@ -963,12 +1245,16 @@ func _on_runtime_event(event: Dictionary) -> void:
 			if not _closed and _runtime._exit_requested and _effective_enabled and _effective.sequence > 0:
 				_runtime.telemetry._hold_exit_uploads(true)
 
+func _interval_ms() -> int:
+	return INITIAL_INTERVAL_MS if _reported_ms < INITIAL_WINDOW_MS else INTERVAL_MS
+
 func _flush(reason: String, now: int, closing := false) -> void:
 	if _scope == null or _pending <= 0:
 		return
 	_sequence += 1
 	var duration := _pending
 	_pending = 0
+	_reported_ms += duration
 	_submit_observation({
 		"event_name": EVENT, "event_id": "%s:%d" % [_session, _sequence],
 		"timestamp_ms": int(Time.get_unix_time_from_system() * 1000.0), "monotonic_ms": now,
@@ -1010,7 +1296,7 @@ func _submit_mobile_startup(telemetry: PlatformTelemetry, event: Dictionary) -> 
 		telemetry._stat_dropped += 1
 
 func _submit_observation(event: Dictionary, closing := false, departure: Departure = null) -> void:
-	if _closed: return
+	if _closed and not (closing and event.event_name == PlatformTelemetry.LOAD_RESULT): return
 	var telemetry: PlatformTelemetry = _runtime.telemetry
 	if _retry != null and not _retry.route.current(telemetry): _end_admission_retry()
 	var timer: PlatformTelemetry.TimerPreparation
@@ -1030,13 +1316,14 @@ func _submit_observation(event: Dictionary, closing := false, departure: Departu
 			_retry.interval_turns = 4
 			_retry.interval_frame = Engine.get_process_frames()
 		else:
+			_note_admission_loss(event)
 			telemetry._stat_dropped += 1
 		return
 	var terminal: bool = telemetry._exit_delivery != null and (closing or event.event_name != PlatformTelemetry.EFFECTIVE_EVENT)
 	if closing and not terminal and _web_start_attempted and not _start_admitted and not _has_deferred_start():
 		telemetry._stat_dropped += 1
 		return
-	if terminal: telemetry._exit_delivery.expect(event)
+	if terminal: telemetry._exit_delivery.expect(event, _platform() in ["android", "ios"])
 	if event.event_name == PlatformTelemetry.EFFECTIVE_EVENT and not closing and event.payload.reason != "stopped" \
 			and not _runtime._exit_requested and not _runtime._shutdown_started:
 		_submit_boundary(telemetry, event)
@@ -1044,7 +1331,11 @@ func _submit_observation(event: Dictionary, closing := false, departure: Departu
 	if _is_startup(event) and event.payload.platform in ["android", "ios"]:
 		_submit_mobile_startup(telemetry, event)
 		return
-	var native: bool = event.payload.platform != "web"
+	if event.event_name == LIFECYCLE_EVENT and event.payload.action == "entered" and event.payload.reason == "client_running" \
+			and event.payload.platform in ["android", "ios"] and _is_client_only_kind(event.payload.runtime_kind):
+		_submit_mobile_entry(telemetry, event)
+		return
+	var native: bool = str(event.payload.get("platform", _platform())) != "web"
 	# A gameplay stop closes a real span even when shutdown has not started.
 	# It gets no upload hold or exit credit during gameplay.
 	var gameplay_stop: bool = native and not closing and event.event_name == PlatformTelemetry.EFFECTIVE_EVENT and event.payload.reason == "stopped"
@@ -1069,7 +1360,10 @@ func _submit_observation(event: Dictionary, closing := false, departure: Departu
 	if _retry == null or _retry.events.is_empty():
 		var route := PlatformTelemetry.ObservationRoute.new(telemetry)
 		if not _submit_needs_retry(telemetry, event, null, departure, false, timer) or not route.current(telemetry): return
-		if _closed and not terminal: return
+		var closed_load_retry: bool = not _settling_final and closing and event.event_name == PlatformTelemetry.LOAD_RESULT
+		if _closed and (not (terminal or closed_load_retry) or _settling_final):
+			if _settling_final: telemetry._stat_dropped += 1
+			return
 		if _retry == null:
 			_retry = AdmissionRetry.new()
 			_retry.route = route
@@ -1086,6 +1380,7 @@ func _submit_observation(event: Dictionary, closing := false, departure: Departu
 	# Keep subsequent observations in sequence behind the refused one.
 	# Rapid gameplay replacements cannot consume the four terminal slots.
 	if _retry.events.size() >= AdmissionRetry.LIMIT - (4 if gameplay_stop else 0):
+		_note_admission_loss(event)
 		telemetry._stat_dropped += 1
 		return
 	# A refused start still fences its dependents. After launch, a Web
@@ -1094,10 +1389,67 @@ func _submit_observation(event: Dictionary, closing := false, departure: Departu
 	elif closing and _start_admitted: _retry.exit_suffix = true
 	_retry.events.append(DeferredObservation.new(event, departure, timer))
 
+# The one local entry can share a frame with started. A temporary refusal
+# must not regenerate its sequence or take a launch/draw upload turn.
+func _submit_mobile_entry(telemetry: PlatformTelemetry, event: Dictionary) -> void:
+	var preparation := PlatformTelemetry.TimerPreparation.new(telemetry, true)
+	var route := PlatformTelemetry.ObservationRoute.new(telemetry)
+	if not _submit_needs_retry(telemetry, event, null, null, false, preparation): return
+	if _closed or _runtime._exit_requested or _session != event.payload.play_session_id \
+			or not route.current(telemetry) or not preparation.current(telemetry) \
+			or (preparation.dynamic_context and not preparation.captured) or _mobile_entry != null:
+		telemetry._drop_boundary(preparation)
+		return
+	_mobile_entry = BoundaryRetry.new(event, route, preparation)
+
+
+func _retire_mobile_entry() -> void:
+	if _mobile_entry == null: return
+	_mobile_entry.route.admission_open = false
+	_runtime.telemetry._drop_boundary(_mobile_entry.preparation)
+	_mobile_entry = null
+
+
+# Once per process tick after live work, for at most four frames. Never
+# delay first draw, timer delivery or exit for a pending entry.
+func _retry_mobile_entry() -> void:
+	var item := _mobile_entry
+	var age := Engine.get_process_frames() - item.frame
+	if age == 0: return
+	var tel: PlatformTelemetry = _runtime.telemetry
+	if age > BoundaryRetry.WINDOW or _closed or _runtime._exit_requested or _runtime._shutdown_started \
+			or not item.route.current(tel) or not item.preparation.current(tel) \
+			or not ProjectSettings.get_setting("platform_sdk/client_lifecycle_enabled", true) \
+			or not tel._routes_separately(LIFECYCLE_EVENT) or not _lifecycle_route_supported():
+		_retire_mobile_entry()
+		return
+	if _start_admitted and tel._work.remaining(true) > 0 and tel._has_admission_room(item.preparation):
+		var started := tel._work.now_usec()
+		var before := tel._work.used_usec()
+		var live := _play_session_matches_live_binding(item.event.payload.play_session_id, item.event.game_id, item.event.release_id)
+		tel._work.charge_scope(started, before)
+		if item != _mobile_entry: return
+		if not live:
+			_retire_mobile_entry()
+			return
+		if not _submit_needs_retry(tel, item.event, item.route, null, false, item.preparation):
+			if item == _mobile_entry: _mobile_entry = null
+			return
+	if age >= BoundaryRetry.WINDOW and item == _mobile_entry: _retire_mobile_entry()
+
+func _note_admission_loss(event: Dictionary) -> void:
+	if not PlatformTelemetry._is_effective_span(event): return
+	if _closed: _exit_retired += 1
+	else: _expired_admissions += 1
+
 func _submit_boundary(telemetry: PlatformTelemetry, event: Dictionary) -> void:
 	# A full retry buffer must never block a fresh funded observation.
 	if _boundaries.size() >= BoundaryRetry.LIMIT and event.payload.reason == "input":
-		if _submit_needs_retry(telemetry, event): telemetry._stat_dropped += 1
+		var overflow_before: int = telemetry._budget.counters.overflow_events
+		var retryable := _submit_needs_retry(telemetry, event)
+		if retryable: telemetry._stat_dropped += 1
+		if retryable or telemetry._budget.counters.overflow_events > overflow_before:
+			_note_admission_loss(event)
 		return
 	var preparation := PlatformTelemetry.TimerPreparation.new(telemetry)
 	var route := PlatformTelemetry.ObservationRoute.new(telemetry)
@@ -1105,6 +1457,9 @@ func _submit_boundary(telemetry: PlatformTelemetry, event: Dictionary) -> void:
 	if _closed or _runtime._exit_requested or _runtime._shutdown_started or _session != event.payload.play_session_id \
 			or not route.current(telemetry) or not preparation.current(telemetry) \
 			or (preparation.dynamic_context and not preparation.captured) or _boundaries.size() >= BoundaryRetry.LIMIT:
+		if PlatformTelemetry._is_effective_span(event):
+			if _closed or _runtime._exit_requested or _runtime._shutdown_started: _exit_retired += 1
+			elif _boundaries.size() >= BoundaryRetry.LIMIT: _expired_admissions += 1
 		telemetry._drop_boundary(preparation)
 		return
 	_boundaries.append(BoundaryRetry.new(event, route, preparation))
@@ -1186,9 +1541,12 @@ func _submit_needs_retry(telemetry: PlatformTelemetry, event: Dictionary, recove
 		result = telemetry._submit(event, null, false, recovery, early_startup, defer_interval_overflow, false, timer)
 	# Admission permits a collector success projection, even if the receipt
 	# is lost. It proves neither delivery nor a playable draw.
-	if event.event_name == PlatformTelemetry.EFFECTIVE_EVENT and (not result.ok or result.data.get("accepted", 0) != 1):
+	if PlatformTelemetry._is_effective_span(event) and (not result.ok or result.data.get("accepted", 0) != 1):
 		_refused_attempts += 1
 		if result is PlatformTelemetry.AdmissionReceipt and result._cpu_refusal: _cpu_refusals += 1
+	if event.event_name == PlatformTelemetry.LOAD_RESULT and telemetry._exit_delivery != null \
+			and result.ok and result.data.get("filtered", 0) > 0:
+		telemetry._exit_delivery.unexpect(event.event_id)
 	if _is_start(event) and result.ok and result.data.get("accepted", 0) == 1:
 		_start_admitted = true
 	if departure != null:
@@ -1308,14 +1666,18 @@ func _retry_admission(mode := RetryMode.ALL) -> bool:
 				pending.turns += 1
 				pending.elapsed_turns -= 1
 				return true
-			var setting := "client_lifecycle_enabled" if event.event_name == LIFECYCLE_EVENT else "playtime_enabled"
+			var setting := "client_lifecycle_enabled" if event.event_name in [LIFECYCLE_EVENT, PlatformTelemetry.LOAD_RESULT] else "playtime_enabled"
 			if (stop_frame >= 0 and frame - stop_frame > BoundaryRetry.WINDOW) \
 					or (observation.timer_deadline >= 0 and pending.elapsed_turns > observation.timer_deadline) \
 					or not ProjectSettings.get_setting("platform_sdk/" + setting, true) or not telemetry._routes_separately(event.event_name):
+				if stop_frame >= 0 and frame - stop_frame > BoundaryRetry.WINDOW:
+					_note_admission_loss(event)
 				telemetry._stat_dropped += 1
 			elif _submit_needs_retry(telemetry, event, pending.route, observation.departure, false, observation.preparation):
 				if pending != _retry: return _retry != null
 				if observation.timer_deadline == pending.elapsed_turns or (stop_frame >= 0 and frame - stop_frame == BoundaryRetry.WINDOW):
+					if stop_frame >= 0 and frame - stop_frame == BoundaryRetry.WINDOW:
+						_note_admission_loss(event)
 					telemetry._stat_dropped += 1
 					pending.events.pop_front()
 					continue
@@ -1328,10 +1690,12 @@ func _retry_admission(mode := RetryMode.ALL) -> bool:
 					# Never promote an orphan behind a failed Web start.
 					if _is_start(event): break
 					if pending.startup.is_empty() and (pending.interval.is_empty() or pending.interval_turns <= 0): break
+					for dropped_item in pending.events:
+						_note_admission_loss(dropped_item.event)
 					telemetry._stat_dropped += pending.events.size()
 					pending.events.clear()
 				if not pending.interval.is_empty() and pending.interval_turns <= 0:
-					_expired_admissions += 1
+					_note_admission_loss(pending.interval)
 					telemetry._stat_dropped += 1
 					pending.interval = {}
 					pending.preparation = null
@@ -1352,7 +1716,7 @@ func _retry_admission(mode := RetryMode.ALL) -> bool:
 			if pending != _retry: return _retry != null
 			if refused and pending.interval_turns > 0: return true
 			if not enabled or refused: telemetry._stat_dropped += 1
-			if refused: _expired_admissions += 1
+			if refused: _note_admission_loss(pending.interval)
 			pending.interval = {}
 			pending.preparation = null
 			# A capability callback can synchronously enqueue a departure.
@@ -1360,14 +1724,19 @@ func _retry_admission(mode := RetryMode.ALL) -> bool:
 		if not exit_suffix_only and pending == _retry and not pending.startup.is_empty() and pending.route.current(telemetry): return true
 		if prior_work_only and pending == _retry and _at_direct_exit_suffix(): return false
 	if pending == _retry: _end_admission_retry()
-	return false
+	return _retry != null and not (prior_work_only and _at_direct_exit_suffix() and _retry.startup.is_empty() and _retry.interval.is_empty())
 
 # Retire unsent observations before settling. Once the exit driver stops,
 # a deferred start must neither block a failure nor be admitted afterwards.
 func _end_admission_retry() -> void:
 	if _retry == null: return
 	if _closed: _exit_retired += _waiting_spans() - _boundaries.size()
-	elif not _retry.interval.is_empty() and _retry.interval_turns <= 0: _expired_admissions += 1
+	else:
+		if not _retry.interval.is_empty() and _retry.interval_turns <= 0:
+			_note_admission_loss(_retry.interval)
+		if _retry.turns <= 0:
+			for dropped_item in _retry.events:
+				_note_admission_loss(dropped_item.event)
 	# Reentrant shutdown can interrupt normalization. Revoke a pending
 	# start, native exit or timer, but let an entry-failure diagnostic already being
 	# prepared after an admitted Web start finish its original submission.
@@ -1377,7 +1746,15 @@ func _end_admission_retry() -> void:
 		_retry.route.admission_open = false
 	_runtime.telemetry._stat_dropped += _retry.startup.size() + _retry.events.size() + int(not _retry.interval.is_empty())
 	_retry = null
-	if _closed: _settle_failure()
+	if _closed: _settle_failure(_exit_reason)
+
+func _settle_on_shutdown(reason := "") -> void:
+	if not reason.is_empty(): _exit_reason = reason
+	_settling_final = true
+	_end_admission_retry()
+	_settle_failure(_exit_reason)
+	_end_admission_retry()
+	_settling_final = false
 
 func _platform() -> String:
 	if OS.has_feature("web"): return "web"
@@ -1411,10 +1788,11 @@ func _play_session_matches_live_binding(session_id: String, game_id: String, rel
 func _finish_current(current: Callable) -> bool:
 	return not _closed and (current.is_null() or (current.is_valid() and current.call()))
 
-func finish(current: Callable = Callable()) -> void:
+func finish(current: Callable = Callable(), reason := "") -> void:
 	if not _finish_current(current): return
+	if not reason.is_empty(): _exit_reason = reason
 	_join_gameplay_stops()
-	_settle_failure()
+	_settle_failure(_exit_reason)
 	if not _finish_current(current): return
 	sample(Time.get_ticks_msec(), true)
 	# A synchronous provider may replace the launch or its gameplay entry.
@@ -1432,6 +1810,7 @@ func finish(current: Callable = Callable()) -> void:
 	# shutdown driver gets a chance to admit the remaining records.
 	if is_instance_valid(_runtime.telemetry): _runtime.telemetry._hold_exit_uploads(_has_direct_exit_tail())
 	_closed = true
+	_retire_mobile_entry()
 	_retire_boundaries()
 	_clear_host_input(false)
 	set_process(false)

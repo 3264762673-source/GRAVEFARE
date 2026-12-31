@@ -59,9 +59,18 @@ var _records: Array[StageRecord] = []
 var _playable := false
 var _reported := false
 var _active := false
+var _load_failure: Callable
+
+# Only the client runtime knows whether this launch is eligible for load outcomes.
+static func _watch_content(node: Node, pack_id := "") -> Callable:
+	if not node.is_inside_tree(): return Callable()
+	var runtime := node.get_tree().root.get_node_or_null("Platform")
+	if runtime == null or not runtime.has_method("_watch_content_load"): return Callable()
+	return runtime._watch_content_load(node.get_instance_id(), pack_id)
 
 func _enter_tree() -> void:
 	if _active and not _playable:
+		_load_failure = _watch_content(self)
 		_last_frame_us = Time.get_ticks_usec()
 	set_process(_active and not _playable)
 
@@ -86,6 +95,7 @@ func begin(required_gates: Array[StringName]) -> int:
 	failure_code = ""
 	_reported = false
 	_active = true
+	_load_failure = _watch_content(self)
 	_set_playable(false)
 	set_process(_active and not _playable and is_inside_tree())
 	return generation
@@ -112,12 +122,15 @@ func set_gate(gate: StringName, ready: bool, attempt: int) -> Error:
 ## Ends [param attempt] as failed with a non-empty [param code]: it stops being
 ## playable and a [code]failed[/code] stage is recorded. Returns
 ## [constant ERR_UNAVAILABLE] for a stale attempt, [constant ERR_INVALID_PARAMETER] for
-## an empty code.
+## an empty code. Use a stable error identifier without user data. Before the first
+## playable frame this can provide the final load failure reason. Starting another
+## attempt on this node clears the previous reason.
 func fail(code: String, attempt: int) -> Error:
 	if not _current(attempt): return ERR_UNAVAILABLE
 	if code.is_empty(): return ERR_INVALID_PARAMETER
 	failure_code = code
 	_active = false
+	if _load_failure.is_valid(): _load_failure.call(code, false)
 	_last_frame_us = 0
 	set_process(false)
 	_set_playable(false)

@@ -83,6 +83,9 @@ var _pause_since := -1
 var _pause_until := -1
 var _paused_total_ms := 0
 var _pause_reason := "normal"
+var _app_background := false
+var _bg_only_since := -1
+var _bg_only_total_ms := 0
 var counters := {
 	"attempted_batches": 0, "attempted_body_bytes": 0,
 	"estimated_upload_bytes": 0, "retry_batches": 0,
@@ -139,6 +142,11 @@ func _hold_gameplay(now: int, reason: String) -> void:
 	_pause_until = now + GAMEPLAY_QUIET_MS
 	_pause_reason = reason
 	_credit_rate = 0
+	if _app_background:
+		# Freeze background-only suspension while gameplay pause covers [now, _pause_until).
+		if _bg_only_since >= 0 and now > _bg_only_since:
+			_bg_only_total_ms += now - _bg_only_since
+		_bg_only_since = _pause_until
 
 # The monotonic pause clock lets queued incident evidence survive gameplay-only
 # suspension. Ordinary errors retain their original wall-clock expiration.
@@ -148,6 +156,24 @@ func paused_ms(now: int) -> int:
 		_pause_since = -1
 		_pause_reason = "normal"
 	return _paused_total_ms + (maxi(0, now - _pause_since) if _pause_since >= 0 else 0)
+
+# Track OS background suspension outside gameplay pauses so queued playtime
+# evidence does not double-count overlaps or expire while the app is suspended.
+func set_app_background(active: bool, now: int) -> void:
+	paused_ms(now)
+	if active == _app_background: return
+	_app_background = active
+	if active:
+		_bg_only_since = maxi(now, _pause_until) if _pause_since >= 0 else now
+	else:
+		if _bg_only_since >= 0 and now > _bg_only_since:
+			_bg_only_total_ms += now - _bg_only_since
+		_bg_only_since = -1
+
+func playtime_suspended_ms(now: int) -> int:
+	var paused := paused_ms(now)
+	var bg := _bg_only_total_ms + (maxi(0, now - _bg_only_since) if _bg_only_since >= 0 else 0)
+	return paused + bg
 
 func gameplay_paused(now: int) -> bool:
 	paused_ms(now)
@@ -203,6 +229,8 @@ func retire_pressure(now: int) -> void:
 		_pause_since = -1
 	_pause_until = -1
 	_pause_reason = "normal"
+	if _app_background:
+		_bg_only_since = mini(_bg_only_since, now) if _bg_only_since >= 0 else now
 	_reason = "normal"
 	_congested = false
 	_last_backlog_ms = -1
@@ -276,6 +304,7 @@ func begin_host_exit(now: int) -> void:
 	# Gameplay has finished. Stop the warmup/pressure pause and fund the
 	# terminal allowance once, without exceeding the configured burst cap.
 	if _pause_since >= 0: _pause_until = mini(now, _pause_until)
+	set_app_background(false, now)
 	_refill(now)
 	_exit_bytes_left = mini(HOST_EXIT_BYTES, burst_bytes)
 	_tokens = maxf(_tokens, float(_exit_bytes_left))

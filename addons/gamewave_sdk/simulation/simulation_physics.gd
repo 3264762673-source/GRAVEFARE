@@ -22,6 +22,11 @@ const _MAX_CONVEX_SEPARATION_VERTICES := 8
 # Capsule queries charge one unit per hull vertex, including repeated attempts.
 const _MAX_CONVEX_WORK := 4096
 const _CONVEX_CONTACT_RESERVE := 3072
+const _CONTACT_INVALID_LOG_INTERVAL_MSEC := 5000
+const _CONTACT_INVALID_LOG_BURST := 5
+static var _contact_invalid_log_times: Dictionary[String, int] = {}
+static var _contact_invalid_suppressed: Dictionary[String, int] = {}
+static var _contact_invalid_log_total := 0
 
 var _body: RID
 var _query_space: RID
@@ -124,6 +129,75 @@ func _error(reason: String) -> void:
 	if _frame_2d != null and _frame_2d._error.is_empty(): _frame_2d._error = reason
 	if _frame != null and _frame._error.is_empty(): _frame._error = reason
 	if _active and _failed.is_valid(): _failed.call(reason)
+
+
+static func _shape_type_name(shape_type: int) -> String:
+	match shape_type:
+		PhysicsServer3D.SHAPE_WORLD_BOUNDARY: return "WorldBoundary"
+		PhysicsServer3D.SHAPE_SEPARATION_RAY: return "SeparationRay"
+		PhysicsServer3D.SHAPE_SPHERE: return "Sphere"
+		PhysicsServer3D.SHAPE_BOX: return "Box"
+		PhysicsServer3D.SHAPE_CAPSULE: return "Capsule"
+		PhysicsServer3D.SHAPE_CYLINDER: return "Cylinder"
+		PhysicsServer3D.SHAPE_CONVEX_POLYGON: return "ConvexPolygon"
+		PhysicsServer3D.SHAPE_CONCAVE_POLYGON: return "ConcavePolygon"
+		PhysicsServer3D.SHAPE_HEIGHTMAP: return "HeightMap"
+		_: return "Type_%d" % shape_type
+
+
+func _log_contact_invalid(site: String, shape: Resource = null, from: Variant = null,
+		motion: Variant = null, fractions: PackedFloat32Array = PackedFloat32Array(),
+		probe: PhysicsShapeQueryParameters3D = null) -> void:
+	var now := Time.get_ticks_msec()
+	var last: int = int(_contact_invalid_log_times.get(site, -1))
+	if _contact_invalid_log_total >= _CONTACT_INVALID_LOG_BURST and last >= 0 \
+			and now - last < _CONTACT_INVALID_LOG_INTERVAL_MSEC:
+		_contact_invalid_suppressed[site] = int(_contact_invalid_suppressed.get(site, 0)) + 1
+		return
+	var suppressed: int = int(_contact_invalid_suppressed.get(site, 0))
+	_contact_invalid_suppressed[site] = 0
+	_contact_invalid_log_times[site] = now
+	_contact_invalid_log_total += 1
+	var record: Dictionary = {
+		"event": "sync_physics_contact_invalid",
+		"site": site,
+		"mask": _mask,
+		"suppressed": suppressed,
+	}
+	if shape != null:
+		record["shape"] = shape.get_class()
+	if from is Vector3 and from.is_finite():
+		record["from"] = [snappedf(from.x, 0.0001), snappedf(from.y, 0.0001), snappedf(from.z, 0.0001)]
+	elif from is Vector2 and from.is_finite():
+		record["from"] = [snappedf(from.x, 0.0001), snappedf(from.y, 0.0001)]
+	if motion is Vector3 and motion.is_finite():
+		record["motion"] = [snappedf(motion.x, 0.0001), snappedf(motion.y, 0.0001), snappedf(motion.z, 0.0001)]
+	elif motion is Vector2 and motion.is_finite():
+		record["motion"] = [snappedf(motion.x, 0.0001), snappedf(motion.y, 0.0001)]
+	if fractions.size() == 2 and is_finite(fractions[0]) and is_finite(fractions[1]):
+		record["fractions"] = [fractions[0], fractions[1]]
+	if probe != null and _space_3d != null:
+		var saved_margin := probe.margin
+		var saved_motion := probe.motion
+		probe.motion = Vector3.ZERO
+		probe.margin = maxf(saved_margin, MARGIN * 8.0)
+		var hits := _space_3d.intersect_shape(probe, 4)
+		probe.margin = saved_margin
+		probe.motion = saved_motion
+		var candidates: Array[Dictionary] = []
+		for hit: Dictionary in hits:
+			var rid: RID = hit.get("rid", RID())
+			var shape_index: int = int(hit.get("shape", -1))
+			var shape_name := "Unknown"
+			if rid.is_valid() and shape_index >= 0 and shape_index < PhysicsServer3D.body_get_shape_count(rid):
+				shape_name = _shape_type_name(PhysicsServer3D.shape_get_type(PhysicsServer3D.body_get_shape(rid, shape_index)))
+			candidates.append({
+				"key": _contact_key(hit),
+				"shape_type": shape_name,
+				"shape_index": shape_index,
+			})
+		record["candidates"] = candidates
+	GameWaveLog.event(GameWaveLog.Level.WARN, "simulation_physics", record)
 
 
 func move_3d(position: Vector3, velocity: Vector3, delta: float) -> MotionResult3D:
@@ -258,6 +332,7 @@ func _move_3d(position: Vector3, velocity: Vector3, delta: float, hold_on_overla
 			# A local retry must not accept a terrain-rotated reservation witness.
 			if not plane_normal.is_normalized() or (not _allow_local_motion \
 					and plane_normal.dot(remainder) >= -FRACTION_TOLERANCE):
+				_log_contact_invalid("move_3d_reservation_normal", _shape_3d, result.position, remainder)
 				_error("SYNC_PHYSICS_CONTACT_INVALID")
 				return null
 			reserved_normals.append(plane_normal)
@@ -350,10 +425,12 @@ func _move_3d(position: Vector3, velocity: Vector3, delta: float, hold_on_overla
 				break
 		else:
 			if contact.get_collision_count() <= 0:
+				_log_contact_invalid("move_3d_empty_collision", _shape_3d, previous, parameters.motion, PackedFloat32Array(), initial)
 				_error("SYNC_PHYSICS_CONTACT_INVALID")
 				return null
 			normal = contact.get_collision_normal()
 		if not normal.is_finite() or not normal.is_normalized():
+			_log_contact_invalid("move_3d_invalid_normal", _shape_3d, previous, parameters.motion, PackedFloat32Array(), initial)
 			_error("SYNC_PHYSICS_CONTACT_INVALID")
 			return null
 		result.grounded = result.grounded or normal.dot(_floor) >= cos(_floor_angle)
@@ -569,6 +646,18 @@ func _motion_box_support_normal(endpoint: Vector3, accepted: Vector3, query: Phy
 					and side.gap >= side.guard and side.gap <= MARGIN * 8.0 \
 					and side.gap + remaining.dot(side.normal) < -FRACTION_TOLERANCE:
 				return side.normal
+			continue
+		if PhysicsServer3D.shape_get_type(shape) == PhysicsServer3D.SHAPE_CYLINDER:
+			var cyl: Transform3D = PhysicsServer3D.body_get_state(rid, PhysicsServer3D.BODY_STATE_TRANSFORM) \
+				* PhysicsServer3D.body_get_shape_transform(rid, shape_index)
+			var plane := _capsule_cylinder_contact_plane(shape, cyl, _shape_3d, capsule_pose, end_pose)
+			if not plane.is_empty():
+				var cyl_normal: Vector3 = plane.normal
+				var safe_gap: float = plane.safe_gap
+				var unsafe_gap: float = plane.unsafe_gap
+				var guard: float = plane.guard
+				if safe_gap >= guard and safe_gap <= MARGIN * 8.0 and unsafe_gap < -FRACTION_TOLERANCE:
+					return cyl_normal
 			continue
 		if PhysicsServer3D.shape_get_type(shape) != PhysicsServer3D.SHAPE_BOX: continue
 		var half: Variant = PhysicsServer3D.shape_get_data(shape)
@@ -947,6 +1036,7 @@ func _reserve_entity_motion(position: Vector3, motion: Vector3, reserved_rids: A
 			if motion.dot(normal) < -FRACTION_TOLERANCE: return contact
 		# Nonapproaching contacts must not pin a tangent or a separating move.
 		excluded.append(rid)
+	_log_contact_invalid("move_3d_reservation_exhausted", _shape_3d, position, motion)
 	_error("SYNC_PHYSICS_CONTACT_INVALID")
 	return PhysicsTestMotionResult3D.new()
 
@@ -1158,6 +1248,7 @@ func sweep_3d(from: Vector3, to: Vector3, radius: float) -> SweepHit3D:
 	if _space_3d == null or not from.is_finite() or not to.is_finite() or not is_finite(radius) or radius < 0.0:
 		_error("SYNC_PHYSICS_QUERY_FAILED")
 		return null
+	_convex_work_left = _MAX_CONVEX_WORK
 	var result := SweepHit3D.new()
 	result.position = to
 	var excluded := _excluded.duplicate()
@@ -1234,18 +1325,80 @@ func _sweep_contact(from: Vector3, to: Vector3, radius: float, excluded: Array[R
 			contact = overlap
 			fraction = 0.0
 		else:
-			var fractions := _space_3d.cast_motion(query)
-			if fractions.size() != 2:
-				return {"error": "SYNC_PHYSICS_QUERY_FAILED"}
-			if fractions[0] >= 1.0: return {}
-			fraction = fractions[0]
-			query.transform.origin = from.lerp(to, fractions[1])
-			query.motion = Vector3.ZERO
-			contact = _space_3d.get_rest_info(query)
-	if contact.is_empty() or not contact.get("normal") is Vector3:
+			var local_excluded := excluded.duplicate()
+			var sphere_recovery_checked := false
+			var pose := Transform3D(Basis.IDENTITY, from)
+			var motion := to - from
+			var last_fractions := PackedFloat32Array()
+			for attempt: int in 2:
+				query.transform = pose
+				query.motion = motion
+				query.exclude = local_excluded
+				query.margin = MARGIN
+				var fractions := _sweep_cast_motion(query)
+				if fractions.size() != 2 or not is_finite(fractions[0]) or not is_finite(fractions[1]) \
+						or fractions[0] < 0.0 or fractions[0] > fractions[1] or fractions[1] > 1.0:
+					return {"error": "SYNC_PHYSICS_QUERY_FAILED"}
+				if fractions[0] >= 1.0: return {}
+				last_fractions = fractions
+				fraction = fractions[0]
+				query.transform.origin = from.lerp(to, fractions[1])
+				query.motion = Vector3.ZERO
+				contact = _sweep_rest_info(query)
+				if contact.is_empty():
+					contact = _recover_trace_contact(query, pose, motion, fractions)
+				if contact.has("error"):
+					if contact.error == "SYNC_PHYSICS_CONTACT_INVALID":
+						_log_contact_invalid("sweep_3d_recovery_invalid", sphere, from, motion, fractions, query)
+					return contact
+				if contact.has("safe_fraction"):
+					var certified: float = contact.safe_fraction
+					if not is_finite(certified) or certified < 0.0 or certified > fraction:
+						_log_contact_invalid("sweep_3d_invalid_safe_fraction", sphere, from, motion, fractions, query)
+						return {"error": "SYNC_PHYSICS_CONTACT_INVALID"}
+					fraction = certified
+				if contact.is_empty() and not sphere_recovery_checked:
+					sphere_recovery_checked = true
+					var equivalent := CapsuleShape3D.new()
+					equivalent.radius = radius
+					equivalent.height = radius * 2.0
+					var separated := _capsule_separated_bodies(equivalent, pose, motion, local_excluded)
+					if not separated.is_empty():
+						local_excluded.append_array(separated)
+						continue
+				if contact.is_empty():
+					# Match the starting-containment convention in sweep_3d when a real
+					# overlapping collider at the unsafe pose has no static rest manifold.
+					var unsafe_hits := _space_3d.intersect_shape(query, MAX_SWEEP_CONTACTS + 1)
+					if unsafe_hits.size() > MAX_SWEEP_CONTACTS:
+						return {"error": "SYNC_PHYSICS_QUERY_BUDGET"}
+					if not unsafe_hits.is_empty():
+						unsafe_hits.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _contact_key(a) < _contact_key(b))
+						for candidate: Dictionary in unsafe_hits:
+							var cand_rid: Variant = candidate.get("rid")
+							if not cand_rid is RID or not cand_rid.is_valid() or cand_rid in local_excluded: continue
+							if _contact_key(candidate).is_empty(): continue
+							contact = candidate.duplicate()
+							contact["normal"] = Vector3.ZERO
+							contact["point"] = from.lerp(to, fraction)
+							break
+				break
+			if contact.is_empty():
+				_log_contact_invalid("sweep_3d_no_contact", sphere, from, motion, last_fractions, query)
+				return {"error": "SYNC_PHYSICS_CONTACT_INVALID"}
+	if contact.is_empty() or not contact.get("normal") is Vector3 or not (contact.get("normal") as Vector3).is_finite():
+		_log_contact_invalid("sweep_3d_invalid_contact", null, from, to - from)
 		return {"error": "SYNC_PHYSICS_CONTACT_INVALID"}
 	contact["fraction"] = fraction
 	return contact
+
+
+func _sweep_cast_motion(query: PhysicsShapeQueryParameters3D) -> PackedFloat32Array:
+	return _space_3d.cast_motion(query)
+
+
+func _sweep_rest_info(query: PhysicsShapeQueryParameters3D) -> Dictionary:
+	return _space_3d.get_rest_info(query)
 
 
 func _contact_key(contact: Dictionary) -> String:
@@ -1599,6 +1752,7 @@ func _decode_contact_2d(native: Dictionary) -> PhysicsContact2D:
 		_error("SYNC_PHYSICS_CONTACT_INVALID")
 		return null
 	if not result.position.is_finite() or not result.normal.is_finite():
+		_log_contact_invalid("decode_contact_non_finite")
 		_error("SYNC_PHYSICS_CONTACT_INVALID")
 		return null
 	return result
@@ -1831,6 +1985,7 @@ func _trace_shape(from: Vector3, to: Vector3, shape: Shape3D, pose: Transform3D,
 		if native.has("safe_fraction"):
 			var certified: float = native.safe_fraction
 			if not is_finite(certified) or certified < 0.0 or certified > fractions[0]:
+				_log_contact_invalid("trace_3d_invalid_safe_fraction", shape, from, to - from, fractions, query)
 				_error("SYNC_PHYSICS_CONTACT_INVALID")
 				return null
 			fractions[0] = certified
@@ -1842,6 +1997,7 @@ func _trace_shape(from: Vector3, to: Vector3, shape: Shape3D, pose: Transform3D,
 		var rid: Variant = native.get("rid")
 		if not rid is RID or not rid.is_valid() or rid in excluded or not native.get("normal") is Vector3 \
 				or not native.normal.is_finite() or not native.normal.is_normalized():
+			_log_contact_invalid("trace_3d_no_contact", shape, from, to - from, fractions, query)
 			_error("SYNC_PHYSICS_CONTACT_INVALID")
 			return null
 		var key := _contact_key(native)
@@ -1941,7 +2097,8 @@ func _capsule_separated_bodies(shape: CapsuleShape3D, pose: Transform3D,
 		for index: int in count:
 			var source := PhysicsServer3D.body_get_shape(rid, index)
 			var local := PhysicsServer3D.body_get_shape_transform(rid, index)
-			if PhysicsServer3D.shape_get_type(source) == PhysicsServer3D.SHAPE_CONVEX_POLYGON:
+			var shape_type := PhysicsServer3D.shape_get_type(source)
+			if shape_type == PhysicsServer3D.SHAPE_CONVEX_POLYGON:
 				if body != Transform3D.IDENTITY and local.origin != Vector3.ZERO:
 					clear = false
 					break
@@ -1953,7 +2110,13 @@ func _capsule_separated_bodies(shape: CapsuleShape3D, pose: Transform3D,
 					clear = false
 					break
 				continue
-			if PhysicsServer3D.shape_get_type(source) != PhysicsServer3D.SHAPE_BOX \
+			if shape_type == PhysicsServer3D.SHAPE_CYLINDER:
+				if not local.is_finite() or is_zero_approx(local.basis.determinant()) \
+						or not _capsule_cylinder_separated(shape, pose, motion, body, local, source):
+					clear = false
+					break
+				continue
+			if shape_type != PhysicsServer3D.SHAPE_BOX \
 					or not local.is_finite() or is_zero_approx(local.basis.determinant()):
 				clear = false
 				break
@@ -1966,6 +2129,70 @@ func _capsule_separated_bodies(shape: CapsuleShape3D, pose: Transform3D,
 				break
 		if clear: separated.append(rid)
 	return separated
+
+
+func _capsule_cylinder_separated(shape: CapsuleShape3D, pose: Transform3D, motion: Vector3,
+		body: Transform3D, local: Transform3D, source: RID) -> bool:
+	var data: Variant = PhysicsServer3D.shape_get_data(source)
+	if not data is Dictionary: return false
+	var cyl_r: float = float(data.get("radius", -1.0))
+	var cyl_h: float = float(data.get("height", -1.0))
+	if not is_finite(cyl_r) or not is_finite(cyl_h) or cyl_r <= 0.0 or cyl_h <= 0.0: return false
+	var cyl_basis := body.basis * local.basis
+	if not cyl_basis.is_finite(): return false
+	var sx := cyl_basis.x.length()
+	var sy := cyl_basis.y.length()
+	var sz := cyl_basis.z.length()
+	if not is_finite(sx) or not is_finite(sy) or not is_finite(sz) or sx <= 0.0 or sy <= 0.0 or sz <= 0.0: return false
+	var ux := cyl_basis.x / sx
+	var uy := cyl_basis.y / sy
+	var uz := cyl_basis.z / sz
+	var unit_basis := Basis(ux, uy, uz)
+	if not unit_basis.is_equal_approx(unit_basis.orthonormalized()): return false
+	# Restrict to upright cylinders so vertical slab and XZ disk separation are exact.
+	var tilt := maxf(absf(uy.x), absf(uy.z))
+	if tilt > 1.0e-5 or absf(absf(uy.y) - 1.0) > 1.0e-5: return false
+	var ox := float(body.origin.x) + float(body.basis.x.x) * float(local.origin.x) \
+		+ float(body.basis.y.x) * float(local.origin.y) + float(body.basis.z.x) * float(local.origin.z)
+	var oy := float(body.origin.y) + float(body.basis.x.y) * float(local.origin.x) \
+		+ float(body.basis.y.y) * float(local.origin.y) + float(body.basis.z.y) * float(local.origin.z)
+	var oz := float(body.origin.z) + float(body.basis.x.z) * float(local.origin.x) \
+		+ float(body.basis.y.z) * float(local.origin.y) + float(body.basis.z.z) * float(local.origin.z)
+	var endpoint := pose.origin + motion
+	if not endpoint.is_finite() or not is_finite(ox) or not is_finite(oy) or not is_finite(oz): return false
+	var eff_r := cyl_r * maxf(sx, sz)
+	var eff_half_h := cyl_h * 0.5 * sy
+	var cap_r := float(shape.radius) * maxf(pose.basis.x.length(), pose.basis.z.length())
+	var cap_half_h := float(shape.height) * 0.5
+	var max_scale := maxf(sx, maxf(sy, sz))
+	var max_coord := maxf(
+		maxf(absf(pose.origin.x), maxf(absf(pose.origin.y), absf(pose.origin.z))),
+		maxf(absf(endpoint.x), maxf(absf(endpoint.y), absf(endpoint.z))))
+	max_coord = maxf(max_coord, maxf(absf(ox), maxf(absf(oy), absf(oz))))
+	var body_mag := 0.0 if body == Transform3D.IDENTITY else maxf(absf(body.origin.x), maxf(absf(body.origin.y), absf(body.origin.z)))
+	var local_mag := 0.0 if body == Transform3D.IDENTITY else (absf(local.origin.x) + absf(local.origin.y) + absf(local.origin.z)) * max_scale
+	var mag := maxf(max_coord, body_mag) + local_mag + eff_r + eff_half_h + cap_r + cap_half_h + 1.0
+	var guard := FRACTION_TOLERANCE + mag * 0.0000005
+	if not is_finite(guard): return false
+	var guard_y := guard + eff_r * tilt
+	var y0 := float(pose.origin.y) - oy
+	var y1 := float(endpoint.y) - oy
+	if minf(y0, y1) > cap_half_h + eff_half_h + guard_y \
+			or maxf(y0, y1) < -(cap_half_h + eff_half_h + guard_y):
+		return true
+	var guard_xz := guard + eff_half_h * tilt
+	var x0 := float(pose.origin.x) - ox
+	var z0 := float(pose.origin.z) - oz
+	var dx := float(endpoint.x) - float(pose.origin.x)
+	var dz := float(endpoint.z) - float(pose.origin.z)
+	var len_sq := dx * dx + dz * dz
+	var t := 0.0
+	if len_sq > 1.0e-18:
+		t = clampf(-(x0 * dx + z0 * dz) / len_sq, 0.0, 1.0)
+	var cx := x0 + t * dx
+	var cz := z0 + t * dz
+	var dist := sqrt(cx * cx + cz * cz)
+	return is_finite(dist) and dist > cap_r + eff_r + guard_xz
 
 
 func _capsule_box_axis_separated(shape: CapsuleShape3D, pose: Transform3D, motion: Vector3,
@@ -2318,6 +2545,8 @@ func _recover_box_trace(from: Vector3, to: Vector3, box: BoxShape3D, pose: Trans
 			result.contact = _decode_contact(observed)
 			if result.contact == null: return null
 			return _finish_box_trace(result, from, to, pose, origin_offset)
+	if _convex_work_left != 0:
+		_log_contact_invalid("trace_box_3d_no_contact", box, from, to - from)
 	_error("SYNC_PHYSICS_QUERY_BUDGET" if _convex_work_left == 0 else "SYNC_PHYSICS_CONTACT_INVALID")
 	return null
 
@@ -2488,9 +2717,17 @@ func _recover_trace_contact(query: PhysicsShapeQueryParameters3D, pose: Transfor
 			test.motion = Vector3.ZERO
 			test.margin = query.margin
 			var rest := isolated.get_rest_info(test)
-			if rest.is_empty() and query.shape is CapsuleShape3D \
+			if rest.is_empty() and (query.shape is CapsuleShape3D or query.shape is SphereShape3D) \
 					and not isolated.intersect_shape(test, 1).is_empty():
-				rest = _capsule_box_trace_contact(candidate, query.shape, pose, motion, fractions)
+				var capsule_shape: CapsuleShape3D
+				if query.shape is CapsuleShape3D:
+					capsule_shape = query.shape
+				else:
+					var sphere_shape := query.shape as SphereShape3D
+					capsule_shape = CapsuleShape3D.new()
+					capsule_shape.radius = sphere_shape.radius
+					capsule_shape.height = sphere_shape.radius * 2.0
+				rest = _capsule_box_trace_contact(candidate, capsule_shape, pose, motion, fractions)
 			if rest.is_empty(): continue
 			if not rest.get("point") is Vector3 or not rest.point.is_finite() \
 					or not rest.get("normal") is Vector3 or not rest.normal.is_finite() \
@@ -2520,6 +2757,10 @@ func _capsule_box_trace_contact(candidate: Dictionary, capsule: CapsuleShape3D,
 		var hull: Transform3D = PhysicsServer3D.body_get_state(rid, PhysicsServer3D.BODY_STATE_TRANSFORM) \
 			* PhysicsServer3D.body_get_shape_transform(rid, index)
 		return _capsule_hull_trace_contact(source, hull, capsule, pose, motion, fractions, initial_skin)
+	if PhysicsServer3D.shape_get_type(source) == PhysicsServer3D.SHAPE_CYLINDER:
+		var cyl: Transform3D = PhysicsServer3D.body_get_state(rid, PhysicsServer3D.BODY_STATE_TRANSFORM) \
+			* PhysicsServer3D.body_get_shape_transform(rid, index)
+		return _capsule_cylinder_trace_contact(source, cyl, capsule, pose, motion, fractions, initial_skin)
 	if PhysicsServer3D.shape_get_type(source) != PhysicsServer3D.SHAPE_BOX: return {}
 	var box: Transform3D = PhysicsServer3D.body_get_state(rid, PhysicsServer3D.BODY_STATE_TRANSFORM) \
 		* PhysicsServer3D.body_get_shape_transform(rid, index)
@@ -2574,6 +2815,115 @@ func _capsule_box_trace_contact(candidate: Dictionary, capsule: CapsuleShape3D,
 	return {"normal": normal, "point": point, "safe_fraction": safe_fraction}
 
 
+func _capsule_cylinder_contact_plane(source: RID, cyl: Transform3D, capsule: CapsuleShape3D,
+		accepted_pose: Transform3D, occupied_pose: Transform3D) -> Dictionary:
+	if not _upright_trace_basis(accepted_pose.basis) or not cyl.is_finite(): return {}
+	var data: Variant = PhysicsServer3D.shape_get_data(source)
+	if not data is Dictionary: return {}
+	var cyl_r: float = float(data.get("radius", -1.0))
+	var cyl_h: float = float(data.get("height", -1.0))
+	if not is_finite(cyl_r) or not is_finite(cyl_h) or cyl_r <= 0.0 or cyl_h <= 0.0: return {}
+	var sx := cyl.basis.x.length()
+	var sy := cyl.basis.y.length()
+	var sz := cyl.basis.z.length()
+	if not is_finite(sx) or not is_finite(sy) or not is_finite(sz) or sx <= 0.0 or sy <= 0.0 or sz <= 0.0: return {}
+	if absf(sx - sz) > 1.0e-4 * maxf(sx, sz): return {}
+	var ux := cyl.basis.x / sx
+	var uy := cyl.basis.y / sy
+	var uz := cyl.basis.z / sz
+	var unit_basis := Basis(ux, uy, uz)
+	if not unit_basis.is_equal_approx(unit_basis.orthonormalized()): return {}
+	if absf(uy.x) > 1.0e-5 or absf(uy.z) > 1.0e-5 or absf(absf(uy.y) - 1.0) > 1.0e-5: return {}
+	var eff_r := cyl_r * (sx + sz) * 0.5
+	var eff_half_h := cyl_h * 0.5 * sy
+	var cap_half_seg := maxf(0.0, capsule.height * 0.5 - capsule.radius)
+	var acc := accepted_pose.origin - cyl.origin
+	var occ := occupied_pose.origin - cyl.origin
+	if not acc.is_finite() or not occ.is_finite(): return {}
+	var rho := sqrt(occ.x * occ.x + occ.z * occ.z)
+	var normal := Vector3.ZERO
+	var point := Vector3.ZERO
+	if occ.y - cap_half_seg > eff_half_h:
+		var seg_y := occ.y - cap_half_seg
+		var clamped_rho := minf(rho, eff_r)
+		var off_r := rho - clamped_rho
+		var off_y := seg_y - eff_half_h
+		var dist := sqrt(off_r * off_r + off_y * off_y)
+		if not is_finite(dist) or dist <= FRACTION_TOLERANCE or dist > capsule.radius + MARGIN * 8.0: return {}
+		var r_dir := Vector3(occ.x / rho, 0.0, occ.z / rho) if rho > FRACTION_TOLERANCE else Vector3.ZERO
+		normal = (r_dir * (off_r / dist) + Vector3.UP * (off_y / dist)).normalized()
+		point = cyl.origin + r_dir * clamped_rho + Vector3.UP * eff_half_h
+	elif occ.y + cap_half_seg < -eff_half_h:
+		var seg_y := occ.y + cap_half_seg
+		var clamped_rho := minf(rho, eff_r)
+		var off_r := rho - clamped_rho
+		var off_y := seg_y + eff_half_h
+		var dist := sqrt(off_r * off_r + off_y * off_y)
+		if not is_finite(dist) or dist <= FRACTION_TOLERANCE or dist > capsule.radius + MARGIN * 8.0: return {}
+		var r_dir := Vector3(occ.x / rho, 0.0, occ.z / rho) if rho > FRACTION_TOLERANCE else Vector3.ZERO
+		normal = (r_dir * (off_r / dist) + Vector3.UP * (off_y / dist)).normalized()
+		point = cyl.origin + r_dir * clamped_rho - Vector3.UP * eff_half_h
+	elif rho > eff_r + FRACTION_TOLERANCE:
+		var dist := rho - eff_r
+		if dist > capsule.radius + MARGIN * 8.0: return {}
+		var r_dir := Vector3(occ.x / rho, 0.0, occ.z / rho)
+		normal = r_dir
+		point = cyl.origin + r_dir * eff_r + Vector3.UP * clampf(occ.y, -eff_half_h, eff_half_h)
+	elif acc.y >= eff_half_h:
+		normal = Vector3.UP
+		point = cyl.origin + Vector3(occ.x, eff_half_h, occ.z)
+	elif acc.y <= -eff_half_h:
+		normal = Vector3.DOWN
+		point = cyl.origin + Vector3(occ.x, -eff_half_h, occ.z)
+	else:
+		return {}
+	if not normal.is_finite() or not normal.is_normalized() or not point.is_finite(): return {}
+	var cyl_ext := eff_half_h * absf(normal.y) + eff_r * sqrt(maxf(0.0, 1.0 - normal.y * normal.y))
+	var cap_ext := capsule.radius + cap_half_seg * absf(normal.y)
+	var safe_gap := acc.dot(normal) - cyl_ext - cap_ext
+	var unsafe_gap := occ.dot(normal) - cyl_ext - cap_ext
+	var guard := FRACTION_TOLERANCE + 0.0000004 * maxf(
+		accepted_pose.origin.abs()[accepted_pose.origin.abs().max_axis_index()],
+		cyl.origin.abs()[cyl.origin.abs().max_axis_index()])
+	if guard > MARGIN or not is_finite(safe_gap) or not is_finite(unsafe_gap): return {}
+	return {
+		"normal": normal,
+		"point": point,
+		"safe_gap": safe_gap,
+		"unsafe_gap": unsafe_gap,
+		"extent": cyl_ext + cap_ext,
+		"guard": guard,
+	}
+
+
+func _capsule_cylinder_trace_contact(source: RID, cyl: Transform3D, capsule: CapsuleShape3D,
+		pose: Transform3D, motion: Vector3, fractions: PackedFloat32Array, initial_skin: bool = false) -> Dictionary:
+	var accepted_pose := pose
+	accepted_pose.origin = pose.origin + motion * fractions[0]
+	var occupied_pose := pose
+	occupied_pose.origin = pose.origin + motion * fractions[1]
+	var plane := _capsule_cylinder_contact_plane(source, cyl, capsule, accepted_pose, occupied_pose)
+	if plane.is_empty(): return {}
+	var normal: Vector3 = plane.normal
+	var point: Vector3 = plane.point
+	var safe_gap: float = plane.safe_gap
+	var unsafe_gap: float = plane.unsafe_gap
+	var guard: float = plane.guard
+	var extent: float = plane.extent
+	if unsafe_gap > MARGIN: return {}
+	var safe_fraction := float(fractions[0])
+	if safe_gap < (-MARGIN if initial_skin else -guard):
+		if initial_skin: return {}
+		var approach := motion.dot(normal)
+		var origin_gap := (pose.origin - cyl.origin).dot(normal) - extent
+		if not is_finite(approach) or approach >= -FRACTION_TOLERANCE \
+				or not is_finite(origin_gap) or origin_gap <= guard: return {}
+		safe_fraction = minf(safe_fraction, maxf(0.0, origin_gap - MARGIN - guard) / -approach)
+		safe_fraction = maxf(0.0, safe_fraction - FRACTION_TOLERANCE)
+	if not initial_skin and motion.dot(normal) >= -FRACTION_TOLERANCE: return {}
+	return {"normal": normal, "point": point, "safe_fraction": safe_fraction}
+
+
 func _decode_contact(native: Dictionary) -> PhysicsContact3D:
 	var key := _contact_key(native)
 	if key.is_empty():
@@ -2586,6 +2936,7 @@ func _decode_contact(native: Dictionary) -> PhysicsContact3D:
 	result.position = native.get("point", native.get("position", Vector3.ZERO))
 	result.normal = native.get("normal", Vector3.ZERO)
 	if not result.position.is_finite() or not result.normal.is_finite():
+		_log_contact_invalid("decode_contact_non_finite")
 		_error("SYNC_PHYSICS_CONTACT_INVALID")
 		return null
 	if result.entity == null:
@@ -2756,6 +3107,7 @@ func _trace_shape_2d(from: Vector2, to: Vector2, shape: Shape2D, pose: Transform
 		var rid: Variant = native.get("rid")
 		if not rid is RID or not rid.is_valid() or rid in excluded or not native.get("normal") is Vector2 \
 				or not native.normal.is_finite() or not native.normal.is_normalized():
+			_log_contact_invalid("trace_2d_no_contact", shape, from, to - from, fractions)
 			_error("SYNC_PHYSICS_CONTACT_INVALID")
 			return null
 		var key := _contact_key(native)

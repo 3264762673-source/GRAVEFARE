@@ -40,6 +40,13 @@ setup. Defer audio, cloud work and the first run until reveal. Leave the
 ordinary title screen available without host arguments. Re-export the client
 after changing its entry script.
 
+## Performance monitoring
+
+Keep `platform_sdk/mode="single"` for direct local launches. Hosted builds use
+the runtime kind from the launch. The SDK starts frame monitoring automatically.
+Do not add a multiplayer session or a second observer for performance reports.
+See [client-only monitoring](addons/gamewave_sdk/docs/client-only.md#performance-monitoring).
+
 ## Other client features
 
 For optional client analytics, follow the [client business event guide](addons/gamewave_sdk/docs/custom-metrics.md#record-a-client-observation).

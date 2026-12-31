@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "gamewave_server_bots",
+  "version": "1.5.44",
+  "kind": "godot-addon-bundle",
+  "godot": ">=4.7 <5.0",
+  "dependencies": [
+    {
+      "id": "gamewave_sdk",
+      "version": "1.5.44"
+    }
+  ],
+  "paths": [
+    "addons/gamewave_server_bots"
+  ]
+}

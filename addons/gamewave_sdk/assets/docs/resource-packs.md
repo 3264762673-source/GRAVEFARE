@@ -212,8 +212,10 @@ Shared limits enforced for both Schema v1 and Schema v2:
 
 Attach the following script to a Node in the initial client scene. Set `base_url`
 in the Inspector to the HTTPS directory containing the generated pack files.
-Set the pack ID and scene path to match your exported area. This standalone
-example loads that scene as a child and emits readiness; it does not move players.
+Set the pack ID and scene path to match your exported area. In this example
+the player needs the area before the first playable frame. Pass `true` on
+the initial request and every retry. For an optional prefetch or a later
+area change, use `await packs.ensure(pack_id)` instead.
 
 ```gdscript
 extends Node
@@ -239,7 +241,10 @@ func _ready() -> void:
     if error != OK:
         _fail("Pack configuration failed: " + error_string(error))
         return
-    var result := await packs.ensure(pack_id)
+    await load_start_area()
+
+func load_start_area() -> void:
+    var result := await packs.ensure(pack_id, true)
     if not result.ok:
         _fail(result.code)
         return
@@ -261,10 +266,19 @@ cache), its scene loads, and `area_loaded` fires. In your game's travel handler,
 wait for both this result and any game-owned scene/collision setup before allowing
 movement. A mounted pack alone does not guarantee terrain is playable.
 
-For multiple areas, keep one loader owner and call `await packs.ensure(id)` for
-each required pack. Repeated requests for the same pack share work. Connect errors
-to loading/retry UI; a retry calls `ensure` again under your game's retry policy.
-Do not continue into missing terrain after an error.
+Always bind this script with `const Packs = preload("res://addons/gamewave_sdk/assets/resource_packs.gd")`
+and instantiate it via `var packs := Packs.new()` rather than calling `GameWaveResourcePacks.new()`
+or reading static constants through the global class name. Type annotations such
+as `var packs: GameWaveResourcePacks` remain safe, while bare runtime lookups on
+`GameWaveResourcePacks` can be shadowed by a same-named native plugin singleton
+on Android hosts.
+
+Connect the retry button for a failed download to `load_start_area()` on the
+same node. For multiple packs, call `await packs.ensure(id, true)` for each
+pack that blocks the first playable frame. Keep the same loader, ID and flag
+on retry. Use `await packs.ensure(id)` for later travel, even if the next
+area requires that pack. Wait for successful loading before allowing movement.
+See [failure telemetry](#failure-telemetry) for how the SDK records the outcome.
 
 If separate download directories require multiple loaders, configure each with
 the same complete release manifest and its own `base_url`. The SDK reuses the
@@ -315,18 +329,20 @@ func _ensure_loader_initialized() -> bool:
     _packs = candidate
     return true
 
-func load_area_scene(pack_id: String, scene_path: String) -> PackedScene:
+func load_area_scene(pack_id: String, scene_path: String, required_for_startup := false) -> PackedScene:
     if not _ensure_loader_initialized():
         return null
     if _use_direct_load:
         return load(scene_path) as PackedScene
-    var result := await _packs.ensure(pack_id)
+    var result := await _packs.ensure(pack_id, required_for_startup)
     if not result.ok:
         return null
     return load(scene_path) as PackedScene
 
-# Caller usage:
-# var scene := await load_area_scene("region_0_0", "res://regions/0_0.scn")
+# First playable area and retries:
+# var spawn := await load_area_scene("region_0_0", "res://regions/0_0.scn", true)
+# Later travel:
+# var next := await load_area_scene("region_1_0", "res://regions/1_0.scn")
 ```
 
 Note: if a leftover local Schema v1 `res://resource-packs/manifest.json` still
@@ -403,9 +419,12 @@ Host-selected virtual directory `user://gamewave-resource-packs` on isolated
 clients; earlier Hosts retain the launcher's private scratch directory. Games
 keep the same calls and do not select a mount directory. Images remain available
 through scene exit callbacks and are removed at launch teardown. A Host policy
-denial returns `resource_pack_policy`; transport failures retain
-`PACK_HOST_DOWNLOAD`. Treat a policy denial as terminal for that release, rather
-than retrying another download route. The Native
+denial returns `resource_pack_policy` (or `RESOURCE_REJECTED` on Android
+Runtime Hosts when a pack request or delivery is rejected by host policy);
+transport failures retain `PACK_HOST_DOWNLOAD`. Both `resource_pack_policy`
+and `RESOURCE_REJECTED` are preserved in failure telemetry rather than folded
+into `PACK_HOST_ERROR`. Treat a policy denial as terminal for that release,
+rather than retrying another download route. The Native
 runtime admits at most 4096 catalog entries and 2 GiB of mounted pack bytes,
 matching the controlled package size ceiling.
 
@@ -573,7 +592,7 @@ var error = packs.configure(catalog, base_url, {
 # Sequential `await packs.ensure(id)` calls remain sequential with any limit.
 ```
 
-For example, call this game-owned handler once for each independent dependency:
+For example, this handler prefetches neighboring regions after startup:
 
 ```gdscript
 func prepare_region(id: String) -> void:
@@ -628,6 +647,21 @@ remain required. Host retirement or pump teardown settles pending callers once
 and rejects reentry. Native pack inbox ownership is unchanged.
 
 ## Failure telemetry
+
+On the client, mark each pack that must mount before the first playable frame
+with `var result := await packs.ensure("spawn", true)`. Use the same loader,
+ID and flag on every retry. Check `result.ok` before enabling play. Offer
+retry or exit if it fails. The default `ensure(id)` is appropriate for optional
+prefetches. Concurrent callers share one download, including when a required
+caller joins a prefetch. If the account changes during a download, the new
+account must also request the pack with `true` to count it toward startup.
+Joining as an optional caller never transfers the previous account's failure.
+
+A final required download, verification or mount failure can supply the
+[game-load outcome](../../docs/playtime.md) on exit. Retrying that pack clears
+its previous reason. A successful fallback, cancellation, retired host or
+optional prefetch cannot produce a new load failure. Keep using the normal
+pack result for UI and recovery. No custom telemetry call is needed.
 
 Non-cancelled pack failures (including `configure()` catalog or option
 rejections before `ensure()`) emit a structured `WARN`-level

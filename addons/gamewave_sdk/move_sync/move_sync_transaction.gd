@@ -6,6 +6,11 @@ const MAX_PENDING := 256
 const MAX_EXTERNAL := 64
 const MAX_OUTPUTS := 1024
 const MAX_WAVES := 4
+const _CONTACT_INVALID_LOG_INTERVAL_MSEC := 5000
+const _CONTACT_INVALID_LOG_BURST := 5
+static var _contact_invalid_log_times: Dictionary[String, int] = {}
+static var _contact_invalid_suppressed: Dictionary[String, int] = {}
+static var _contact_invalid_log_total := 0
 
 class Work extends RefCounted:
 	var kind: StringName
@@ -65,6 +70,7 @@ var _active := false
 var _stopped := false
 var history: RefCounted
 var _history_error := ""
+var _contact_invalid := false
 
 
 func setup(runtime: Node, catalog: SimulationCatalog, collision: RefCounted) -> void:
@@ -246,14 +252,32 @@ func execute(entities: Dictionary[String, SimulationEntity], delta: float, tick:
 			# One shared world step costs one interval even for several Players.
 			commit.remote_intent = not SimulationCodec._matches_values(
 				controls, entity.binding._default_control_values, entity.model_kind.controls_schema)
+		var output_count := _outputs.size()
+		var event_count := _events.size()
+		var total_outputs := _total_outputs
+		var previous_discontinuity: bool = _discontinuities.get(key, false)
 		var staged := _states[key]
 		entity.binding._restore_state(staged)
 		var step := _step(entity, staged)
+		_contact_invalid = false
 		if not _begin_callback(): break
 		var status: int = _runtime._dispatch_move_tick(entity.binding, delta,
 			{}, tick, step, controls)
+		var callback_failed := _guard != null and _guard.failed
 		_end_callback()
 		step._close()
+		if _contact_invalid and not _stopped and ((_error.is_empty() and status == OK) \
+				or (callback_failed and _error == "SYNC_MODEL_CALLBACK_FAILED")):
+			_contact_invalid = false
+			_error = ""
+			_outputs.resize(output_count)
+			_events.resize(event_count)
+			_total_outputs = total_outputs
+			if not previous_discontinuity: _discontinuities.erase(key)
+			entity.binding._restore_state(staged)
+			_states[key] = staged
+			_log_contact_invalid_contained("simulate", key, tick, callback_failed)
+			continue
 		if status != OK: _fail("SYNC_MODEL_INVALID")
 		var next: SimState = entity.binding._state
 		if next == null: _fail("SYNC_STATE_INVALID")
@@ -471,17 +495,33 @@ func _apply(work: Work, commit: Commit) -> EntityResult:
 	var original_payload := SimulationCodec._field_values(payload, schema)
 	var output_count := _outputs.size()
 	var event_count := _events.size()
+	var total_outputs := _total_outputs
 	var previous_discontinuity: bool = _discontinuities.get(key, false)
 	var step := _step(entity, staged)
 	_history_error = ""
+	_contact_invalid = false
 	step._history_factory = _history_context.bind(work.action, entity)
 	if not _begin_callback(): return EntityResult.failed(_error, "Simulation owner retired", work.target)
 	var status: Variant = entity.model_kind.model.call("apply_command", staged, payload, step)
+	var callback_failed := _guard != null and _guard.failed
 	_end_callback()
 	step._close()
+	var payload_mutated: bool = payload.get_script() != schema.record_script \
+		or not SimulationCodec._matches_values(payload, original_payload, schema)
+	if payload_mutated:
+		if _error.is_empty() or _error == "SYNC_MODEL_CALLBACK_FAILED":
+			_error = "SYNC_COMMAND_MUTATED"
+	if _contact_invalid and not payload_mutated and not _stopped and (_error.is_empty() \
+			or (callback_failed and _error == "SYNC_MODEL_CALLBACK_FAILED")):
+		_contact_invalid = false
+		_error = ""
+		_outputs.resize(output_count)
+		_events.resize(event_count)
+		_total_outputs = total_outputs
+		if not previous_discontinuity: _discontinuities.erase(key)
+		_log_contact_invalid_contained("apply_command", key, _tick, callback_failed)
+		return EntityResult.failed("SYNC_PHYSICS_CONTACT_INVALID", "Physics contact could not be verified", work.target)
 	if not _error.is_empty(): return EntityResult.failed(_error, "Model callback failed", work.target)
-	if payload.get_script() != schema.record_script or not SimulationCodec._matches_values(payload, original_payload, schema):
-		_fail("SYNC_COMMAND_MUTATED")
 	if not status is int:
 		_fail("SYNC_MODEL_INVALID")
 		status = ERR_INVALID_DATA
@@ -504,7 +544,7 @@ func _step(entity: SimulationEntity, staged: SimState) -> SimulationStep:
 	step._delta = _delta
 	step._authority = true
 	step._entity = entity.reference
-	step._physics_factory = _collision.deferred_context(entity, staged, _fail, _tick, _delta)
+	step._physics_factory = _collision.deferred_context(entity, staged, _physics_failed, _tick, _delta)
 	step._output = _stage_output.bind(entity, staged)
 	return step
 
@@ -596,6 +636,35 @@ func _end_callback() -> void:
 		return
 	_guard.active = false
 	if _guard.failed: _fail("SYNC_MODEL_CALLBACK_FAILED")
+
+
+func _physics_failed(reason: String) -> void:
+	if reason == "SYNC_PHYSICS_CONTACT_INVALID":
+		_contact_invalid = true
+		return
+	_fail(reason)
+
+
+func _log_contact_invalid_contained(phase: String, key: String, tick: int, callback_failed: bool) -> void:
+	var now := Time.get_ticks_msec()
+	var last: int = int(_contact_invalid_log_times.get(phase, -1))
+	if _contact_invalid_log_total >= _CONTACT_INVALID_LOG_BURST and last >= 0 \
+			and now - last < _CONTACT_INVALID_LOG_INTERVAL_MSEC:
+		_contact_invalid_suppressed[phase] = int(_contact_invalid_suppressed.get(phase, 0)) + 1
+		return
+	var suppressed: int = int(_contact_invalid_suppressed.get(phase, 0))
+	_contact_invalid_suppressed[phase] = 0
+	_contact_invalid_log_times[phase] = now
+	_contact_invalid_log_total += 1
+	GameWaveLog.event(GameWaveLog.Level.WARN, "move_sync", {
+		"event": "sync_physics_contact_invalid_contained",
+		"role": "server",
+		"phase": phase,
+		"entity": key,
+		"tick": tick,
+		"callback_failed": callback_failed,
+		"suppressed": suppressed,
+	})
 
 
 func _fail(reason: String) -> void:

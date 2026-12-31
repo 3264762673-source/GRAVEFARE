@@ -48,6 +48,7 @@ func _receipt(value: Dictionary) -> void:
 	value.status = "tampered"
 
 func _frozen() -> void:
+	_check(SessionMetrics.instance() == null, "Preview started performance monitoring")
 	var observer: Node = runtime._playtime
 	_check(current_scene == scene and not scene.can_process(), "Keep the waiting scene mounted and frozen")
 	_check(scene.course.phase == "ready" and scene.course.elapsed == 0 and scene.course.run_ms == 0, "Gameplay advanced")
@@ -155,6 +156,7 @@ func _run() -> void:
 	_frozen()
 	host.input_enabled = true
 	_check(gate.reveal("a", "i", "l").status == "playing" and gate.reveal("a", "i", "l").status == "playing", "Single release")
+	_check(SessionMetrics.instance() != null, "Released single-player entry starts monitoring")
 	_check(starts == 1 and states == ["ready", "activated", "playing"], "Duplicate start")
 	host.input_enabled = false
 	await _draw()

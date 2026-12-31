@@ -92,6 +92,7 @@ var auth: RefCounted
 var connection: RefCounted
 var telemetry: PlatformTelemetry
 var _playtime: Node
+var _client_metrics: Node
 var _preview: Node
 var benchmark: PlatformBenchmarkService
 var online: Variant
@@ -385,8 +386,7 @@ func provide_realtime_session(context: Dictionary) -> SdkDataResult:
 	if renewal:
 		for key in ["room_id", "game_session_id", "world_shard_id", "expected_runtime_epoch", "wake_if_dormant", "map_routing", "world_rejoin", "shard_policy"]:
 			safe.erase(key)
-	launch_context.merge(safe, true)
-	_sync_telemetry_environment()
+	_merge_launch_context(safe)
 	lobby.release_id = str(context.release_id)
 	# Credential delivery is not a gameplay recovery owner. A failed entry may
 	# have cleared its cached result while the host is renewing the same session.
@@ -467,8 +467,7 @@ func provide_identity(heimdall_access_token: String, context: Dictionary = {}) -
 	if context.get("local_development", false) == true and str(safe_context.get("release_id", "")) == "local":
 		safe_context.erase("release_id")
 	telemetry._receive_entry_context(context, identity_generation)
-	launch_context.merge(safe_context, true)
-	_sync_telemetry_environment()
+	_merge_launch_context(safe_context)
 	lobby.release_id = str(launch_context.get("release_id", ""))
 	if is_instance_valid(online.provider) and online.provider.has_method("resume_control") and not _control_recovery_active:
 		online.provider.resume_control()
@@ -741,7 +740,7 @@ func _initialize_game_flow(config: Dictionary, generation: int) -> SdkDataResult
 		"game_id": str(config.get("game_id", "")),
 		"player_id": str(config.get("player_id", "")),
 		"session_id": "",
-		"release_id": "",
+		"release_id": _client_only_release(),
 	})
 	var auth_options := {"include_socket_ticket": online.provider is MultiplayerOnlineProvider}
 	var initial_profile_request := _initial_create_profile_request(config)
@@ -2251,7 +2250,7 @@ func _initialize_lifecycle() -> void:
 	launch_context = _public_context(initial_context)
 	if is_instance_valid(telemetry):
 		telemetry._receive_entry_context(initial_context)
-	_sync_telemetry_environment()
+	_sync_launch_telemetry()
 	previous_run = _read_run_state()
 	if not previous_run.is_empty() and not previous_run.get("clean_exit", false):
 		previous_run_detected.emit(previous_run)
@@ -2294,10 +2293,14 @@ func _on_application_event(type: String, properties: Dictionary) -> void:
 			if is_background:
 				return
 			is_background = true
+			if is_instance_valid(telemetry):
+				telemetry._set_app_background(true)
 		"app_foreground":
 			if not is_background:
 				return
 			is_background = false
+			if is_instance_valid(telemetry):
+				telemetry._set_app_background(false)
 		"app_crash_imminent":
 			_crash_seen = true
 			current_run["crash_imminent"] = true
@@ -2647,7 +2650,7 @@ func _update_telemetry_context(values: Dictionary) -> void:
 func _clear_telemetry_connection_context() -> void:
 	# Only the connection-scoped keys are cleared; static caller context (tags,
 	# player/environment metadata, ...) has to survive a match ending.
-	_write_telemetry_context({"session_id": "", "release_id": ""}, true)
+	_write_telemetry_context({"session_id": "", "release_id": _client_only_release()}, true)
 
 ## Drops the previous match's connection state before a re-initialization: the
 ## game service keeps `session_id/release_id` until its connection is cancelled,
@@ -2695,9 +2698,9 @@ func _write_telemetry_context(values: Dictionary, allow_empty: bool = false) -> 
 		if not allow_empty and not CONNECTION_CONTEXT_KEYS.has(key) and value is String and value.strip_edges().is_empty():
 			continue
 		merged[key] = value
-	if values.get("session_id") == "" and values.get("release_id") == "":
-		# Returning to the lobby also clears the connection before the
-		# final worker can publish. Timer cleanup remains shutdown-only.
+	# Single-player cleanup can clear a session while retaining its launch
+	# release. The service still rejects a changed release or any other label.
+	if values.get("session_id") == "" and values.has("release_id") and (values.release_id == "" or allow_empty or _shutdown_started):
 		telemetry._set_context(merged, _shutdown_started, true)
 	else:
 		telemetry.set_context(merged)
@@ -2722,10 +2725,57 @@ func _deployment_label() -> String:
 	return label.left(64)
 
 
-# Early errors freeze their tags at capture time. Update only the deployment
-# field here, before observers or gameplay can submit and before any await.
-func _sync_telemetry_environment() -> void:
+func _merge_launch_context(context: Dictionary) -> void:
+	var was_client_only := _is_client_only_launch()
+	launch_context.merge(context, true)
+	if was_client_only and not _is_client_only_launch():
+		_finish_client_monitoring()
+		_write_telemetry_context({"release_id": _telemetry_release()})
+	_sync_launch_telemetry()
+
+
+func _is_client_only_launch() -> bool:
+	if is_instance_valid(runtime_server): return false
+	var bound_game := str(launch_context.get("game_id", ""))
+	if not bound_game.is_empty() and bound_game != sdk_config.game_id: return false
+	var kind: String = launch_context.get("runtime_kind", "")
+	if not kind.is_empty(): return kind in ["client_only", "local"]
+	return launch_context.get("mode", "") in ["single", "local"]
+
+
+# Only a single-player release belongs to the launch across connection
+# clears. A disconnected multiplayer client must lose both connection IDs.
+func _client_only_release() -> String:
+	if not _is_client_only_launch(): return ""
+	var release := str(launch_context.get("release_id", "")).strip_edges()
+	if not release.is_empty(): return release
+	if is_instance_valid(application):
+		var metadata: Dictionary = application._playtime_context()
+		if metadata.get("game_id") == sdk_config.game_id and metadata.get("runtime_kind") in ["client_only", "local"] \
+				and metadata.get("channel") == launch_context.get("channel", "public") and metadata.get("release_id") is String:
+			release = metadata.release_id.strip_edges()
+	if not release.is_empty(): return release
+	return str(ProjectSettings.get_setting("platform_sdk/release_id", "")).strip_edges()
+
+
+func _start_client_monitoring() -> void:
+	if not _is_client_only_launch() or not is_instance_valid(_playtime) or _shutdown_started \
+			or is_instance_valid(_client_metrics) or (_preview != null and _preview.blocks_observation()): return
+	_client_metrics = GameWave._start_client_monitoring(self)
+
+
+func _finish_client_monitoring() -> void:
+	var metrics := _client_metrics
+	_client_metrics = null
+	if is_instance_valid(metrics): metrics.finish()
+
+
+# Early errors freeze their tags at capture time. Resolve launch attribution
+# before app_started or any observer can submit its first event.
+func _sync_launch_telemetry() -> void:
 	if not is_instance_valid(telemetry): return
+	if _is_client_only_launch():
+		_write_telemetry_context({"release_id": _telemetry_release()})
 	var label := _deployment_label()
 	var inferred := label.is_empty() and _local_telemetry_endpoint()
 	if inferred: label = "local"
@@ -2738,13 +2788,20 @@ func _sync_telemetry_environment() -> void:
 			stored.erase("environment")
 			telemetry.set_context(stored)
 	_inferred_local_environment = inferred
+	_start_client_monitoring()
+
+
+func _telemetry_release() -> String:
+	if is_instance_valid(game):
+		return game.release_id if not game.release_id.is_empty() else _client_only_release()
+	return _client_only_release() if _is_client_only_launch() else str(launch_context.get("release_id", ""))
 
 
 func _telemetry_context() -> Dictionary:
 	var context := launch_context.duplicate(true)
 	context["game_id"] = str(context.get("game_id", sdk_config.game_id))
 	context["session_id"] = str(game.session_id if is_instance_valid(game) else context.get("session_id", ""))
-	context["release_id"] = str(game.release_id if is_instance_valid(game) else context.get("release_id", ""))
+	context["release_id"] = _telemetry_release()
 	var environment := _deployment_label()
 	if environment.is_empty() and _local_telemetry_endpoint(): environment = "local"
 	if environment.is_empty(): context.erase("environment")
@@ -2902,7 +2959,7 @@ func _shutdown_until(reason: String, deadline: int, host: WeakRef = null, entry_
 					var adapter: Node = host.get_ref()
 					return is_instance_valid(adapter) and adapter._owns_host_exit() \
 						and _host_exit_gameplay_current(entry_owner, captured)
-			_playtime.finish(finish_current)
+			_playtime.finish(finish_current, reason)
 		# Final sampling calls the provider synchronously. It can replace the
 		# launch before configure() becomes fenced by _shutdown_started.
 		if host != null and not _host_exit_current(host, entry_owner, captured, deadline):
@@ -2910,6 +2967,7 @@ func _shutdown_until(reason: String, deadline: int, host: WeakRef = null, entry_
 		_shutdown_started = true
 		_cleanup_state = ShutdownCompletion.new(reason)
 		if is_instance_valid(telemetry): telemetry._confirm_exit_snapshot()
+		_finish_client_monitoring()
 		# Direct shutdown can also precede reveal. Stop only this gate's
 		# pending reads at commit without sending another preview receipt.
 		if _preview != null: _preview._stop_preview_load()
@@ -3219,7 +3277,7 @@ func _finish_cleanup(reason: String, completion: ShutdownCompletion, deadline: i
 				if _shutdown_complete: return
 			if _shutdown_complete: return
 			telemetry._begin_direct_exit_flush()
-		if is_instance_valid(_playtime): _playtime._end_admission_retry()
+		if is_instance_valid(_playtime): _playtime._settle_on_shutdown(reason)
 		var flush_deadline := deadline if reason == "host_exit" and not completion.recovered_only else cutoff
 		await _flush_shutdown_telemetry(completion, flush_deadline)
 		completion.flushed = prior_ok and completion.flushed
@@ -3471,7 +3529,7 @@ func _check_client_ownership(scope: String) -> void:
 
 func _mark_client_replaced() -> void:
 	if _client_replaced: return
-	if is_instance_valid(_playtime): _playtime.record_lifecycle("kicked", "CLIENT_REPLACED")
+	if is_instance_valid(_playtime): _playtime.observe_client_replaced()
 	_client_replaced = true
 	_client_conflict = false
 	_transport_retry = false

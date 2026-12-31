@@ -249,8 +249,9 @@ earlier account credential is still cached.
 
 ## Cadence and lifecycle
 
-The SDK samples once per second and submits approximately thirty-second duration
-increments. Pausing the SceneTree, moving the app to the background or stopping
+The SDK samples once per second and submits approximately five-second duration
+increments while cumulative reported running time in the play session is under
+30 seconds, then thirty-second increments thereafter. Pausing the SceneTree, moving the app to the background or stopping
 the SDK flushes the remaining duration when possible. Resuming continues the
 same play session. A timer gap above five seconds is discarded rather than counted
 as sleep. Desktop focus alone does not suspend counting; Web document visibility
@@ -279,7 +280,18 @@ The host must not run another timer for the same launch.
 On supported public clients, the SDK also measures continuous playing time
 after the first playable frame. Standard Room queues, room lobbies, transfers,
 network recovery, background and SceneTree pause suspend measurement. A normal
-exit queues the final positive duration under the existing shutdown budget.
+exit queues the final positive duration under the existing shutdown budget, or
+(when `cumulative_effective_ms` is enabled) emits one zero-duration
+`reason="stopped"` terminal segment (`duration_ms=0`, `start_time==end_time`,
+`interactive=false`) with the next `sequence` and the final
+`cumulative_effective_ms` when no positive `stopped` span closed that exit (for
+example when exiting while paused, waiting, in the background, after a gap
+longer than five seconds, or with zero accumulated effective time after the
+first playable frame). If a positive `stopped` segment already settled for the
+session with no later active span, the SDK does not emit a second
+zero-duration `stopped` marker; retries keep the original `sequence` and
+`event_id`. Exits before the first playable frame do not emit
+`gamewave.effective_playtime(reason="stopped")`.
 A queue failure invalidates a draw in progress. The next complete, playable
 world draw can establish the first frame without another enqueue. For a
 player who was already playing, measurement resumes as soon as the queue and
@@ -391,8 +403,10 @@ not replace save confirmation.
 
 Each event covers one half-open interval [start_time, end_time) in Unix
 milliseconds. The first eligible sample anchors the clock once. Subsequent
-boundaries use monotonic deltas. The SDK closes a segment approximately
-every 30 seconds, on input or instance changes, and whenever counting stops.
+boundaries use monotonic deltas. The SDK closes a segment approximately every
+5 seconds while cumulative observed effective time in the play session is under
+30 seconds, every 30 seconds thereafter, on input or instance changes, and
+whenever counting stops.
 Gaps above five seconds end at the last observed sample. When a Web host
 reports a hide and return between two visible samples without exact times,
 the SDK checks visibility before submitting each group of intervals, including
@@ -414,13 +428,19 @@ project configuration is required. To emit the legacy format, set
 The SDK reads the setting once at the start of each play session.
 
 Before publishing this SDK, migrate the ingestion table and view, then
-upgrade all collectors. Verify mixed batches on every destination including
+upgrade all collectors and downstream consumers to accept optional
+`cumulative_effective_ms` and zero-duration `reason="stopped"` terminal
+markers. Verify mixed batches on every destination including
 fallback routes. Keep readers compatible with installed clients and delayed
 retries even if new builds revert to the legacy format.
 
 `cumulative_effective_ms` sums settled `duration_ms` values through this
 sequence after visibility clipping, including noninteractive spans and
-spans later dropped.
+spans later dropped. Zero-duration `reason="stopped"` terminal markers always
+carry the final `cumulative_effective_ms` (including `0` when the session
+reached the first playable frame without accumulating positive effective time),
+do not add an `exit_reason` field, and are omitted when
+`platform_sdk/cumulative_effective_playtime_enabled=false`.
 Waiting and unobserved time stay excluded. A new `play_session_id` starts at
 zero, including on restart. Midnight, instance changes and retries do not reset
 the total within a session. Ordinary running time is unchanged.
@@ -725,6 +745,42 @@ that snapshot when replaying offline records. Games need no additional calls.
   original code, SDK source and play session ID. This includes a later Match
   that fails before it can create a GameSession. Pauses, normal departures
   and successful recovery do not produce errors.
+- `common_app_gameload_status` carries the game-load phase terminal outcome
+  after `started` has entered the local queue and before `first_playable_frame`
+  is observed. Enable `gameload_status=true` in the lifecycle metadata (or
+  `platform_sdk/gameload_status_enabled=true` for direct unmanaged HTTP after
+  upgrading the collector) only when the independent provider, collector
+  allowlist and storage support both `common_app_gameload_status` and the
+  optional `platform_loaded_at` field on `first_playable_frame`. On an upgraded
+  destination, `first_playable_frame` attaches `platform_loaded_at` (Unix
+  milliseconds of `started`) and is stripped automatically if the destination
+  downgrades before dispatch; post-`started` pre-frame termination submits one
+  final `common_app_gameload_status` (`cancel`, `blocked`, `fail`, `timeout` or
+  `other`) with `final=true`, `error_source=sdk`, `play_session_id`, optional
+  `platform_loaded_at`, and bounded `load_duration_ms` (`0` to `86,400,000` ms,
+  falling back to monotonic elapsed time on backward wall-clock skew and
+  omitted when exceeding 24 hours or on `other`). Client ownership replacement
+  before the first playable frame settles as `blocked` with
+  `fail_reason=CLIENT_REPLACED`.
+  [Initialization](../assets/docs/startup.md#declare-actual-playable-content)
+  and [required pack](../assets/docs/resource-packs.md#failure-telemetry)
+  failures remain provisional until exit. Each retry clears only that
+  initialization node or loader and pack ID. The latest unresolved cause
+  supplies `fail_reason` and the failure time. A timeout retains its code and
+  reports `timeout`. An admission block takes precedence. A first playable
+  frame discards all pending causes. No extra exit wait is involved.
+- Pre-frame loading heartbeats require `loading_heartbeat=true` in the
+  lifecycle metadata (or `platform_sdk/loading_heartbeat_enabled=true` for
+  direct unmanaged HTTP after upgrading the collector). Between `started` and
+  `first_playable_frame`, the SDK periodically emits `gamewave.effective_playtime`
+  with `duration_ms=0`, `start_time==end_time`, `interactive=false`, and
+  `reason="loading"` at `platform_sdk/loading_heartbeat_interval_ms` (default
+  10000 ms, clamped to 1000–60000 ms) without stamping `cumulative_effective_ms`,
+  advancing cumulative playtime or inflating effective-playtime span
+  diagnostics. During immediate host exit after a retryable server/transport
+  backoff (such as HTTP 503), the SDK caps only its local retry floor to
+  1000 ms for critical exit records while preserving auth backoff and any
+  explicit server `Retry-After` deadline.
 
 The existing launch envelope accepts ordinary `app_context` dimensions
 including app session, device, platform, version, language, network, page,
@@ -884,12 +940,17 @@ The dictionary is detached. Do not forward it as an event.
   `refused_attempts` counts unsuccessful admission calls, including repeated
   attempts for one span. `cpu_refusals` is the subset explicitly attributed
   to the CPU or event budget. `awaiting_admission` is current retry work.
-  `retry_expired` records exhausted short-span and periodic retry windows.
+  `retry_expired` records exhausted short-span, periodic and gameplay-stop retry
+  windows as well as spans dropped when a retry buffer is full.
   `retired_at_exit` records pending observations retired after the clock closes.
 - `admitted` counts effective events committed to the SDK batch queues.
   `queued` and `in_flight` are current counts. `evicted` and `queue_expired`
-  count removal for capacity and age. `closed_pending` counts queued or
-  in-flight events still unresolved when telemetry closes.
+  count removal for capacity and age. Queued `first_playable_frame` and
+  effective-playtime spans deduct both gameplay pauses and OS background
+  suspension from queue age up to the one-hour residence cap, and session
+  replacement exhausts expendable detail before non-session spans.
+  `closed_pending` counts queued or in-flight events still unresolved when
+  telemetry closes.
 - `send_errors` counts event attempts entering send retry or failure handling.
   `send_failed` counts those released without a further attempt. A lost
   receipt cannot establish whether a remote service received an event.

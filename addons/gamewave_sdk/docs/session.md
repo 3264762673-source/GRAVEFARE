@@ -517,6 +517,13 @@ can return `LOBBY_RECOVERY_UNSUPPORTED` when that capability is absent.
 
 ### World UDP recovery
 
+Automatic recovery starts after the server receives confirmation that the
+client supports it. If the physical connection breaks before that confirmation,
+the server runs normal departure and save handling. Use your existing
+session failure handler to offer re-entry. No game code or extra timer is
+required to acknowledge recovery. Rebuild the server to apply this rule and
+the client to send the initial confirmation reliably.
+
 On a supported native World connection, a short network change can briefly
 pause movement. The SDK tries to restore the original session automatically
 while the server still holds the Player. Keep the current scene and continue
@@ -574,9 +581,11 @@ high-frequency raw `@rpc(..., "reliable")` calls while the client is silent.
 heartbeat silence (retaining accepted originals in `SessionTransport`'s own
 bounded queue) and send `WINDOW_ACK` / `UNRELIABLE` payloads over unreliable
 datagrams. Raw engine `@rpc(..., "reliable")` calls do not receive that
-3-second backpressure and append directly to the replay suffix; overflowing it
-fails closed (`ERR_OUT_OF_MEMORY`), disconnects the peer on the server, and
-closes the World Visit. When the client later returns to the foreground and
+3-second backpressure and append directly to the replay suffix. Overflow
+rejects the new send (`ERR_OUT_OF_MEMORY`), disconnects the peer on the server
+and closes the World Visit. If the server already received a graceful leave,
+it delivers earlier queued actions before reporting the departure.
+When the client later returns to the foreground and
 attempts UDP renewal, renewal fails with an explicit membership-loss refusal
 (for example HTTP `403` or `409` with `NOT_A_MEMBER` or `WORLD_VISIT_CLOSING`)
 and recovery terminates immediately. On SDK `1.5.30+`, check server logs for the

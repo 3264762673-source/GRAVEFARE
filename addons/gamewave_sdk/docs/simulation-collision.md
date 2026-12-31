@@ -26,9 +26,14 @@ If conservative native occupancy precedes closest-feature contact, at most three
 The existing slide limit bounds follow-up queries.
 When rest data is empty and no support plane can be verified, a clear upright
 capsule can [retry the whole move in local coordinates](#native-capsule-movement-at-distant-coordinates).
-If that check also fails, movement reports `SYNC_PHYSICS_CONTACT_INVALID`.
-Malformed nonempty contact data and deep initial penetration keep their existing
-failure paths. Use matching rebuilt client and server SDK versions.
+If that check also fails, the query reports `SYNC_PHYSICS_CONTACT_INVALID` with a
+rate-limited structured warning log. Inside Typed simulation callbacks, an
+unrecovered `SYNC_PHYSICS_CONTACT_INVALID` is contained to that single entity for
+that tick (holding its pre-tick state on `simulate`, or rejecting only that command
+on `apply_command`) so other entities and players continue without retiring the
+session. Deep initial penetration, query budget exhaustion, and other contract
+failures keep their existing failure paths. Use matching rebuilt client and server
+SDK versions.
 
 For moving 3D entities sharing one simulation projection, the SDK reserves
 approach clearance without dropping tangential sliding. The reservation persists
@@ -637,16 +642,33 @@ Unresolved contacts without a valid witness still fail explicitly with
 `SYNC_PHYSICS_CONTACT_INVALID`. Initial overlap still
 returns `start_solid`; recovery does not turn penetration into a clear trace.
 
-For upright capsules next to a convex polygon, the SDK can also recover a
-missing side contact on a finely segmented wall. It checks the supporting edge
+For upright capsules next to an upright cylinder or a convex polygon, the SDK can
+also certify full-sweep separation (vertical slab or horizontal segment-to-axis
+clearance for upright cylinders) and recover missing surface contacts from an
+actual supporting plane. On convex polygons, it checks the supporting edge
 and the height of the actual feature before returning a contact. On uneven
 walls, an intermediate peak or dip counts only at the height reached by the
 side at the probe position, within the existing collision margin. A body can
-only be skipped if **every** attached shape (box or supported convex hull)
-stays separated for the entire sweep. A missed movement contact can use the
-same side normal at a checked free pose to slide along the wall. This fallback
-handles hulls of up to 128 vertices within a shared 4096-vertex budget per
-trace or motion pass.
+only be skipped if **every** attached shape (box, upright cylinder, or supported
+convex hull) stays separated for the entire sweep. A missed movement contact can
+use the same side normal at a checked free pose to slide along the wall. This
+fallback handles hulls of up to 128 vertices within a shared 4096-vertex budget
+per trace or motion pass.
+
+Positive-radius `sweep_3d` shares isolated contact recovery and separation
+verification when a swept sphere reports an impact with empty static rest data.
+If an actual overlapping collider at the unsafe sweep pose still lacks a static
+rest manifold, `sweep_3d` reports that hit with a zero normal, matching its
+existing starting-containment convention.
+
+When a query still cannot verify a contact and raises
+`SYNC_PHYSICS_CONTACT_INVALID`, the SDK emits a rate-limited structured `WARN`
+diagnostic event (site, source shape, query path, fractions, and nearby candidate
+shape types). Within Typed simulation, both server transactions and client owner
+prediction contain `SYNC_PHYSICS_CONTACT_INVALID` to the affected entity for that
+single tick—rolling back its partial outputs and events and holding its pre-tick
+state, or rejecting only that command—while keeping all other entities active and
+preserving fail-closed handling for every other error code.
 
 During a vertical sweep the rounded end of the capsule can reach a horizontal
 rim before the capsule axis reaches the wall. Recovery requires an actual

@@ -41,6 +41,7 @@ class AdmissionReceipt extends SdkDataResult:
 # aggregate count cannot prove that a particular tail survived filtering.
 class ExitDelivery extends RefCounted:
 	var pending: Dictionary[String, bool] = {}
+	var mobile_pending: Dictionary[String, bool] = {}
 	var stopped := false
 	var stop_required: bool
 	var startup_full_frame := -1
@@ -54,11 +55,16 @@ class ExitDelivery extends RefCounted:
 	func expired() -> bool:
 		return Time.get_ticks_msec() >= deadline_ms
 
-	func expect(event: Dictionary) -> void:
+	func expect(event: Dictionary, mobile := false) -> void:
 		pending[event.event_id] = true
+		if mobile: mobile_pending[event.event_id] = true
 		if event.event_name == "gamewave.client_lifecycle":
 			stop_required = true
 			if event.payload.action == "stopped": stopped = true
+
+	func unexpect(event_id: String) -> void:
+		pending.erase(event_id)
+		mobile_pending.erase(event_id)
 
 	func confirm(entries: Array[QueueEntry], counts: Dictionary) -> void:
 		# A partial batch receipt cannot identify which IDs were accepted.
@@ -66,6 +72,7 @@ class ExitDelivery extends RefCounted:
 			return
 		for entry in entries:
 			pending.erase(entry.event.event_id)
+			mobile_pending.erase(entry.event.event_id)
 
 	func drained() -> bool:
 		return (not stop_required or stopped) and pending.is_empty()
@@ -144,9 +151,11 @@ const EFFECTIVE_EVENT := "gamewave.effective_playtime"
 const _PLAYTIME_RESIDENCE_MS := 60 * 60 * 1000
 ## Final SDK failures and post-frame errors require a capable independent route.
 const START_RESULT := "common_app_gamestart_status"
+## Final SDK in-game loading result after platform started and before first playable frame.
+const LOAD_RESULT := "common_app_gameload_status"
 ## A single SDK-owned failure after the playable draw.
 const GAMEPLAY_ERROR := "common_app_gameplay_error"
-const _RUNTIME_EVENTS := [START_RESULT, GAMEPLAY_ERROR]
+const _RUNTIME_EVENTS := [START_RESULT, LOAD_RESULT, GAMEPLAY_ERROR]
 const _SNAPSHOT_EVENT := "gamewave.monitoring_snapshot"
 ## Session-scoped records share the account fence regardless of priority.
 const SESSION_EVENT_NAMES := ["gamewave.playtime", "gamewave.client_lifecycle", EFFECTIVE_EVENT] + _RUNTIME_EVENTS
@@ -390,6 +399,7 @@ class QueueEntry extends RefCounted:
 	var admitted_ms: int
 	var attempts: int
 	var admitted_pause_ms: int
+	var admitted_playtime_suspend_ms := 0
 	var admitted_busy_ms := 0
 	var playtime_owner: String
 	var owner_bound := false
@@ -712,6 +722,8 @@ var _direct_exit_flushing := false
 var _exit_route_failures: Dictionary[bool, SdkDataResult] = {}
 var _primary_blocked_ms := 0
 var _separate_blocked_ms := 0
+var _separate_retry_backoff := false
+var _separate_retry_after_ms := 0
 var _primary_waiting_for_credit := false
 var _separate_waiting_for_credit := false
 var _gameplay_waits: Dictionary[bool, bool] = {}
@@ -982,6 +994,8 @@ func configure_separate_provider(provider: Variant) -> void:
 			if _retire_stale_observation(_separate_queue[i]): _separate_queue.remove_at(i)
 		_separate_fast_until_ms = 0
 		_separate_fast_destination = ""
+		_separate_retry_backoff = false
+		_separate_retry_after_ms = 0
 		_separate_exit_receipt = null
 		_separate_exit_handoff = null
 		_separate_exit_direct_degraded_generation = -1
@@ -1538,6 +1552,7 @@ func _capture_burst(raw: Dictionary, header: StagingHeader, forecast: bool) -> b
 	entry.owner_bound = true
 	if _staged_encoding_enabled: entry.channel_generation = _channel_generation
 	entry.admitted_pause_ms = _budget.paused_ms(now)
+	entry.admitted_playtime_suspend_ms = _budget.playtime_suspended_ms(now)
 	if separate:
 		_wake_new_ordinary(entry, true, now)
 		_separate_collect.append(entry)
@@ -1573,12 +1588,22 @@ func _refused_queue_size(raw: Dictionary) -> int:
 	return pending - _in_flight_events - _separate_in_flight_events
 
 
+static func _is_loading_heartbeat(event: Dictionary) -> bool:
+	if event.get("event_name") != EFFECTIVE_EVENT: return false
+	var payload: Variant = event.get("payload")
+	return payload is Dictionary and payload.get("reason") == "loading"
+
+
+static func _is_effective_span(event: Dictionary) -> bool:
+	return event.get("event_name") == EFFECTIVE_EVENT and not _is_loading_heartbeat(event)
+
+
 # Only the SDK's low-frequency timer and exit boundary use session delivery.
 # Input history and other potentially bursty boundaries remain ordinary.
 static func _is_periodic_interval(event: Dictionary) -> bool:
 	if event.get("event_name") != EFFECTIVE_EVENT: return false
 	var payload: Variant = event.get("payload")
-	return payload is Dictionary and payload.get("reason") is String and payload.reason == "interval"
+	return payload is Dictionary and payload.get("reason") is String and payload.reason in ["interval", "loading"]
 
 
 static func _uses_session_delivery(event: Dictionary) -> bool:
@@ -1586,7 +1611,7 @@ static func _uses_session_delivery(event: Dictionary) -> bool:
 	if name == GAMEPLAY_ERROR: return false
 	if name != EFFECTIVE_EVENT: return name in SESSION_EVENT_NAMES
 	var payload: Variant = event.get("payload")
-	return payload is Dictionary and payload.get("reason") is String and payload.reason in ["interval", "stopped"]
+	return payload is Dictionary and payload.get("reason") is String and payload.reason in ["interval", "loading", "stopped"]
 
 
 # A CPU refusal can precede encoding. Only use the count as evidence
@@ -1707,7 +1732,9 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null,
 		# The server rejects batches carrying event names outside its allow-list
 		# (400 event_name_not_allowed). Dropping them here keeps the rest of the
 		# pipeline clean instead of burning retries on a permanent rejection.
-		if not is_event_name_allowed(str(raw_name)) or (str(raw_name).strip_edges() == EFFECTIVE_EVENT and not _accepts_effective_playtime()):
+		var raw_name_str := str(raw_name).strip_edges()
+		var raw_is_loading_hb: bool = raw_name_str == EFFECTIVE_EVENT and event is Dictionary and _is_loading_heartbeat(event)
+		if not is_event_name_allowed(str(raw_name)) or (raw_name_str == EFFECTIVE_EVENT and not (_accepts_loading_heartbeat() if raw_is_loading_hb else _accepts_effective_playtime())):
 			filtered += 1
 			continue
 		var name := str(raw_name).strip_edges()
@@ -1716,7 +1743,7 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null,
 		if business and (recovery == null or not recovery.business_valid.is_valid()):
 			filtered += 1
 			continue
-		if name in _RUNTIME_EVENTS and (not _routes_separately(name) or not _supports_session_capability("client_runtime_events")):
+		if name in _RUNTIME_EVENTS and (not _routes_separately(name) or not _supports_session_capability(_runtime_event_capability(name))):
 			filtered += 1
 			continue
 		var session_event := _uses_session_delivery(event)
@@ -1843,6 +1870,9 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null,
 		if normalized.event_name in _RUNTIME_EVENTS and (not routed_separately or not _has_runtime_attempt(normalized)):
 			filtered += 1
 			continue
+		if normalized.event_name == "gamewave.client_lifecycle" and normalized.get("payload") is Dictionary \
+				and normalized.payload.has("platform_loaded_at") and not _accepts_gameload_status():
+			normalized.payload.erase("platform_loaded_at")
 		if not routed_separately and not is_instance_valid(_provider):
 			rejected += 1
 			continue
@@ -1873,7 +1903,7 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null,
 			elif not effective_play_session.is_empty() or (bind_ordinary_owner and not retain_ready):
 				effective_owner = _playtime_owner()
 		var effective_channel := captured_scope.channel_generation if tracked_provenance else (
-			_channel_generation if (stage or business or normalized.event_name in _RUNTIME_EVENTS or normalized.has("app_context") or not effective_play_session.is_empty()) else -1)
+			_channel_generation if (stage or business or normalized.event_name in _RUNTIME_EVENTS or normalized.has("app_context") or not effective_play_session.is_empty() or _is_loading_heartbeat(normalized)) else -1)
 		var effective_entry_gen := captured_scope.entry_context_generation if tracked_provenance else (
 			_entry_context_generation if (business or normalized.has("entry_context") or normalized.has("app_context") or not effective_play_session.is_empty()) else -1)
 		if legacy_route:
@@ -1992,11 +2022,13 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null,
 		var replacement_bytes := replacement.bytes if replacement != null else 0
 		# Only bounded SDK continuations can wait for transient capacity.
 		# No partial eviction, extra queue credit or loss per retry.
-		var mobile_startup := early_startup and timer != null and timer.startup and not timer.boundary
+		# A mobile local entry may retry capacity without early upload credit.
+		var mobile_startup := timer != null and timer.startup and not timer.boundary
 		# A recovered launch can use the last slot ahead of a negotiated
 		# tail. Keep that exact tail eligible for the existing exit FIFO.
 		var mobile_tail: bool = _exit_delivery != null and _exit_delivery.pending.has(normalized.event_id) \
-				and normalized.payload is Dictionary and normalized.payload.get("platform") in ["android", "ios"]
+				and ((normalized.payload is Dictionary and normalized.payload.get("platform") in ["android", "ios"]) \
+				or _exit_delivery.mobile_pending.has(normalized.event_id))
 		var pending_tail := timer != null and (timer.direct_exit or timer.gameplay_stop_frame >= 0)
 		if ((defer_interval_overflow and periodic) or ((mobile_startup or mobile_tail or pending_tail or short_span) and size <= _budget.configured_queue_bytes)) \
 				and not batch_input and (_budget.pending_events - replacement_count + _legacy_queue.size() >= max_queue_events \
@@ -2019,7 +2051,7 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null,
 		# No await or external callback separates budget admission from queue
 		# commit. A refusal above leaves both routes and their old report intact.
 		if replacement != null: _commit_session_replacement(replacement)
-		if mobile_startup and _exit_delivery != null and _budget.pending_events + _legacy_queue.size() >= max_queue_events:
+		if early_startup and mobile_startup and _exit_delivery != null and _budget.pending_events + _legacy_queue.size() >= max_queue_events:
 			_exit_delivery.startup_full_frame = Engine.get_process_frames()
 		var queued := QueueEntry.new(normalized, size, now, encoded_json, mobile_log, runtime_metadata, deferred)
 		# Only the playtime observer can supply the admission token.
@@ -2031,7 +2063,7 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null,
 		if delay_dispatch or (by_count and _work.remaining() == 0):
 			_deferred_admissions += 1
 			_deferred_frame[int(routed_separately)] = Engine.get_process_frames()
-		if name == EFFECTIVE_EVENT: _effective_diagnostics.admitted += 1
+		if _is_effective_span(normalized): _effective_diagnostics.admitted += 1
 		queued.recovery = recovery
 		queued.playtime_owner = effective_owner
 		queued.owner_bound = not effective_owner.is_empty() or bind_ordinary_owner
@@ -2040,6 +2072,7 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null,
 		queued.captured_subject = effective_subject
 		queued.play_session_id = effective_play_session
 		queued.admitted_pause_ms = _budget.paused_ms(now)
+		queued.admitted_playtime_suspend_ms = _budget.playtime_suspended_ms(now)
 		if name == _SNAPSHOT_EVENT: _mark_snapshot_admission(queued)
 		_wake_new_ordinary(queued, routed_separately, now)
 		if _background_enabled and not session_event and not health_event and recovery == null \
@@ -2116,9 +2149,23 @@ func _has_runtime_attempt(event: Dictionary) -> bool:
 	return EntryContextSnapshot.identifier(attempt)
 
 
+static func _runtime_event_capability(event_name: String) -> String:
+	return "gameload_status" if event_name == LOAD_RESULT else "client_runtime_events"
+
+
 func _accepts_effective_playtime() -> bool:
 	if not _routes_separately(EFFECTIVE_EVENT) or not is_event_name_allowed(EFFECTIVE_EVENT): return false
 	return _supports_session_capability("effective_playtime")
+
+
+func _accepts_gameload_status() -> bool:
+	if not _routes_separately(LOAD_RESULT) or not is_event_name_allowed(LOAD_RESULT): return false
+	return _supports_session_capability("gameload_status")
+
+
+func _accepts_loading_heartbeat() -> bool:
+	if not _routes_separately(EFFECTIVE_EVENT) or not is_event_name_allowed(EFFECTIVE_EVENT): return false
+	return _supports_session_capability("loading_heartbeat")
 
 
 func _supports_session_capability(capability: String) -> bool:
@@ -2129,7 +2176,7 @@ func _supports_session_capability(capability: String) -> bool:
 		supported = metadata is Dictionary and metadata.get(capability) == true
 	elif _session_route_supported.is_valid():
 		supported = _session_route_supported.call(_separate_provider, capability)
-	if capability == "client_runtime_events":
+	if capability in ["client_runtime_events", "gameload_status", "loading_heartbeat"]:
 		if not _runtime_channel_provider.is_valid(): return false
 		_observe_launch_channel(_runtime_channel_provider.call())
 		if _launch_channel != "public": return false
@@ -2230,7 +2277,7 @@ func _queued_spans() -> int:
 	var count := 0
 	for queue: Array in [_queue, _collect, _separate_queue, _separate_collect]:
 		for entry: QueueEntry in queue:
-			if entry.event.event_name == EFFECTIVE_EVENT: count += 1
+			if _is_effective_span(entry.event): count += 1
 	return count
 
 
@@ -2300,6 +2347,8 @@ func close() -> void:
 	_requests.cancel()
 	_provider = null
 	_separate_provider = null
+	_separate_retry_backoff = false
+	_separate_retry_after_ms = 0
 	_exit_receipt = null
 	_separate_exit_receipt = null
 	_exit_handoff = null
@@ -3036,8 +3085,17 @@ func _begin_host_exit(idle_deadline_ms := -1) -> void:
 	_budget.begin_host_exit(now)
 	_invalidate_drain(false)
 	_invalidate_drain(true)
+	var separate_exit_wait := 0 if _separate_waiting_for_credit else _separate_blocked_ms
+	# When exiting immediately after a retryable server/transport backoff (e.g.
+	# 503), cap only the local retry floor so critical startup/gameload records
+	# can retry within short mobile host exit deadlines while preserving auth
+	# backoff and any explicit server Retry-After deadline.
+	if _separate_retry_backoff and _route_has_critical_exit_work(true, now):
+		var exit_floor := maxi(now + 1000, _separate_retry_after_ms)
+		if separate_exit_wait > exit_floor:
+			separate_exit_wait = exit_floor
 	_set_next_drain(false, 0 if _primary_waiting_for_credit else _primary_blocked_ms, true)
-	_set_next_drain(true, 0 if _separate_waiting_for_credit else _separate_blocked_ms, true)
+	_set_next_drain(true, separate_exit_wait, true)
 	_session_batches = 0
 	# Always prefer the separate Collector route first on host_exit when one is
 	# configured (even if errors are still buffered in ClientErrorReporter and
@@ -3449,8 +3507,12 @@ func _drain_batch(separate := false, choose_route := true, force_session := fals
 	var allow_runtime := false
 	var check_effective := true
 	var check_business := true
+	var check_gameload := true
+	var check_loading_hb := true
 	var allow_business := false
 	var allow_effective := false
+	var allow_gameload := false
+	var allow_loading_hb := false
 	var scanned := 0
 	# An immediate backlog can outgrow one frame during a short CPU stall.
 	# Leave part of this turn for encoding, provider copies and final checks.
@@ -3507,15 +3569,31 @@ func _drain_batch(separate := false, choose_route := true, force_session := fals
 				_stats.filtered += 1
 				continue
 		if entry.event.event_name in _RUNTIME_EVENTS:
-			if check_runtime:
-				check_runtime = false
-				var generation_before := _separate_provider_generation
-				allow_runtime = separate and _supports_separate_batch_provider() and _supports_session_capability("client_runtime_events")
-				if _closed or generation_before != _separate_provider_generation:
-					_work.charge(_work.now_usec() - preparation_started, session_only)
-					return Result.failure("CONNECTION_CANCELLED", "Telemetry provider changed", 409)
-				if selection != _selection_revision: return _stale_selection(preparation_started, session_only)
-			if not allow_runtime or not _routes_separately(entry.event.event_name) or not is_event_name_allowed(entry.event.event_name) or not _has_runtime_attempt(entry.event):
+			var is_gameload: bool = entry.event.event_name == LOAD_RESULT
+			var allowed_for_entry := false
+			if is_gameload:
+				if check_gameload:
+					check_gameload = false
+					var generation_before := _separate_provider_generation
+					allow_gameload = separate and _accepts_gameload_status()
+					if _closed or generation_before != _separate_provider_generation:
+						_work.charge(_work.now_usec() - preparation_started, session_only)
+						return Result.failure("CONNECTION_CANCELLED", "Telemetry provider changed", 409)
+					if selection != _selection_revision: return _stale_selection(preparation_started, session_only)
+				allowed_for_entry = allow_gameload
+			else:
+				if check_runtime:
+					check_runtime = false
+					var generation_before := _separate_provider_generation
+					allow_runtime = separate and _supports_separate_batch_provider() and _supports_session_capability("client_runtime_events")
+					if _closed or generation_before != _separate_provider_generation:
+						_work.charge(_work.now_usec() - preparation_started, session_only)
+						return Result.failure("CONNECTION_CANCELLED", "Telemetry provider changed", 409)
+					if selection != _selection_revision: return _stale_selection(preparation_started, session_only)
+				allowed_for_entry = allow_runtime
+			if not allowed_for_entry or not _routes_separately(entry.event.event_name) or not is_event_name_allowed(entry.event.event_name) or not _has_runtime_attempt(entry.event):
+				if is_gameload and _exit_delivery != null:
+					_exit_delivery.unexpect(entry.event.event_id)
 				queue.erase(entry)
 				_budget.release(entry.size)
 				_stats.filtered += 1
@@ -3527,19 +3605,35 @@ func _drain_batch(separate := false, choose_route := true, force_session := fals
 			continue
 		# A replacement destination can support lifecycle without supporting spans.
 		if entry.event.event_name == EFFECTIVE_EVENT:
-			if check_effective:
-				check_effective = false
-				var generation_before := _separate_provider_generation
-				allow_effective = _accepts_effective_playtime()
-				if _closed or generation_before != _separate_provider_generation:
-					_work.charge(_work.now_usec() - preparation_started, session_only)
-					return Result.failure("CONNECTION_CANCELLED", "Telemetry provider changed", 409)
-				if selection != _selection_revision: return _stale_selection(preparation_started, session_only)
-			if not allow_effective:
-				queue.erase(entry)
-				_budget.release(entry.size)
-				_stats.filtered += 1
-				continue
+			var is_loading_hb: bool = _is_loading_heartbeat(entry.event)
+			if is_loading_hb:
+				if check_loading_hb:
+					check_loading_hb = false
+					var generation_before := _separate_provider_generation
+					allow_loading_hb = _accepts_loading_heartbeat()
+					if _closed or generation_before != _separate_provider_generation:
+						_work.charge(_work.now_usec() - preparation_started, session_only)
+						return Result.failure("CONNECTION_CANCELLED", "Telemetry provider changed", 409)
+					if selection != _selection_revision: return _stale_selection(preparation_started, session_only)
+				if not allow_loading_hb:
+					queue.erase(entry)
+					_budget.release(entry.size)
+					_stats.filtered += 1
+					continue
+			else:
+				if check_effective:
+					check_effective = false
+					var generation_before := _separate_provider_generation
+					allow_effective = _accepts_effective_playtime()
+					if _closed or generation_before != _separate_provider_generation:
+						_work.charge(_work.now_usec() - preparation_started, session_only)
+						return Result.failure("CONNECTION_CANCELLED", "Telemetry provider changed", 409)
+					if selection != _selection_revision: return _stale_selection(preparation_started, session_only)
+				if not allow_effective:
+					queue.erase(entry)
+					_budget.release(entry.size)
+					_stats.filtered += 1
+					continue
 		# An incompatible pending event would reject the entire host batch.
 		# Consult the observer at most once per batch, only for lifecycle work.
 		if entry.session_event and entry.event.event_name == "gamewave.client_lifecycle":
@@ -3556,6 +3650,18 @@ func _drain_batch(separate := false, choose_route := true, force_session := fals
 				_budget.release(entry.size)
 				_stats.filtered += 1
 				continue
+			if entry.event.get("payload") is Dictionary and entry.event.payload.has("platform_loaded_at"):
+				if check_gameload:
+					check_gameload = false
+					var gl_gen := _separate_provider_generation
+					allow_gameload = separate and _accepts_gameload_status()
+					if _closed or gl_gen != _separate_provider_generation:
+						_work.charge(_work.now_usec() - preparation_started, session_only)
+						return Result.failure("CONNECTION_CANCELLED", "Telemetry provider changed", 409)
+					if selection != _selection_revision: return _stale_selection(preparation_started, session_only)
+				if not allow_gameload:
+					entry.event.payload.erase("platform_loaded_at")
+					_prepare_entry_encoding(entry, mobile_log, runtime_metadata)
 		if not is_event_name_allowed(entry.event.event_name):
 			queue.erase(entry)
 			_budget.release(entry.size)
@@ -3809,7 +3915,7 @@ func _drain_batch(separate := false, choose_route := true, force_session := fals
 	if not batch_entries[0].startup_event: _sealed[int(separate)] = false
 	for entry: QueueEntry in batch_entries:
 		queue.erase(entry)
-		if entry.event.event_name == EFFECTIVE_EVENT: _effective_diagnostics.in_flight += 1
+		if _is_effective_span(entry.event): _effective_diagnostics.in_flight += 1
 	var generation := _closed_generation
 	# Provider replacement cancels logical service operations, not an HTTP body
 	# already being sent. Keep the shared lease until the actual call returns.
@@ -3929,12 +4035,17 @@ func _drain_batch(separate := false, choose_route := true, force_session := fals
 		if separate:
 			_separate_auth_required_signalled = false
 			_separate_auth_failures = 0
+			_separate_retry_backoff = false
+			_separate_retry_after_ms = 0
 		else:
 			_auth_required_signalled = false
 			_auth_failures = 0
 		_set_next_drain(separate, 0)
 	elif _is_auth_pending(result):
 		_requeue(batch_entries, separate)
+		if separate:
+			_separate_retry_backoff = false
+			_separate_retry_after_ms = 0
 		_set_next_drain(separate, _auth_retry_deadline(separate), true)
 		if separate:
 			if provider == _separate_provider and not _provider_is_host_owned(provider): _notify_separate_auth_required()
@@ -4042,14 +4153,14 @@ func _ordinary_candidates(queue: Array, now: int, session_only: bool, direct_bac
 		if entry.health_event: candidates.append(entry)
 	# Give delayed intervals the next ordinary detail turn. Keep health,
 	# session FIFO, exit reserves and the small routine batch target intact.
-	var paused_ms := _budget.paused_ms(now)
-	if not session_only and not direct_background_expired and paused_ms > 0:
+	var suspended_ms := _budget.playtime_suspended_ms(now)
+	if not session_only and not direct_background_expired and suspended_ms > 0:
 		for entry: QueueEntry in queue:
-			if not entry.session_event and entry.playtime_evidence and paused_ms > entry.admitted_pause_ms:
+			if not entry.session_event and entry.playtime_evidence and suspended_ms > entry.admitted_playtime_suspend_ms:
 				candidates.append(entry)
 	for entry: QueueEntry in queue:
 		if session_only or direct_background_expired: break
-		if entry.playtime_evidence and paused_ms > entry.admitted_pause_ms: continue
+		if entry.playtime_evidence and suspended_ms > entry.admitted_playtime_suspend_ms: continue
 		if entry.event.event_name == BizEvents.EVENT and not _host_exiting and now < _business_wake_ms: continue
 		if not entry.health_event and not entry.session_event: candidates.append(entry)
 	if not session_first:
@@ -4157,11 +4268,11 @@ func _requeue_or_drop(entries: Array[QueueEntry], result: SdkDataResult, separat
 	for entry: QueueEntry in entries:
 		entry.attempts += 1
 		retry_attempt = maxi(retry_attempt, entry.attempts)
-		if entry.event.event_name == EFFECTIVE_EVENT: _effective_diagnostics.send_errors += 1
+		if _is_effective_span(entry.event): _effective_diagnostics.send_errors += 1
 		if retryable and entry.attempts <= max_retries: retry_entries.append(entry)
 		else:
 			_budget.release(entry.size)
-			if entry.event.event_name == EFFECTIVE_EVENT: _effective_diagnostics.failed += 1
+			if _is_effective_span(entry.event): _effective_diagnostics.failed += 1
 			_stats.failed += 1
 	_requeue(retry_entries, separate)
 	var protect_route := _budget.immediate_upload_enabled and not _host_exiting
@@ -4169,13 +4280,21 @@ func _requeue_or_drop(entries: Array[QueueEntry], result: SdkDataResult, separat
 		# A new event cannot jump a failed destination's cooldown, even if
 		# its last retry was just dropped. The other route keeps its turn.
 		var now := Time.get_ticks_msec()
+		var server_retry_after := RetryAfter.from_result(result)
+		if separate:
+			_separate_retry_backoff = true
+			_separate_retry_after_ms = now + server_retry_after if server_retry_after > 0 else 0
 		var delay := mini(30000, 1000 << mini(retry_attempt - 1, 5))
 		if protect_route:
-			delay = maxi(RetryAfter.from_result(result), maxi(RETRY_FLOOR_MS, delay) + _auth_random.randi_range(0, 249))
+			delay = maxi(server_retry_after, maxi(RETRY_FLOOR_MS, delay) + _auth_random.randi_range(0, 249))
 		else:
 			delay += (now + retry_attempt * 17) % 250
 		_set_next_drain(separate, now + delay, true)
-	else: _set_next_drain(separate, 0)
+	else:
+		if separate:
+			_separate_retry_backoff = false
+			_separate_retry_after_ms = 0
+		_set_next_drain(separate, 0)
 
 
 func _route_cooling(separate: bool) -> bool:
@@ -4208,7 +4327,7 @@ func _set_next_drain(separate: bool, value: int, blocked := false, waiting_for_c
 
 
 func _drop_entry(entry: QueueEntry, reason: String) -> void:
-	if entry.event.event_name == EFFECTIVE_EVENT:
+	if _is_effective_span(entry.event):
 		if reason == "expired_events": _effective_diagnostics.expired += 1
 		elif reason == "overflow_events": _effective_diagnostics.evicted += 1
 	_budget.release(entry.size)
@@ -4260,11 +4379,27 @@ func _entry_remaining_ms(entry: QueueEntry, now: int) -> int:
 	return lifetime - _entry_age_ms(entry, now)
 
 
+func _set_app_background(active: bool, now := -1) -> void:
+	if _closed: return
+	var at := Time.get_ticks_msec() if now < 0 else now
+	var was_background: bool = _budget._app_background
+	_budget.set_app_background(active, at)
+	_next_prune_ms = 0
+	if was_background and not active and not _host_exiting and not _exit_uploads_held:
+		# Godot Timers advance on frame delta and freeze while the OS suspends
+		# the process. Re-arm active wakes against the current monotonic clock
+		# while keeping future Retry-After, auth and pacing deadlines intact.
+		if _drain_scheduled: _invalidate_drain(false)
+		if _separate_scheduled: _invalidate_drain(true)
+		_schedule_drain()
+		_schedule_separate_drain()
+
+
 func _entry_age_ms(entry: QueueEntry, now: int) -> int:
 	if entry.playtime_evidence:
-		# Subtract only suspension since this admission, including on retry.
-		# Capping the deduction keeps the next prune deadline within one hour.
-		var paused := maxi(0, _budget.paused_ms(now) - entry.admitted_pause_ms)
+		# Subtract gameplay and OS background suspension since this admission,
+		# including on retry. Capping keeps the next prune deadline within one hour.
+		var paused := maxi(0, _budget.playtime_suspended_ms(now) - entry.admitted_playtime_suspend_ms)
 		var lifetime := _budget.interval_age_ms if entry.periodic else _budget.max_age_ms
 		return maxi(0, now - entry.admitted_ms - mini(paused, _PLAYTIME_RESIDENCE_MS - lifetime))
 	# The admitted payload is detached and immutable. Cache only its shape,
@@ -4325,27 +4460,33 @@ func _session_replacement(size: int, allow_periodic := true) -> QueueReplacement
 	if _budget.pending_events + _legacy_queue.size() < max_queue_events \
 			and _budget.pending_bytes + size <= _budget.configured_queue_bytes:
 		return replacement
-	# Exhaust expendable detail before considering periodic intervals.
-	# Never replace live leases, health, incidents or the original session FIFO.
-	var fallback: Array[QueueEntry] = []
+	# Exhaust expendable detail before non-session effective playtime spans,
+	# and those before periodic intervals. Never replace live leases, health,
+	# incidents or the original session FIFO.
+	var span_fallback: Array[QueueEntry] = []
+	var periodic_fallback: Array[QueueEntry] = []
 	for queue in [_queue, _separate_queue, _collect, _separate_collect]:
 		for entry: QueueEntry in queue:
 			if _budget.pending_events - replacement.entries.size() + _legacy_queue.size() < max_queue_events \
 					and _budget.pending_bytes - replacement.bytes + size <= _budget.configured_queue_bytes:
 				return replacement
 			if allow_periodic and entry.periodic:
-				fallback.append(entry)
+				periodic_fallback.append(entry)
 				continue
 			if _is_session_entry(entry) or entry.health_event or _has_performance_incidents(entry.event):
 				continue
+			if entry.playtime_evidence:
+				span_fallback.append(entry)
+				continue
 			replacement.entries.append(entry)
 			replacement.bytes += entry.size
-	for entry: QueueEntry in fallback:
-		if _budget.pending_events - replacement.entries.size() + _legacy_queue.size() < max_queue_events \
-				and _budget.pending_bytes - replacement.bytes + size <= _budget.configured_queue_bytes:
-			break
-		replacement.entries.append(entry)
-		replacement.bytes += entry.size
+	for pool: Array[QueueEntry] in [span_fallback, periodic_fallback]:
+		for entry: QueueEntry in pool:
+			if _budget.pending_events - replacement.entries.size() + _legacy_queue.size() < max_queue_events \
+					and _budget.pending_bytes - replacement.bytes + size <= _budget.configured_queue_bytes:
+				return replacement
+			replacement.entries.append(entry)
+			replacement.bytes += entry.size
 	return replacement
 
 
@@ -4356,7 +4497,7 @@ func _commit_session_replacement(replacement: QueueReplacement) -> void:
 		_separate_queue.erase(entry)
 		_collect.erase(entry)
 		_separate_collect.erase(entry)
-		if entry.event.event_name == EFFECTIVE_EVENT: _effective_diagnostics.evicted += 1
+		if _is_effective_span(entry.event): _effective_diagnostics.evicted += 1
 		_budget.counters.overflow_events += 1
 		_stat_dropped += 1
 
@@ -4606,6 +4747,7 @@ func _admit_snapshot(ticket: _SnapshotTicket) -> bool:
 	queued.channel_generation = ticket.generation.y
 	queued.entry_context_generation = ticket.entry_generation
 	queued.admitted_pause_ms = _budget.paused_ms(now)
+	queued.admitted_playtime_suspend_ms = _budget.playtime_suspended_ms(now)
 	_mark_snapshot_admission(queued)
 	_wake_new_ordinary(queued, separate, now)
 	_route_queue(separate).append(queued)
@@ -4975,7 +5117,7 @@ func _event_envelope(raw: Dictionary, event_name: String, context: Dictionary, p
 	# envelope allocation, without a temporary field-name array or reconversion.
 	if event_id.length() > 4096 or game_id.length() > 4096 or release_id.length() > 4096 or session_id.length() > 4096:
 		return {}
-	var tags := _merge_tags(raw, context)
+	var tags := _merge_tags(raw, context, event_name == _SNAPSHOT_EVENT)
 	var event := {
 		"event_id": event_id,
 		"schema_version": int(raw.get("schema_version", DEFAULT_SCHEMA_VERSION)),
@@ -5045,8 +5187,14 @@ func _payload_from(raw: Dictionary, writable := false) -> Dictionary:
 	return payload
 
 
-func _merge_tags(raw: Dictionary, context: Dictionary) -> Dictionary:
+func _merge_tags(raw: Dictionary, context: Dictionary, snapshot := false) -> Dictionary:
 	var result := {}
+	var raw_tags: Variant = raw.get("tags")
+	# Resolve the four connection labels before either 16-tag budget. A null
+	# masks the inherited value and is omitted by the scalar-only sanitizer.
+	if snapshot and raw_tags is Dictionary:
+		for key in ["game_id", "session_id", "world_shard_id", "runtime_id"]:
+			if raw_tags.has(key): result[key] = raw_tags[key]
 	# Context tags are the session-wide baseline (build id, tenant, ...); per-event
 	# tags are merged on top so a caller can override a single event.
 	var context_tags: Variant = context.get("tags")
@@ -5056,8 +5204,7 @@ func _merge_tags(raw: Dictionary, context: Dictionary) -> Dictionary:
 			if visited >= 16: break
 			visited += 1
 			if not (key is String or key is StringName): continue
-			result[str(key)] = context_tags[key]
-	var raw_tags: Variant = raw.get("tags")
+			if not snapshot or not result.has(key): result[str(key)] = context_tags[key]
 	if raw_tags is Dictionary:
 		var visited := 0
 		for key in raw_tags:

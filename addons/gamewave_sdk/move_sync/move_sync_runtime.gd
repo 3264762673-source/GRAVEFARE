@@ -198,6 +198,8 @@ var _frozen_for_close := false
 ## `start()` only queues `_facade_deferred_start`; the telemetry decision has to
 ## wait for that frame, and a cancelled start drops it together with the node.
 var session_options: Dictionary = {}
+var _session_metrics: SessionMetrics
+var _skip_metrics_start := false
 var _startup_observers: Array[Callable] = []
 var _input_broadcast := true
 var _mode := ConfigScript.MODE_ROLLBACK
@@ -379,15 +381,16 @@ func _start(character: PackedScene, prepared: PreparedScenes) -> Error:
 	_frozen_for_close = false
 	_started = true
 
-	# The options belong to this start, so they are handed over exactly once. A
-	# server start has no collector to hand them to and drops them the same way.
+	# The options belong to this start, so they are handed over exactly once.
 	var telemetry_options := session_options
 	telemetry_options["_server_observer"] = multiplayer.is_server()
 	telemetry_options["_transport_lifetime"] = _delivery_owner()
 	session_options = {}
 	# Both endpoints report bounded diagnostics. Servers use structured stdout;
 	# clients retain the existing authenticated telemetry sink.
-	var metrics := SessionMetricsScript.ensure(self, telemetry_options)
+	var metrics := SessionMetricsScript.ensure(self, telemetry_options) if not _skip_metrics_start else null
+	_skip_metrics_start = false
+	_session_metrics = metrics
 	if metrics != null and _snapshot != null:
 		metrics.call("_attach_snapshot", _snapshot)
 	if metrics != null and not deprecation.is_empty():
@@ -549,13 +552,34 @@ func _discard() -> void:
 		queue_free()
 
 
+func _set_diagnostic_tags(values: Dictionary) -> void:
+	if _skip_metrics_start: return
+	if not _started:
+		session_options["diagnostic_tags"] = values
+		# A game may already have started collection before the deferred bootstrap.
+		var current := SessionMetricsScript.instance()
+		if current != null and not current._server_observer: _session_metrics = current
+	if is_instance_valid(_session_metrics) and not _session_metrics._server_observer:
+		_session_metrics._set_diagnostic_tags(values)
+
+
+func _finish_session_metrics() -> void:
+	# A rollback can beat the deferred bootstrap. Leave the RPC lifetime alone
+	# but never create a collector for that retired visit.
+	if not _started: _skip_metrics_start = true
+	# A final listener can start the next collector before this RPC node retires.
+	var metrics := _session_metrics
+	_session_metrics = null
+	if is_instance_valid(metrics): metrics.finish()
+
+
 ## Stops synchronization on this end. Does nothing if it is not started. The facade method [method MoveSync.stop] also frees the node.
 func stop() -> void:
 	if not _started:
 		return
 	# The session is over: emit its final metrics snapshot before tearing the sync
 	# down, so the last report covers the whole match.
-	SessionMetricsScript.stop()
+	_finish_session_metrics()
 	_started = false
 	_schema_failure = null
 	if NetworkTime.before_tick_loop.is_connected(_gather):

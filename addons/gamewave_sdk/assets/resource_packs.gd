@@ -1,6 +1,7 @@
-## Client-side loader for optional downloadable content packs (gzip-compressed PCK files listed in a release manifest). Games choose which pack to load and when; this node bounds downloads, serializes verification and mounting, and fences cancellation. Typical use: [method configure] once, then [code]await ensure(id)[/code].
+## Client-side loader for optional downloadable content packs (gzip-compressed PCK files listed in a release manifest). Games choose which pack to load and when; this node bounds downloads, serializes verification and mounting, and fences cancellation. Typical use: bind this script with [code]preload()[/code] (avoid bare [code]GameWaveResourcePacks.new()[/code] or static member lookups at runtime, because Android hosts may register a native plugin singleton with the same name), call [method configure] once, then [code]await ensure(id)[/code].
 ## [codeblock]
-## var packs := GameWaveResourcePacks.new()
+## const Packs := preload("res://addons/gamewave_sdk/assets/resource_packs.gd")
+## var packs := Packs.new()
 ## add_child(packs)
 ## if packs.configure(catalog, base_url) != OK:
 ##     return
@@ -169,6 +170,7 @@ class ValidatedCatalog extends RefCounted:
 
 class Pending extends RefCounted:
 	signal completed(result: PackResult)
+	var load_failure: Callable
 	var entry: Entry
 	var generation: int
 	var began: int
@@ -553,26 +555,35 @@ func is_mounted(id: String) -> bool:
 	return _fingerprint == _catalog_hash and _entries.has(id) and _mounted.get(id, "") == _entries[id].sha256
 
 ## Downloads or reads from cache, verifies and mounts pack [param id]. Awaitable. Concurrent calls for the same id share one request. Returns a [PackResult]. Failure codes include [code]PACK_UNKNOWN[/code] (not configured or id not in the catalog), [code]PACK_CATALOG_CONFLICT[/code], [code]PACK_CANCELLED[/code], [code]PACK_HOST_RETIRED[/code] (the launch changed), [code]PACK_HTTP_<status>[/code], [code]PACK_TRANSPORT_<result>[/code], [code]PACK_DOWNLOAD_HASH[/code], [code]PACK_HASH[/code], [code]PACK_FILE_CONFLICT[/code], [code]PACK_MOUNT_BUDGET[/code] (managed Native runtime capacity) and [code]PACK_MOUNT[/code]. A failure of one download does not cancel unrelated packs.
-func ensure(id: String) -> PackResult:
+## Set [param required_for_startup] for a pack required to reach the first playable
+## frame, including its retries. Optional prefetches never report a load outcome.
+func ensure(id: String, required_for_startup := false) -> PackResult:
+	var failure := GameWaveStartup._watch_content(self, id) if required_for_startup else Callable()
 	if Launch.is_unsupported_host():
 		var host_code := Launch.unsupported_host_code()
-		_report_early_failure(id, "host", host_code)
+		_report_early_failure(id, "host", host_code, failure)
 		return _result(host_code)
 	if not _capability_mount_root.is_empty() and not _capability_current():
 		_report_early_failure(id, "host", "PACK_HOST_RETIRED")
 		return _result("PACK_HOST_RETIRED")
 	if _web_requested and _web.is_retiring(): return _result("PACK_CANCELLED")
 	if not _accepting or not is_inside_tree() or not _entries.has(id):
-		_report_early_failure(id, "config", "PACK_UNKNOWN")
+		_report_early_failure(id, "config", "PACK_UNKNOWN", failure)
 		return _result("PACK_UNKNOWN")
 	if not _mounted.is_empty() and _catalog_hash != _fingerprint:
-		_report_early_failure(id, "config", "PACK_CATALOG_CONFLICT")
+		_report_early_failure(id, "config", "PACK_CATALOG_CONFLICT", failure)
 		return _result("PACK_CATALOG_CONFLICT")
 	if is_mounted(id):
 		_report_complete(id, _entries[id].compressed_bytes)
 		return _result("", true)
-	if _pending.has(id): return _copy_result(await _pending[id].completed)
+	if _pending.has(id):
+		var shared := _pending[id]
+		# A required waiter can own a new launch while the transfer is still
+		# running. An optional waiter must never replace that binding.
+		if failure.is_valid(): shared.load_failure = failure
+		return _copy_result(await shared.completed)
 	var task := Pending.new()
+	task.load_failure = failure
 	task.entry = _entries[id]; task.generation = _generation; task.began = Time.get_ticks_msec()
 	task.retry_base = int(_pack_attempts.get(id, 0))
 	_pending[id] = task
@@ -1261,6 +1272,9 @@ func _finish(task: Pending, code: String, cached := false) -> void:
 	if result.ok:
 		_pack_attempts.erase(task.entry.id)
 	elif code != "PACK_CANCELLED":
+		# Record before diagnostics and completion callbacks can synchronously retry.
+		if task.load_failure.is_valid():
+			task.load_failure.call(_sanitize_error_code(code), not _sanitize_timeout_kind(result.timeout_kind).is_empty())
 		var total_attempt := task.retry_base + maxi(1, task.download_attempt)
 		_pack_attempts[task.entry.id] = total_attempt
 		var stage := task.stage if not task.stage.is_empty() else _stage_for_code(_sanitize_error_code(code), "host")
@@ -1346,9 +1360,10 @@ func _report_config_failure(err: Error) -> void:
 			code = "PACK_HOST_BUSY"
 	_report_failure("", "config", code, "", 1, 0, "", 0, 0, -1)
 
-func _report_early_failure(pack_id: String, stage: String, code: String) -> void:
+func _report_early_failure(pack_id: String, stage: String, code: String, failure := Callable()) -> void:
 	if code == "PACK_CANCELLED":
 		return
+	if failure.is_valid(): failure.call(_sanitize_error_code(code), false)
 	var safe_id := "unknown_pack"
 	var attempt := 1
 	if _entries.has(pack_id):
@@ -1480,6 +1495,7 @@ const _KNOWN_TELEMETRY_ERROR_CODES := {
 	"PACK_HOST_BYTES": "PACK_HOST_BYTES",
 	"PACK_HOST_ERROR": "PACK_HOST_ERROR",
 	"RESOURCE_PACK_POLICY": "resource_pack_policy",
+	"RESOURCE_REJECTED": "RESOURCE_REJECTED",
 	"ADAPTER_UNAVAILABLE": "ADAPTER_UNAVAILABLE",
 	"ADAPTER_BUSY": "ADAPTER_BUSY",
 	"ADAPTER_REPLY_MISMATCH": "ADAPTER_REPLY_MISMATCH",

@@ -256,6 +256,7 @@ func _dispatch_entry() -> Dictionary:
 	if observer._play_state == GameWave.PlayState.PLAYING: _phase = "playing"
 	# Start the clock at release and arm the existing first-draw observer.
 	# The receipt itself does not depend on telemetry or channel eligibility.
+	runtime._start_client_monitoring()
 	observer.sample()
 	return _publish()
 

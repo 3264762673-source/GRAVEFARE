@@ -102,6 +102,15 @@ capacity unchanged, including failures while validating a final assembled report
 Client telemetry, explicit local values, report admission and business custom
 events keep their existing contracts.
 
+During World Transfer, the client attempts a final snapshot for the departing
+World before retiring its peer. Subsequent snapshots use the destination
+session and shard once its connection context arrives. A rollback binds the
+returning connection the same way. Treat missing labels as unknown. In
+particular, the managed client context can omit `runtime_id`. When a connection
+explicitly clears a label, its snapshots omit that label even if the telemetry
+context still supplies an older value. Other event types retain their usual
+tag defaults. Games need no transfer listener to update monitoring.
+
 Use `game_id`, `release_id`, `session_id`, `tags.world_shard_id`,
 `tags.runtime_id`, `tags.map_epoch`, `tags.local_peer_id` and the unique
 `tags.client_instance_id` to identify a client incarnation and correlate its

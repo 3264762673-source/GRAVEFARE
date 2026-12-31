@@ -117,6 +117,9 @@ var _sink: Variant
 var _pending_snapshot: _Summary
 var _early_summary: _Summary
 var _pending_tags: Dictionary
+# Missing tags normally inherit platform defaults. Only an explicit withdrawal
+# masks a default, and only on the detached snapshot sent to platform telemetry.
+var _withdrawn_identity: Dictionary = {}
 var _pending_cursor: Variant
 var _pending_warmups: int
 
@@ -202,6 +205,22 @@ func configure(options: Dictionary = {}) -> void:
 func set_tags(values: Dictionary) -> void:
 	for key in values:
 		tags[str(key)] = values[key]
+
+
+func _set_diagnostic_tags(values: Dictionary) -> void:
+	for key in values:
+		var name := str(key)
+		if values[key] is String and values[key].is_empty():
+			tags.erase(name)
+			if _source_role == "client" and name in ["game_id", "session_id", "world_shard_id", "runtime_id"]:
+				# A pending report may have inherited this field even when
+				# the visible tags were already empty.
+				if not _withdrawn_identity.has(name): _cancel_snapshot(false)
+				_withdrawn_identity[name] = null
+		else:
+			_withdrawn_identity.erase(name)
+			tags[name] = values[key]
+
 
 ## Sets the object that receives events, replacing any previous sink. Returns false, leaving no sink attached, if [param sink] has neither [code]submit(events)[/code] nor [code]record_event(event_name, properties)[/code].
 func attach_event_sink(sink: Variant) -> bool:
@@ -626,6 +645,7 @@ func _report(detailed: bool, full_details := true, automatic := false, final := 
 		if early: _early_summary = summary
 		else: _prune_reported_disconnections()
 		var sink: Object = _sink
+		payload.tags.merge(_withdrawn_identity)
 		var started: bool = sink.call("_start_monitoring_snapshot", self, payload, summary, final, commit, early)
 		if early and not started: _cancel_exit_snapshot(summary, sink, true)
 		sink.call("_monitoring_collection_usec", Time.get_ticks_usec() - report_started)
@@ -834,7 +854,10 @@ func _write_event(payload: Dictionary, snapshot_report: bool = false, automatic 
 	# Freeze the wire copy before emitting event_ready so observer mutations
 	# cannot desynchronize admitted records (such as shader_warmup) from cursors.
 	var has_warmup := snapshot_report and payload.get("payload") is Dictionary and (payload["payload"] as Dictionary).has("shader_warmup")
-	var wire_payload: Dictionary = payload.duplicate(true) if has_warmup else {}
+	var mask_defaults: bool = snapshot_report and not _withdrawn_identity.is_empty() and is_instance_valid(_sink) \
+			and _sink.has_method("_start_monitoring_snapshot")
+	var wire_payload: Dictionary = payload.duplicate(true) if has_warmup or mask_defaults else {}
+	if mask_defaults: wire_payload.tags.merge(_withdrawn_identity)
 	if stdout_enabled:
 		var output := payload
 		if _source_role == "server" and snapshot_report:

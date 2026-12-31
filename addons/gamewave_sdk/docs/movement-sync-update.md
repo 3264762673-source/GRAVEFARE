@@ -43,11 +43,25 @@ positions. Inputs that never reach the server can still cause corrections.
 On clients with a native ENet link, legacy rollback groups acknowledgements
 for successive full states of each Character. It can carry more recent inputs
 in the same packet when authoritative updates fall behind or local sends
-are throttled. This can increase bandwidth during recovery. Rebuild the
-client with the updated SDK and keep using the same callbacks. The SDK
+are throttled. During prolonged state lag the client spaces out larger
+history packets to leave room for new input. It still sends the latest
+input every tick and protects turns and releases after local throttling.
+If packet loss follows congestion, the client prioritizes input changes
+and can retry skipped history even after a newer server update arrives.
+An input arriving after the server confirms a later state may be too late
+to correct a position, even if the input still fits in the history.
+Rebuild the client with the updated SDK and keep using the same callbacks. The SDK
 can recover a turn or release only if a packet containing that input reaches
 the server while the tick is still eligible for rollback. WebRTC and hosts
 that hide the native ENet link keep the usual input history.
+
+Native World UDP clients also use this repair after negotiation. If server
+state stops advancing for eight input ticks, the client can request a fresh
+state early and carry recent inputs on that reliable request. Repeated
+copies of the same state cannot trigger another early request. The usual
+request rate limit still applies. During route repair the client skips extended history. After
+handoff, the first full state on the replacement link gets an immediate
+acknowledgement. The client builds a fresh input window on that link.
 
 ## Update both endpoints
 

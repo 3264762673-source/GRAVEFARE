@@ -657,9 +657,20 @@ var result := await GameWave.get_account_info()
 if result.status == "ok":
     var account: Dictionary = result.data
     print(account.is_plus_member, account.checkin.checked_in_today, account.checkin.streak_days)
+    if account.has("is_game_owned"):
+        print(account.is_game_owned, account.ad_play_remaining_seconds)
 ```
 
-The two flags are booleans. The integer streak follows the platform check-in
+The two optional fields arrive together. Older servers or unavailable entitlement
+data can omit them. Keep ownership and time unknown in that case. Older SDKs
+ignore both fields. Upgrade and republish the game to read them.
+
+- `is_game_owned` (bool) reports permanent ownership of the current game across releases.
+- `ad_play_remaining_seconds` (int) reports account-wide ad play time at query time,
+  rounded up, or zero when inactive. It can coexist with ownership or Plus.
+  It does not identify which game awarded time or why a checkpoint passed.
+
+The membership and check-in flags are booleans. The integer streak follows the platform check-in
 screen, including today's preview before check-in. This read never checks the
 player in. A missing or changed session, unsupported transport (including
 controlled native profiles), or failed request returns `{"status": "unavailable"}`

@@ -16,6 +16,8 @@ const SCAN_SLICE_USEC := 3000
 static var _test_scene_scan_count := 0
 ## Internal diagnostic counter incremented on each dependency lookup (tests assert 0 on cache hit).
 static var _test_dependency_scan_count := 0
+## Internal diagnostic counter incremented each time a BaseMaterial3D is cloned texture-free.
+static var _test_base_material_clone_count := 0
 static var _test_scan_slice_usec := -1
 static var _watched_trees: Dictionary = {}
 static var _watched_root_epochs: Dictionary = {}
@@ -25,6 +27,7 @@ static var _cached_fingerprint_root_epochs: Dictionary = {}
 static func _reset_test_counters() -> void:
 	_test_scene_scan_count = 0
 	_test_dependency_scan_count = 0
+	_test_base_material_clone_count = 0
 	_test_scan_slice_usec = -1
 	_watched_root_epochs.clear()
 	_cached_fingerprint_root_epochs.clear()
@@ -981,6 +984,7 @@ static func build_base_material_from_fields(fields: Dictionary, _rd_backend: boo
 static func clone_texture_free_base_material(bm: BaseMaterial3D, rd_backend: bool) -> BaseMaterial3D:
 	if bm == null:
 		return null
+	_test_base_material_clone_count += 1
 	return build_base_material_from_fields(_extract_base_fields(bm, rd_backend), rd_backend)
 
 

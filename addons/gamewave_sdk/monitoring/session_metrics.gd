@@ -1,4 +1,4 @@
-## Per-session endpoint telemetry observer: frame time, execution, RTT, prediction and stream timing, reported as periodic snapshots and a final one when the session ends. Servers emit structured stdout; clients use the telemetry sink. Created automatically by the MoveSync runtime when a session starts, so game code rarely touches it.
+## Per-session endpoint telemetry observer: frame time, execution, RTT, prediction and stream timing, reported as periodic snapshots and a final one when the session ends. Servers emit structured stdout; clients use the telemetry sink. Created automatically at single-player launch or when MoveSync starts a multiplayer session.
 ##
 ## Enabled by default; opt out with the project setting [code]gamewave_sdk/monitoring=false[/code] or per session with [code]{"monitoring": false}[/code]. Clients use [code]Platform.telemetry[/code] when available and opt into stdout through [code]gamewave_sdk/monitoring_stdout[/code]. Servers always use bounded stdout summaries for Runtime Host ingestion, with no automatic telemetry sink. Full stdout diagnostics require [code]gamewave_sdk/monitoring_stdout_full=true[/code].
 ## Automatic server reports build summaries directly; explicit [method report] and
@@ -135,8 +135,9 @@ var _pressure_peer: WeakRef
 var _pressure_incarnation := ""
 var _pressure_observing := false
 var _link_health: LinkHealth
-var _diagnostic_tags: Dictionary = {}
+var _initial_diagnostic_tags: Dictionary = {}
 var _server_observer := false
+var _client_only := false
 var _diagnostic_runtime: Node
 var _diagnostic_peer := -1
 var _diagnostic_epoch := -1
@@ -165,6 +166,8 @@ static func ensure(host: Node, options: Dictionary = {}) -> SessionMetrics:
 	if _current != null and is_instance_valid(_current):
 		if options.has("_transport_lifetime"):
 			_current._bind_transport_lifetime(options._transport_lifetime)
+		if options.has("diagnostic_tags"):
+			_current._set_diagnostic_tags(options.diagnostic_tags.duplicate(true))
 		_current._sync_default_sink()
 		return _current
 	var resolved := options.duplicate(true)
@@ -185,10 +188,18 @@ static func ensure(host: Node, options: Dictionary = {}) -> SessionMetrics:
 		metrics._custom_sink = true
 	metrics._transport_lifetime = resolved.get("_transport_lifetime")
 	metrics._server_observer = bool(resolved.get("_server_observer", false))
-	metrics._diagnostic_tags = resolved.get("diagnostic_tags", {}).duplicate(true)
+	metrics._client_only = bool(resolved.get("_client_only", false))
+	metrics._initial_diagnostic_tags = resolved.get("diagnostic_tags", {})
 	host.add_child(metrics)
 	_current = metrics
 	return metrics
+
+
+func _set_diagnostic_tags(values: Dictionary) -> void:
+	if is_instance_valid(_monitoring):
+		_monitoring._set_diagnostic_tags(values)
+	else:
+		_initial_diagnostic_tags.merge(values, true)
 
 
 ## Returns the running instance, or [code]null[/code] when none exists.
@@ -286,9 +297,19 @@ func _exit_tree() -> void:
 # and leave the singleton intact until the original owner actually retires.
 func _prepare_exit_snapshot(sink: Object) -> void:
 	if _finished or _current != self or _sink != sink or not is_instance_valid(_monitoring) or _monitoring._sink != sink: return
-	if not _monitoring._can_background_report(true): return
+	if not _should_report_final() or not _monitoring._can_background_report(true): return
 	_sample_transport_traffic(Time.get_ticks_usec(), true)
 	_monitoring._prepare_exit_snapshot(_final_warmup_commit())
+
+
+# A single-player exit before two frame callbacks has no frame interval
+# to upload. Preserve pending warmups even when startup was interrupted.
+func _should_report_final() -> bool:
+	if not _client_only: return true
+	# Keep the session reserve available to the closing playtime and
+	# lifecycle records even if their admission was deferred to another frame.
+	if is_instance_valid(_sink) and _sink.has_method("_span_headroom") and not _sink.call("_span_headroom"): return false
+	return _monitoring.presentation._frames > 0 or not _peek_shader_warmups().get("records", []).is_empty()
 
 
 func _final_warmup_commit() -> Callable:
@@ -305,7 +326,7 @@ func finish() -> void:
 	_sync_default_sink()
 	_sample_transport_traffic(Time.get_ticks_usec(), true)
 	_finished = true
-	if is_instance_valid(_sink) and _sink.has_method("_retire_gameplay_pressure"):
+	if not _client_only and is_instance_valid(_sink) and _sink.has_method("_retire_gameplay_pressure"):
 		_sink.call("_retire_gameplay_pressure")
 	_execution.close()
 	set_process(false)
@@ -315,7 +336,7 @@ func finish() -> void:
 	# retirement before calling user-controlled sink/signal code.
 	if _current == self:
 		_current = null
-	if is_instance_valid(_monitoring):
+	if is_instance_valid(_monitoring) and _should_report_final():
 		# Bind the original platform, never this retiring scene or a successor.
 		_monitoring._shader_warmup_commit = _final_warmup_commit()
 		_monitoring._final_report()
@@ -345,7 +366,8 @@ func _ready() -> void:
 		_monitoring._shader_warmup_commit = _commit_shader_warmups
 	_diagnostic_runtime = get_node_or_null(MOVE_SYNC_PATH)
 	_monitoring._source_role = "server" if _server_observer else "client"
-	_monitoring.set_tags(_diagnostic_tags)
+	_monitoring._set_diagnostic_tags(_initial_diagnostic_tags)
+	_initial_diagnostic_tags = {}
 	_monitoring.set_tags({"client_instance_id": _diagnostic_id, "process_id": OS.get_process_id()})
 	add_child(_monitoring)
 	_monitoring.call("configure", {
@@ -362,12 +384,15 @@ func _ready() -> void:
 	_sink = null if _server_observer else _resolve_sink()
 	_default_sink = null if (_server_observer or _custom_sink) else _sink
 	_attach_sink()
-	if is_instance_valid(_sink) and _sink.has_method("_begin_gameplay_pressure"):
+	if not _client_only and is_instance_valid(_sink) and _sink.has_method("_begin_gameplay_pressure"):
 		_sink.call("_begin_gameplay_pressure")
 		_pressure_observing = true
 	_browser_probe = BrowserFrameProbe.new()
 	_browser_probe.start(hitch_threshold_ms)
 	_monitoring.set("_browser_probe", _browser_probe)
+	# Single-player games have no gameplay link to warm up, throttle or
+	# report. Leave their lifecycle uploads on the normal telemetry budget.
+	if _client_only: return
 	_connect_signals()
 	_execution.attach(_network_time)
 	_bind_transport_lifetime(_transport_lifetime)
@@ -391,6 +416,10 @@ func _process(_delta: float) -> void:
 	_execution.stage("engine_process_ms", Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0)
 	_execution.stage("engine_physics_ms", Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0)
 	_monitoring._observe_frame(now_us, hitch_threshold_ms)
+	if _client_only:
+		_sync_default_sink()
+		_monitoring._report_if_due(now_us)
+		return
 	# SessionMetrics can start before MoveSync when a host calls ensure() early.
 	# Retry infrequently; the normal runtime path attaches synchronously.
 	if not is_instance_valid(_snapshot_observer):
@@ -671,7 +700,7 @@ func _sync_default_sink() -> void:
 	if is_instance_valid(_sink):
 		_declare_separate_host_names(_sink)
 	_attach_sink()
-	if is_instance_valid(_sink) and _sink.has_method("_begin_gameplay_pressure"):
+	if not _client_only and is_instance_valid(_sink) and _sink.has_method("_begin_gameplay_pressure"):
 		_sink.call("_begin_gameplay_pressure")
 		_pressure_observing = true
 

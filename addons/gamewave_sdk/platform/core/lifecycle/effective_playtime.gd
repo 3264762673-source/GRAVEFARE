@@ -5,10 +5,13 @@ extends RefCounted
 const EMPTY := {}
 const NO_SEGMENTS: Array[Dictionary] = []
 const MAX_INPUT_CHANGES := 32
+const INITIAL_WINDOW_MS := 30000
+const INITIAL_PERIOD_MS := 5000
 const PERIOD_MS := 30000
 const MAX_GAP_MS := 5000
 
 var sequence := 0
+var _observed_ms := 0
 var _cumulative_ms := 0
 var gap_resets := 0
 var _last_stop := ""
@@ -19,6 +22,8 @@ var _origin := -1
 var _server_clock := false
 var _start := -1
 var _last := -1
+var _last_emitted_end_ms := 0
+var _stopped_emitted := false
 var _interactive := false
 var _instance := ""
 var _team := 0
@@ -78,16 +83,48 @@ func replay_input(now: int, changes: Variant, local_input: bool) -> Array[Dictio
 		_interactive = edge.enabled
 	return parts
 
+func _period_ms() -> int:
+	return INITIAL_PERIOD_MS if _observed_ms < INITIAL_WINDOW_MS else PERIOD_MS
+
 func _close(end: int, boundary: String) -> Dictionary:
 	if end <= _start: return EMPTY
 	sequence += 1
-	var segment := {"sequence": sequence, "duration_ms": end - _start,
+	var duration := end - _start
+	_observed_ms += duration
+	var segment := {"sequence": sequence, "duration_ms": duration,
 		"start_time": _origin + _start, "end_time": _origin + end,
 		"interactive": _interactive, "reason": boundary,
 		"clock_basis": "server" if _server_clock else "device"}
 	if not _instance.is_empty(): segment["instance_id"] = _instance
 	if _team > 0: segment["team"] = _team
 	return segment
+
+# Pre-playable loading heartbeat: reports zero effective duration without
+# opening an active span or advancing cumulative playable time.
+func loading_heartbeat(now: int) -> Dictionary:
+	if _origin < 0: return EMPTY
+	var at := maxi(_last_emitted_end_ms, _origin + now)
+	if at <= 0: return EMPTY
+	sequence += 1
+	_last_emitted_end_ms = at
+	return {"sequence": sequence, "duration_ms": 0,
+		"start_time": at, "end_time": at,
+		"interactive": false, "reason": "loading",
+		"clock_basis": "server" if _server_clock else "device"}
+
+# Zero-duration terminal marker emitted on normal exit after the first playable
+# frame when no positive stopped span closed this exit.
+func stopped_marker(now: int) -> Dictionary:
+	if _origin < 0 or _stopped_emitted: return EMPTY
+	var at := maxi(_last_emitted_end_ms, _origin + now)
+	if at <= 0: return EMPTY
+	sequence += 1
+	_last_emitted_end_ms = at
+	_stopped_emitted = true
+	return {"sequence": sequence, "duration_ms": 0,
+		"start_time": at, "end_time": at,
+		"interactive": false, "reason": "stopped",
+		"clock_basis": "server" if _server_clock else "device"}
 
 # A noninteractive span still has an open clock. Return only SDK-defined reasons.
 func clock_state() -> String:
@@ -109,7 +146,7 @@ func observe(now: int, stop: String, interactive: bool, instance: String, team: 
 		elif stop.is_empty():
 			if _instance != instance or _team != team: boundary = "instance"
 			elif _interactive != interactive: boundary = "input"
-			elif now - _start >= PERIOD_MS: boundary = "interval"
+			elif now - _start >= _period_ms(): boundary = "interval"
 		if not boundary.is_empty():
 			segment = _close(end, boundary)
 			_start = -1
@@ -118,6 +155,7 @@ func observe(now: int, stop: String, interactive: bool, instance: String, team: 
 		_interactive = interactive
 		_instance = instance
 		_team = team
+		_stopped_emitted = false
 	_last = now
 	return segment
 
@@ -142,16 +180,28 @@ func settle_reports(now: int, stop: String, parts: Array[Dictionary], boundary: 
 # submission. Bound only this observation, including any replayed edges.
 func clip_visibility(parts: Array[Dictionary], confirmed: int, now: int, stop: String) -> void:
 	_input_since = -1
+	if not _pending_input.is_empty():
+		_observed_ms = maxi(0, _observed_ms - int(_pending_input.duration_ms))
 	_pending_input = EMPTY
 	if _start >= 0: _start = now
 	var end := _origin + confirmed
 	while not parts.is_empty() and parts.back().start_time >= end:
-		parts.pop_back()
+		var dropped: Dictionary = parts.pop_back()
+		_observed_ms = maxi(0, _observed_ms - int(dropped.duration_ms))
 	if parts.is_empty(): return
 	var last: Dictionary = parts.back()
-	last.end_time = mini(last.end_time, end)
+	var clipped := mini(int(last.end_time), end)
+	_observed_ms = maxi(0, _observed_ms - (int(last.end_time) - clipped))
+	last.end_time = clipped
 	last.duration_ms = last.end_time - last.start_time
 	last.reason = "stopped" if stop == "stopped" else "gap"
+
+# Track monotonic endpoints and terminal stop settlement after visibility clipping.
+func record_emitted(parts: Array[Dictionary]) -> void:
+	for part: Dictionary in parts:
+		_last_emitted_end_ms = maxi(_last_emitted_end_ms, int(part.get("end_time", 0)))
+		if part.get("reason") == "stopped":
+			_stopped_emitted = true
 
 # Called once for the settled batch, after visibility clipping. A retry
 # reuses the stamped payload even if newer spans have already settled.
@@ -162,6 +212,8 @@ func stamp_cumulative(parts: Array[Dictionary]) -> void:
 
 func discard() -> void:
 	_last_stop = ""
+	if not _pending_input.is_empty():
+		_observed_ms = maxi(0, _observed_ms - int(_pending_input.duration_ms))
 	_pending_input = EMPTY
 	_start = -1
 	_input_since = -1

@@ -529,6 +529,8 @@ func _playtime_context() -> Dictionary:
 			context["entry_source"] = lifecycle.entry_source
 			context["effective_playtime"] = lifecycle.get("effective_playtime") == true
 			context["client_runtime_events"] = lifecycle.get("client_runtime_events") == true
+			context["gameload_status"] = lifecycle.get("gameload_status") == true
+			context["loading_heartbeat"] = lifecycle.get("loading_heartbeat") == true
 		return context
 	if not is_instance_valid(controlled_host):
 		return {}
@@ -546,6 +548,8 @@ func _playtime_context() -> Dictionary:
 			context["entry_source"] = lifecycle.entry_source
 			context["effective_playtime"] = lifecycle.get("effective_playtime") == true
 			context["client_runtime_events"] = lifecycle.get("client_runtime_events") == true
+			context["gameload_status"] = lifecycle.get("gameload_status") == true
+			context["loading_heartbeat"] = lifecycle.get("loading_heartbeat") == true
 	return context
 
 ## Optional host observation is separate from identity and game protocol.

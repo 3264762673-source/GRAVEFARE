@@ -258,6 +258,12 @@ var _prediction_projection_prepared := false
 var _prediction_waiting_collision := false
 var _prediction_collision_used := false
 var _prediction_missing_collision_key := ""
+var _prediction_contact_invalid := false
+const _PREDICTION_CONTACT_LOG_INTERVAL_MSEC := 5000
+const _PREDICTION_CONTACT_LOG_BURST := 5
+static var _prediction_contact_log_times: Dictionary[String, int] = {}
+static var _prediction_contact_suppressed: Dictionary[String, int] = {}
+static var _prediction_contact_log_total := 0
 
 
 static func declared(scene: PackedScene) -> bool:
@@ -2423,10 +2429,12 @@ func _predict_tick(delta: float, tick: int, entity: SimulationEntity) -> Error:
 	if not _entity_current(entity): return ERR_UNAVAILABLE
 	if not _prediction_owner_ready(): return ERR_BUSY
 	var initial := entity.binding._capture_state()
+	var before_simulate := initial
 	_prediction_query_state = initial
 	_prediction_query_status = OK
 	_prediction_projection_prepared = false
 	_prediction_collision_used = false
+	_prediction_contact_invalid = false
 	var state: SimState = entity.binding._state
 	# Replaying an unacknowledged logical action changes only this prediction.
 	# World outputs remain authority-only, so replay cannot duplicate damage.
@@ -2441,19 +2449,25 @@ func _predict_tick(delta: float, tick: int, entity: SimulationEntity) -> Error:
 			return _prediction_model_failed(entity, initial, "SYNC_MODEL_INVALID")
 		var original := SimulationCodec._field_values(payload, schema)
 		var step := _prediction_step(entity, staged, delta, tick)
+		_prediction_contact_invalid = false
 		var checked := _call_model_error(entity.model_kind.model, &"apply_command", [staged, payload, step])
 		step._close()
 		if not _entity_current(entity): return ERR_UNAVAILABLE
 		if _prediction_query_status == ERR_BUSY: return _prediction_dependency_wait(entity, initial)
 		if _prediction_query_status != OK: return _prediction_model_failed(entity, initial, "SYNC_MODEL_INVALID")
-		if not checked.valid:
-			return _prediction_model_failed(entity, initial, "SYNC_MODEL_INVALID")
 		if payload.get_script() != schema.record_script or not SimulationCodec._matches_values(payload, original, schema):
 			return _prediction_model_failed(entity, initial, "SYNC_COMMAND_MUTATED")
+		if _prediction_contact_invalid:
+			_prediction_contact_invalid = false
+			_log_prediction_contact_invalid("prediction_apply_command", entity.reference._key(), tick, not checked.valid)
+			continue
+		if not checked.valid:
+			return _prediction_model_failed(entity, initial, "SYNC_MODEL_INVALID")
 		if checked.error != OK: continue
 		if SimulationCodec.validate(staged, entity.model_kind.state_schema, false) != OK:
 			return _prediction_model_failed(entity, initial, "SYNC_STATE_INVALID")
 		entity.binding._restore_state(staged)
+		before_simulate = staged
 		state = entity.binding._state
 	var step := _prediction_step(entity, state, delta, tick)
 	var controls := {}
@@ -2464,6 +2478,7 @@ func _predict_tick(delta: float, tick: int, entity: SimulationEntity) -> Error:
 	var guard := _prediction_guard
 	guard.failed = false
 	guard.active = true
+	_prediction_contact_invalid = false
 	var status: int = _runtime._dispatch_move_tick(entity.binding, delta, controls, tick, step)
 	guard.active = false
 	var callback_failed := guard.failed
@@ -2471,6 +2486,12 @@ func _predict_tick(delta: float, tick: int, entity: SimulationEntity) -> Error:
 	if not _entity_current(entity): return ERR_UNAVAILABLE
 	if _prediction_query_status == ERR_BUSY: return _prediction_dependency_wait(entity, initial)
 	if _prediction_query_status != OK: return _prediction_model_failed(entity, initial, "SYNC_MODEL_INVALID")
+	if _prediction_contact_invalid and (status == OK or callback_failed):
+		_prediction_contact_invalid = false
+		entity.binding._restore_state(before_simulate)
+		_log_prediction_contact_invalid("prediction_simulate", entity.reference._key(), tick, callback_failed)
+		_prediction_waiting_collision = false
+		return OK
 	if callback_failed or status != OK:
 		return _prediction_model_failed(entity, initial, "SYNC_MODEL_INVALID")
 	_prediction_waiting_collision = false
@@ -2607,7 +2628,32 @@ func _prepare_prediction_query(excluded_layers: int, entity: SimulationEntity, t
 
 
 func _prediction_failed(code: String) -> void:
+	if code == "SYNC_PHYSICS_CONTACT_INVALID":
+		_prediction_contact_invalid = true
+		return
 	if _owner_current(): _runtime._typed_fail(code, "Prediction collision query failed")
+
+
+func _log_prediction_contact_invalid(phase: String, key: String, tick: int, callback_failed: bool) -> void:
+	var now := Time.get_ticks_msec()
+	var last: int = int(_prediction_contact_log_times.get(phase, -1))
+	if _prediction_contact_log_total >= _PREDICTION_CONTACT_LOG_BURST and last >= 0 \
+			and now - last < _PREDICTION_CONTACT_LOG_INTERVAL_MSEC:
+		_prediction_contact_suppressed[phase] = int(_prediction_contact_suppressed.get(phase, 0)) + 1
+		return
+	var suppressed: int = int(_prediction_contact_suppressed.get(phase, 0))
+	_prediction_contact_suppressed[phase] = 0
+	_prediction_contact_log_times[phase] = now
+	_prediction_contact_log_total += 1
+	GameWaveLog.event(GameWaveLog.Level.WARN, "move_sync", {
+		"event": "sync_physics_contact_invalid_contained",
+		"role": "client",
+		"phase": phase,
+		"entity": key,
+		"tick": tick,
+		"callback_failed": callback_failed,
+		"suppressed": suppressed,
+	})
 
 
 func process_frame(_delta: float = 0.0) -> void:

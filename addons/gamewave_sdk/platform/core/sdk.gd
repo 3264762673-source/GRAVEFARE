@@ -103,6 +103,7 @@ func configure(url: String, telemetry_url: String = "") -> void:
 		_playtime._end_admission_retry()
 		_playtime.queue_free()
 		_playtime = null
+	_finish_client_monitoring()
 	if is_instance_valid(game):
 		game.close()
 	_detach_services()
@@ -121,7 +122,7 @@ func configure(url: String, telemetry_url: String = "") -> void:
 	Bootstrap.assemble(self, base_url, telemetry_url)
 	_reconfiguring = false
 	_pending_play_state = null
-	if _lifecycle_initialized: _sync_telemetry_environment()
+	if _lifecycle_initialized: _sync_launch_telemetry()
 
 func configure_online_provider(provider: Variant, take_ownership: bool = false) -> Variant:
 	if _shutdown_started:
@@ -167,6 +168,10 @@ func _observe_room_playtime(owner: Node, reason: String) -> void:
 
 func _observe_match_failure(owner: Node, reason: String, current_match := false) -> void:
 	if is_instance_valid(_playtime): _playtime.observe_match_failure(owner, reason, false, current_match)
+
+func _watch_content_load(owner_id: int, pack_id: String) -> Callable:
+	if not is_instance_valid(_playtime) or _shutdown_started: return Callable()
+	return _playtime.watch_content_load(owner_id, pack_id)
 
 func _set_client_play_state(state: int) -> void:
 	if state not in GameWave.PlayState.values(): return

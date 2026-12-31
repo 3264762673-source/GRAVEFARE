@@ -81,6 +81,15 @@ static func _preview_ids() -> PackedStringArray:
 		binding = arg
 	return PackedStringArray() if binding.is_empty() else binding.trim_prefix("--gw-preview=").split("/")
 
+# Only the active autoload owns the default sink. Leave a manually owned
+# observer intact and keep transport dependencies off other launch paths.
+static func _start_client_monitoring(runtime: Node) -> Node:
+	if not runtime.is_inside_tree() or runtime.get_node_or_null(^"/root/Platform") != runtime: return null
+	var metrics := load("res://addons/gamewave_sdk/monitoring/session_metrics.gd")
+	if metrics.instance() != null: return null
+	return metrics.ensure(runtime, {"_client_only": true})
+
+
 static var _bridge: GameWaveHostBridge
 static var _plus_owner: WeakRef
 static var _plus_generation := -1
@@ -135,7 +144,8 @@ static func reach_checkpoint(_next_stage_label: String = "") -> bool:
 static func _session_owner_current(runtime: Node, auth_ref: Object, generation: int) -> bool:
 	return is_instance_valid(runtime) and runtime.is_inside_tree() and runtime.get_node_or_null("/root/Platform") == runtime and runtime.get("_shutdown_started") != true and runtime.auth == auth_ref and runtime.auth.generation == generation
 
-## Read the signed-in player's membership and check-in snapshot from MPS.
+## Read membership, check-in and optional game entitlements for the current session.
+## Check data.has("is_game_owned") before using both entitlement fields.
 ## Use data only when status is "ok". Unavailable does not imply non-membership.
 static func get_account_info() -> Dictionary:
 	var tree := Engine.get_main_loop() as SceneTree
@@ -160,8 +170,16 @@ static func get_account_info() -> Dictionary:
 	var days: Variant = checkin.get("streak_days")
 	if not (days is int or days is float) or not is_finite(days) or days < 0 or days != int(days):
 		return {"status": "unavailable"}
-	return {"status": "ok", "data": {"is_plus_member": member, "checkin": {
-		"checked_in_today": checkin.checked_in_today, "streak_days": int(days)}}}
+	var data := {"is_plus_member": member, "checkin": {
+		"checked_in_today": checkin.checked_in_today, "streak_days": int(days)}}
+	# Older servers and failed entitlement reads still supply a usable account snapshot.
+	var owned: Variant = result.data.get("is_game_owned")
+	var seconds: Variant = result.data.get("ad_play_remaining_seconds")
+	if owned is bool and (seconds is int or seconds is float) \
+			and is_finite(seconds) and seconds >= 0 and seconds == int(seconds):
+		data.is_game_owned = owned
+		data.ad_play_remaining_seconds = int(seconds)
+	return {"status": "ok", "data": data}
 
 ## Ask the Host to check Plus and open its existing subscription dialog when needed.
 ## Only success and already_member indicate active membership. A pending payment

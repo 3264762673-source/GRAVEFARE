@@ -78,6 +78,16 @@ gate disables readiness again. `fail(code, attempt)` keeps that attempt closed;
 a retry starts a new `begin`. Old callbacks cannot open the new attempt.
 GameSession's `on_ready` and `is_ready()` retain their existing meaning.
 
+For a fatal initialization error, call `startup.fail("SCENE_INIT_FAILED", attempt)`
+on the client. Pass a stable error identifier of up to 128 characters without
+user data, paths or messages. Invalid identifiers appear as `STARTUP_FAILED`
+in load telemetry. The local failure code is unchanged. Start a retry with
+`begin` on the same node. On supported hosts, leaving after `started` and
+before the first playable frame reports the unresolved error once. You can
+begin during scene setup. Only failures after the start of the matching
+launch count. A playable frame clears the failure. See [required downloads](resource-packs.md#failure-telemetry)
+for content packs that block startup.
+
 Use `record_stage(name, elapsed_ms, attempt)` for measured phases and `records()`
 for at most 64 detached typed records. `log_enabled` enables structured
 `GAMEWAVE_STARTUP` messages. While an attempt is active and not yet playable,

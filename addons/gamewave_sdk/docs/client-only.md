@@ -34,6 +34,19 @@ while waiting. `_start()` starts the run and hides the cover before reporting
 `PLAYING`. Optional cloud reads do not block play. The SDK can then observe
 [`first_playable_frame` on the next eligible draw](playtime.md#first-playable-frame).
 
+## Performance monitoring
+
+The SDK starts frame monitoring for a `client_only` or legacy `local` launch.
+For direct local runs, the template sets `platform_sdk/mode="single"` in
+`project.godot`. No session or monitoring calls are required in the scene.
+A frozen preview starts sampling only after a successful reveal.
+
+Expect a `gamewave.monitoring_snapshot` every ten seconds and a best-effort
+final report on exit. Uploads require a configured telemetry route. Snapshots
+and client errors use the launch release without a multiplayer connection.
+Set `gamewave_sdk/monitoring=false` in the project settings to disable automatic
+snapshots. This leaves client error reporting enabled.
+
 ## Host upgrades
 
 Upgrade the SDK and rebuild the release using the normal platform tooling; game
