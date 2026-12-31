@@ -41,6 +41,7 @@ var _reading := ""
 
 
 func _ready() -> void:
+	Cinema.register_bundled_variants()
 	_decoder.finished.connect(_ended)
 	i18n.language_changed.connect(_refresh)
 	set_process(false)

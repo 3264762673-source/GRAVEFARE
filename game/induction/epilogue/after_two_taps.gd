@@ -54,6 +54,7 @@ var _held: AudioStream
 
 
 func _ready() -> void:
+	Cinema.register_bundled_variants()
 	theme = UiKit.theme()
 	PressSkin.fit(_play, true, true, 9.0)
 	default_focus = _play

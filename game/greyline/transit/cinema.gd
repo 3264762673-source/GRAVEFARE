@@ -51,6 +51,8 @@ const CLIPS := {
 }
 
 const CINEMA_DIR := "res://assets/client/greyline/cinema/"
+const CinemaTiers = preload("res://game/greyline/transit/cinema_tiers.gd")
+static var _bundled_registered := false
 ## Optional video insertion point. Register a supplied file and its integrity
 ## metadata before playback. Without a registration every tier falls back to
 ## the approved base clip, so the game remains playable with the current pack.
@@ -61,6 +63,13 @@ static func register_variant(clip: String, tier: StringName, path: String, bytes
 	if clip.is_empty() or tier not in [&"high", &"medium", &"low"] or path.is_empty() or bytes <= 0 or size.x <= 0 or size.y <= 0 or sha256.length() != 64:
 		return
 	_variants["%s_%s" % [clip, String(tier)]] = {"path": path, "bytes": bytes, "size": size, "sha256": sha256}
+
+static func register_bundled_variants() -> void:
+	if _bundled_registered:
+		return
+	_bundled_registered = true
+	for row: Dictionary in CinemaTiers.ENTRIES:
+		register_variant(row.clip, row.tier, row.path, row.bytes, row.size, row.sha256)
 
 
 static func variant(clip: String, tier: StringName) -> String:

@@ -54,6 +54,23 @@ func _run() -> void:
 	u.check(ready.size() == Cinema.CLIPS.size(), "exactly one notification per complete reel")
 	for tier: StringName in [&"high", &"medium", &"low"]:
 		u.check(Cinema.variant("transit12", tier) == "transit12", String(tier) + " falls back to base clip")
+	Cinema.register_bundled_variants()
+	for clip: String in ["transit12", "transit23", "transit34", "transit45"]:
+		for tier: StringName in [&"high", &"medium", &"low"]:
+			var variant := Cinema.variant(clip, tier)
+			u.check(variant == "%s_%s" % [clip, String(tier)], clip + " " + String(tier) + " bundled variant selected")
+			u.check(Cinema.valid(variant, Cinema.path(variant)), clip + " " + String(tier) + " bundled file integrity")
+			var variant_stream := Cinema.stream(variant, Cinema.path(variant))
+			u.check(variant_stream != null, clip + " " + String(tier) + " bundled stream opens")
+			if variant_stream != null and DisplayServer.get_name() != "headless":
+				await _picture(variant, variant_stream)
+			var tail := Cinema.variant(clip + "_tail", tier)
+			u.check(tail == "%s_tail_%s" % [clip, String(tier)], clip + " " + String(tier) + " bundled tail selected")
+			u.check(Cinema.valid(tail, Cinema.path(tail)), clip + " " + String(tier) + " bundled tail integrity")
+			var tail_stream := Cinema.stream(tail, Cinema.path(tail))
+			u.check(tail_stream != null, clip + " " + String(tier) + " bundled tail stream opens")
+			if tail_stream != null and DisplayServer.get_name() != "headless":
+				await _picture(tail, tail_stream)
 	var base_meta: Dictionary = Cinema.CLIPS["transit12"]
 	Cinema.register_variant(
 			"transit12", &"medium", FOLDER + "transit12.ogv", base_meta.bytes, base_meta.size, base_meta.sha256
@@ -129,7 +146,7 @@ func _picture(clip: String, stream: VideoStream) -> void:
 	var player := VideoStreamPlayer.new()
 	player.expand = true
 	player.volume = 0
-	player.size = Vector2(Cinema.CLIPS[clip].size)
+	player.size = Vector2(Cinema.metadata(clip).size)
 	player.stream = stream
 	root.add_child(player)
 	player.play()
@@ -140,7 +157,7 @@ func _picture(clip: String, stream: VideoStream) -> void:
 		if player.stream_position <= 0.05 or texture == null:
 			continue
 		var image := texture.get_image()
-		decoded = image != null and image.get_size() == Cinema.CLIPS[clip].size
+		decoded = image != null and image.get_size() == Cinema.metadata(clip).size
 		u.data[clip] = [str(texture.get_size()), player.stream_position]
 		break
 	u.check(decoded and player.is_playing(), clip + " real decoded frame")
