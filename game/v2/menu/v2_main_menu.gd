@@ -288,7 +288,9 @@ func _snap_banner() -> void:
 	if banner == null:
 		return
 	var owner_now := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
-	var target: Control = owner_now if owner_now in buttons() else default_focus
+	var target: Control = default_focus
+	if owner_now is Button and buttons().has(owner_now):
+		target = owner_now
 	if target == null:
 		target = induction_button
 	for row: Button in buttons():

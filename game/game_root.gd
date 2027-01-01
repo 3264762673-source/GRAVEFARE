@@ -871,6 +871,12 @@ func _close_field_cover(phase: String = "close") -> void:
 		_field_cover.queue_free()
 		_field_cover = null
 	menus.field_loading = false
+	# Menu selection keeps the tree paused while the transit cover owns the
+	# handoff. Once the cover is gone, release that pause even when the optional
+	# reel closed early because it was unavailable or cancelled.
+	if phase != "fail" and not _held_furnace() and (ticket == null or not ticket.visible):
+		get_tree().paused = false
+		_set_gameplay_blocked(false)
 
 
 # Keep a single media worker occupied while the main thread stages the scene.
@@ -930,20 +936,17 @@ func _read_scene(path: String, chapter: int = 0, from: int = 0, selected: bool =
 		_field_cover.get_node("Veil").mouse_filter = Control.MOUSE_FILTER_STOP
 		_field_progress(0.0)
 		if _delivery != null and chapter > 0:
-			if showing:
-				if chapter >= 2 and not await _delivery.require_cinema_tier(chapter - 1, cinema_quality_tier(), _field_cover):
-					return null
-				# Optional reels run alongside map admission, after the ticket check.
-				_delivery.projection(chapter - 1)
 			if not await _delivery.require_groups(["field", "map%d" % chapter], _field_cover, false):
-				if showing and is_instance_valid(_delivery) and request == _field_request:
-					_delivery.cancel_projection()
 				return null
 			if not is_inside_tree() or request != _field_request or not is_instance_valid(_field_cover):
 				return null
 			if not await _mount_field_nodes(request):
 				return null
 			$CampaignScore.prepare_chapter(chapter)
+			# Cinema is optional presentation. Start it only after the playable map
+			# groups are ready so a stalled reel can never block chapter entry.
+			if showing:
+				_delivery.projection(chapter - 1, cinema_quality_tier(), false)
 		if _web_programs != null:
 			_web_programs.cover(chapter, _field_cover)
 		if showing:
@@ -1139,7 +1142,7 @@ func _enter_induction(path: String, chapter: int, bookmark: StringName, from: in
 				_close_field_cover()
 	# The current reel keeps its opportunity until the map takes over.
 	if is_inside_tree() and request == _field_request and is_instance_valid(_delivery) and field_chapter() == chapter:
-		_delivery.projection(chapter)
+		_delivery.projection(chapter, cinema_quality_tier(), false)
 
 
 # These use vertex layouts and surface flags that the shared enamel quad
@@ -1245,6 +1248,7 @@ func _finish_field_draws() -> void:
 	target.tree_exiting.connect(_discard_cover.bind(cover.get_instance_id()), CONNECT_ONE_SHOT)
 	var stager: Node = target.get_node("LoadStager")
 	var warm: Node = target.get_node("RuntimeMonsterPrewarm" if field_chapter() == 5 else "MonsterPrewarm")
+	var warm_deadline := Time.get_ticks_usec() + 3_000_000
 	_field_staging(true)
 	stager.group_small_props = _mobile_entry
 	cover.set_progress(0.74)
@@ -1260,25 +1264,31 @@ func _finish_field_draws() -> void:
 		if split_cast:
 			warm.set_process(false)
 		lens.far = minf(depth, 5.0 if chapter == 3 else 10.0)
-		await RenderingServer.frame_post_draw
+		await get_tree().process_frame
 		if is_instance_valid(lens):
 			lens.far = depth
 		if not is_inside_tree() or not is_instance_valid(target) or level != target or cover != _field_cover:
 			return
 		if split_cast:
-			await RenderingServer.frame_post_draw
+			await get_tree().process_frame
 			if not is_inside_tree() or not is_instance_valid(target) or level != target or cover != _field_cover:
 				return
 			if is_instance_valid(warm):
 				warm.set_process(true)
 	while true:
-		await RenderingServer.frame_post_draw
+		await get_tree().process_frame
 		if not is_inside_tree() or not is_instance_valid(target) or level != target:
 			return
 		if not is_instance_valid(cover) or cover != _field_cover:
 			return
-		var waiting: bool = is_instance_valid(transit) and (transit.suspended() or _v2_warm_running or _entry_warmup.is_running())
+		# The staging pass itself blocks field controls, so Transit.suspended() is
+		# true during this loop by design. Waiting on it here deadlocks the handoff
+		# when a reel has already failed or is unavailable.
+		var waiting: bool = _v2_warm_running or _entry_warmup.is_running()
 		if not waiting and stager.is_done() and not warm.is_processing() and not target.get_node("Orders").waiting_for_surfaces:
+			break
+		if Time.get_ticks_usec() >= warm_deadline:
+			push_warning("Field entry warmup exceeded 3 seconds, continuing with deferred warmup")
 			break
 		cover.set_progress(0.74 + 0.25 * stager.reveal_share())
 	if $CampaignScore.web_audio:
@@ -1290,13 +1300,10 @@ func _finish_field_draws() -> void:
 			if Input.is_action_pressed(action):
 				Input.action_release(action)
 		player.weapons.clear_field_requests()
-		# Keep a decoded film on screen until it ends or the player explicitly
-		# skips it. Map readiness alone must not close an active transition.
-		if transit.running and not transit.awaiting_reel:
-			while is_instance_valid(transit) and transit.running:
-				await RenderingServer.frame_post_draw
-				if not is_inside_tree() or level != target or cover != _field_cover:
-					return
+		# Cinema is optional presentation. Once the map and its first draw are
+		# ready, hand control back immediately instead of making the full reel
+		# duration part of chapter loading. The same decoded reel remains
+		# available for explicit playback and retry paths.
 	_close_field_cover("finish")
 	_field_staging(false)
 
@@ -1544,8 +1551,14 @@ func _mount_level(scene: PackedScene, allow_tutorial: bool, first_wheel: StringN
 		_hud_bound = true
 		hud.call(&"bind", player, objective)
 		v2_hud.call(&"bind", player, objective)
+	# Keep the visor presentation for every playable field chapter. The legacy HUD
+	# remains available to the source and tests, but never appears in the shipped
+	# campaign so a chapter cannot switch to the old visual language.
+	var unified_hud: bool = v2_mode or field
+	var hud_requested: bool = hud.visible or v2_hud.visible or unified_hud
 	hud.call(&"set_v2_mode", v2_mode)
-	v2_hud.visible = hud.visible and v2_mode
+	hud.visible = hud_requested and not unified_hud
+	v2_hud.visible = hud_requested and unified_hud
 	defence_indicator.visible = v2_hud.visible
 	if _mobile_audio:
 		$CampaignScore.mobile_band = _mobile_band
@@ -2182,10 +2195,11 @@ func _set_gameplay_blocked(value: bool) -> void:
 ## Presentation only: menus own the screen, so the gameplay HUD (objective, ammo, readouts) must
 ## not show through the dim layer. ObjectiveState, pause and input ownership are untouched.
 func _set_gameplay_hud_visible(value: bool) -> void:
+	var unified_hud: bool = v2_mode or (level != null and is_field_level())
 	if hud != null:
-		hud.visible = value
+		hud.visible = value and not unified_hud
 	if v2_hud != null:
-		v2_hud.visible = value and v2_mode
+		v2_hud.visible = value and unified_hud
 		# The reticle ring is a sibling of V2Hud. Its last draw otherwise
 		# remains on the menu and above the next chapter while paused.
 		defence_indicator.visible = v2_hud.visible
@@ -2202,7 +2216,7 @@ func _set_gameplay_hud_visible(value: bool) -> void:
 
 ## Read-only accessor for UI checks.
 func gameplay_hud_visible() -> bool:
-	return hud != null and hud.visible
+	return (hud != null and hud.visible) or (v2_hud != null and v2_hud.visible)
 
 
 func _capture_mouse() -> void:

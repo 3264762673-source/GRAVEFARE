@@ -435,6 +435,12 @@ func skip() -> void:
 		_radio.close_log()
 		return
 	if not preparing and not _rotation_hold and _skip_age >= skip_guard:
+		# Field chapter transitions use a separate Transit cover. A player
+		# pressing the same skip action must release both presentation layers,
+		# otherwise the map remains paused after Orders hands control back.
+		var transit: Node = _game.get_node_or_null(^"FieldCover/Transit")
+		if transit != null and transit.has_method(&"close") and bool(transit.get(&"running")):
+			transit.call(&"close", "skip")
 		_report_film("skip")
 		_finish()
 

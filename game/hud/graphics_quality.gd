@@ -5,9 +5,10 @@ extends Node
 ## off-screen arrows, crosshair / hit markers and the HUD never change with the tier.
 ##
 ## Per tier (Compatibility renderer; each item checked on screenshots, tests/v2/v2_gfx_check.gd):
-## - medium: MSAA 2x; shadows only on `key_light` lights (plus every directional light); directional
-##   shadow max distance x `medium_shadow_distance`; level decorative particles x `medium_particles`.
-## - low: MSAA off; 3D render scale <= 0.75; no shadows except directional lights; directional
+## - medium: MSAA 2x; 3D render scale <= 0.75; shadows only on `key_light` lights (plus every
+##   directional light); directional shadow max distance x `medium_shadow_distance`; level
+##   decorative particles x `medium_particles`.
+## - low: MSAA off; 3D render scale <= 0.60; no shadows except directional lights; directional
 ##   shadow distance x `low_shadow_distance`; level decorative particles x `low_particles`.
 ## Decorative particles = CPUParticles3D / GPUParticles3D authored directly in the level scene
 ## (owner is the level root, e.g. the M4 steam vents). Not cut: particles inside instanced props
@@ -16,20 +17,28 @@ extends Node
 ## nodes in the `gfx_keep` group.
 ##
 ## "auto" (default) picks the start tier from coarse platform signals (mobile: medium, else high),
-## then down-tiers at runtime from real frame times: after `warmup_seconds` of gameplay (load and
-## level switches, finisher stages, slow motion and pauses do not count) it samples `sample_seconds`
-## windows; when frames over `budget_ms` make up `drop_fraction` or more of a window it drops one
-## tier. Never up: going back up is the player's manual choice. A manual concrete tier stops the
-## automatic tiering. The auto tier holds across level switches (this node lives in GameRoot).
+## then down-tiers at runtime from real frame times. Mobile uses continuous slow-frame durations
+## after `warmup_seconds`: five seconds below 22 FPS drops one tier, while five seconds below
+## 15 FPS enters the lowest tier. Desktop keeps the sampled `drop_fraction` window. Load and
+## level switches, finisher stages, slow motion and pauses do not count. Never up: going back up is
+## the player's manual choice. A manual concrete tier stops the automatic tiering. The auto tier
+## holds across level switches because this node lives in GameRoot.
 
 signal tier_changed(tier: StringName, automatic: bool)
 
 @export_group("Automatic down-tiering")
-@export var warmup_seconds: float = 8.0
-@export var sample_seconds: float = 4.0
+@export var warmup_seconds: float = 5.0
+@export var sample_seconds: float = 5.0
 @export var budget_ms: float = 26.0
+## Mobile auto-tiering treats a frame slower than this as over budget.
+@export_range(1.0, 60.0, 1.0) var mobile_fps_threshold: float = 22.0
+## Continuous mobile performance below this rate enters the lowest tier.
+@export_range(1.0, 60.0, 1.0) var mobile_severe_fps_threshold: float = 15.0
 @export_range(0.0, 1.0, 0.05) var drop_fraction: float = 0.6
 @export_group("Medium and low")
+## Render scale targets for the two mobile-friendly tiers. UI remains at native resolution.
+@export_range(0.1, 1.0, 0.05) var medium_render_scale: float = 0.75
+@export_range(0.1, 1.0, 0.05) var low_render_scale: float = 0.60
 ## Directional light shadow max distance multipliers (shadow atlas size is never touched).
 @export_range(0.0, 1.0, 0.05) var medium_shadow_distance: float = 0.6
 @export_range(0.0, 1.0, 0.05) var low_shadow_distance: float = 0.35
@@ -60,6 +69,8 @@ var _window_left: float = 0.0
 var _window_frames: int = 0
 var _window_over: int = 0
 var _last_usec: int = 0
+var _mobile_slow_seconds: float = 0.0
+var _mobile_severe_seconds: float = 0.0
 var _level: Node = null
 ## A finisher (execution) stage is playing (CombatEvents execution_started / _finished).
 var _executing: bool = false
@@ -146,10 +157,10 @@ func _set_tier(next: StringName) -> void:
 			viewport.scaling_3d_scale = _default_scale
 		&"medium":
 			viewport.msaa_3d = Viewport.MSAA_DISABLED if _default_msaa == Viewport.MSAA_DISABLED else Viewport.MSAA_2X
-			viewport.scaling_3d_scale = _default_scale
+			viewport.scaling_3d_scale = minf(_default_scale, medium_render_scale)
 		&"low":
 			viewport.msaa_3d = Viewport.MSAA_DISABLED
-			viewport.scaling_3d_scale = minf(_default_scale, 0.75)
+			viewport.scaling_3d_scale = minf(_default_scale, low_render_scale)
 	for light in get_tree().root.find_children("*", "Light3D", true, false):
 		_apply_light(light as Light3D)
 	for particles in _level_particles():
@@ -279,6 +290,8 @@ func _reset_window() -> void:
 	_window_frames = 0
 	_window_over = 0
 	_last_usec = 0
+	_mobile_slow_seconds = 0.0
+	_mobile_severe_seconds = 0.0
 
 
 ## Gameplay frames only: no pause, no menu, no finisher stage, no slow motion, a level loaded.
@@ -310,9 +323,22 @@ func _process(_delta: float) -> void:
 	if _warmup_left > 0.0:
 		_warmup_left -= seconds
 		return
+	if _phone_entry:
+		var slow_budget_ms: float = 1000.0 / mobile_fps_threshold
+		var severe_budget_ms: float = 1000.0 / mobile_severe_fps_threshold
+		_mobile_slow_seconds = _mobile_slow_seconds + seconds if frame_ms > slow_budget_ms else 0.0
+		_mobile_severe_seconds = _mobile_severe_seconds + seconds if frame_ms > severe_budget_ms else 0.0
+		if _mobile_severe_seconds >= sample_seconds:
+			_drop_to_low()
+			return
+		if _mobile_slow_seconds >= sample_seconds:
+			_drop_one()
+			_mobile_slow_seconds = 0.0
+			_mobile_severe_seconds = 0.0
+		return
 	_window_frames += 1
-	# A healthy Android frame at the 30 Hz cap takes 33.3 ms.
-	if frame_ms > (maxf(40.0, budget_ms) if _phone_entry else budget_ms):
+	var frame_budget_ms: float = budget_ms
+	if frame_ms > frame_budget_ms:
 		_window_over += 1
 	_window_left -= seconds
 	if _window_left > 0.0:
@@ -336,3 +362,15 @@ func _drop_one() -> void:
 	tier_changed.emit(tier, true)
 	auto_active = tier != TIERS[-1]
 	set_process(auto_active)
+
+
+func _drop_to_low() -> void:
+	if tier == &"low":
+		auto_active = false
+		set_process(false)
+		return
+	auto_drops += 1
+	_set_tier(&"low")
+	tier_changed.emit(tier, true)
+	auto_active = false
+	set_process(false)

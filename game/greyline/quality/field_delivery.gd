@@ -33,6 +33,8 @@ var _reel_sink: FileAccess
 var _temporary := ""
 var _movies := {}
 var _catalog_error := false
+var _last_group_error := ""
+var _last_cinema_cancelled := false
 
 
 static func install(host: Node) -> Node:
@@ -149,7 +151,9 @@ func _batch(groups: Array, panel: Node = null, epoch: int = -1, current: Callabl
 			return "PACK_CANCELLED"
 		if not current.is_null() and (not current.is_valid() or not current.call()):
 			return "PACK_CANCELLED"
-		if is_instance_valid(panel) and panel.cancelled:
+		# The first chapter cover is BootVeil, while retryable transfers use the
+		# Transfer panel. Only the latter exposes `cancelled`.
+		if is_instance_valid(panel) and bool(panel.get(&"cancelled")):
 			return "PACK_CANCELLED"
 		if job.error != "":
 			return job.error
@@ -184,11 +188,13 @@ func _required_groups(groups: Array) -> Array:
 
 
 func require_groups(groups: Array, cover: CanvasLayer, first: bool) -> bool:
+	_last_group_error = ""
 	groups = _required_groups(groups)
 	if not _catalog_error and groups.all(func(key: String) -> bool: return mounted(key)):
 		return true
 	if cover == null:
-		return await _batch(groups) == ""
+		_last_group_error = await _batch(groups)
+		return _last_group_error == ""
 	var panel: Node = load("res://game/greyline/quality/Transfer.tscn").instantiate()
 	panel.process_mode = Node.PROCESS_MODE_ALWAYS
 	cover.add_child(panel)
@@ -197,10 +203,12 @@ func require_groups(groups: Array, cover: CanvasLayer, first: bool) -> bool:
 	while is_inside_tree() and is_instance_valid(panel):
 		var code := await _batch(groups, panel)
 		if not is_inside_tree() or not is_instance_valid(panel):
+			_last_group_error = "PACK_CANCELLED"
 			return false
 		if code == "":
 			ok = true
 			break
+		_last_group_error = code
 		if code == "PACK_CANCELLED" or not await panel.offer_retry(code, code not in TERMINAL):
 			break
 	if is_instance_valid(panel):
@@ -230,9 +238,13 @@ func attach_world_fonts(theme: Theme) -> void:
 	theme.default_font.fallbacks = fallback
 
 
-func prefetch(chapter: int) -> void:
+func prefetch(chapter: int, tier: StringName = &"") -> void:
 	if chapter in [1, 2]:
 		await _batch(_required_groups(["field", "map%d" % chapter]))
+	# Warm only the tier selected by the caller. This keeps high and low cinema
+	# payloads in separate packs and lets the transition join the verified cache.
+	if chapter in [1, 2, 3, 4] and tier in [&"high", &"low"]:
+		await require_cinema_tier(chapter, tier)
 
 
 # A win must stay actionable without a network connection. This optional
@@ -252,6 +264,7 @@ func _cinema_pack_id(chapter: int, tier: StringName) -> String:
 
 
 func require_cinema_tier(chapter: int, tier: StringName, cover: CanvasLayer = null) -> bool:
+	_last_cinema_cancelled = false
 	# Local editor runs have no generated Schema v1 catalog. The source files
 	# remain directly loadable there, while exported clients mount the selected
 	# chapter pack before Transit receives its first frame.
@@ -261,7 +274,10 @@ func require_cinema_tier(chapter: int, tier: StringName, cover: CanvasLayer = nu
 	var pack_id := _cinema_pack_id(chapter, tier)
 	if not _groups.has(pack_id):
 		return true
-	if await _batch([pack_id], cover) != "":
+	# Use the regular group flow so the Transfer panel owns cancellation,
+	# progress and retry. The chapter cover is a BootVeil, not that panel.
+	if not await require_groups([pack_id], cover, false):
+		_last_cinema_cancelled = _last_group_error == "PACK_CANCELLED"
 		return false
 	var selected := "low" if tier == &"low" else "high"
 	var clip := "transit%d%d_%s" % [chapter, chapter + 1, selected]
@@ -278,7 +294,11 @@ func require_cinema_tier(chapter: int, tier: StringName, cover: CanvasLayer = nu
 	return true
 
 
-func projection(chapter: int) -> void:
+func cinema_cancelled() -> bool:
+	return _last_cinema_cancelled
+
+
+func projection(chapter: int, tier: StringName = &"", allow_download: bool = true) -> void:
 	# Optional video never gates the next chapter. Do not fetch the next
 	# map here: paid maps must wait for the ticket check.
 	if chapter < 1 or chapter > 5 or preparing(chapter):
@@ -291,7 +311,21 @@ func projection(chapter: int) -> void:
 	if not _current(epoch):
 		return
 	var main := "transit%d%d" % [chapter, chapter + 1]
-	var names := ["after_two_taps"] if chapter == 5 else [main, main + "_tail"]
+	var names: Array[String] = []
+	if chapter == 5:
+		names = ["after_two_taps"]
+	else:
+		names = [main, main + "_tail"]
+	var selected_tier := tier if tier in [&"high", &"low"] else &""
+	if not allow_download and selected_tier != &"" and not mounted(_cinema_pack_id(chapter, selected_tier)):
+		_projecting = 0
+		return
+	if chapter < 5 and selected_tier != &"":
+		Cinema.register_bundled_variants()
+		var selected_main := Cinema.variant(main, selected_tier)
+		var selected_tail := Cinema.variant(main + "_tail", selected_tier)
+		if selected_main != main and selected_tail != main + "_tail":
+			names = [selected_main, selected_tail]
 	var pending: Array[String] = []
 	for clip: String in names:
 		var target := "user://field_%s.ogv" % clip
@@ -305,6 +339,8 @@ func projection(chapter: int) -> void:
 			pending.append(clip)
 	if not pending.is_empty():
 		var group := "epilogue" if chapter == 5 else "film%d" % (chapter + 1)
+		if selected_tier != &"" and chapter < 5 and names[0].ends_with("_%s" % selected_tier):
+			group = _cinema_pack_id(chapter, selected_tier)
 		if await _batch([group], null, epoch) == "":
 			for clip in pending:
 				if not _current(epoch):
