@@ -66,7 +66,13 @@ func _orientations() -> void:
 		_tap(4, stick, true)
 		_tap(9, fire, true)
 		u.check(pad._contacts.size() == 2, side + " grip through viewport")
-		_check_layout(side, stick, fire)
+		var guidance: Control = film.get_node("HudLayer/Guidance")
+		var was_visible := guidance.visible
+		for shown: bool in [true, false]:
+			guidance.visible = shown
+			_check_layout(side + ("_shown" if shown else "_hidden"), stick, fire, shown)
+		guidance.visible = was_visible
+		_readout._reserve_markers()
 		_tap(9, fire, false, true)
 		_tap(4, stick, false, true)
 		u.check(pad._contacts.is_empty(), side + " releases both contacts")
@@ -96,15 +102,17 @@ func _orientations() -> void:
 			_hud.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 
 
-func _check_layout(side: String, stick: Vector2, fire: Vector2) -> void:
+func _check_layout(side: String, stick: Vector2, fire: Vector2, shown: bool) -> void:
 	var view: Vector2 = _readout.size
 	var mid: Vector2 = view * 0.5
 	_readout._reserve_markers()
 	var guide: Control = film.get_node("HudLayer/Guidance/Bar")
-	var bar: Rect2 = guide.get_global_rect().grow(5.0)
-	u.check(guide.is_visible_in_tree() and bar.has_area(), side + " live guidance panel")
+	var bar: Rect2 = guide.get_global_rect().grow(5.0) if shown else Rect2()
+	u.check(guide.is_visible_in_tree() == shown and _readout._guide_bounds() == bar,
+			side + " reserve only visible guidance")
 	var blocked: Array[Rect2] = [pad.pause_button().get_global_rect(), _hud._field_stick]
-	blocked.append(bar)
+	if shown:
+		blocked.append(bar)
 	for key: StringName in pad.SLOTS:
 		blocked.append(pad.button(key).get_global_rect())
 	var safe: Rect2 = pad._grip.safe
@@ -157,12 +165,7 @@ func _check_layout(side: String, stick: Vector2, fire: Vector2) -> void:
 	var clear: bool = true
 	for degrees: int in 360:
 		var angle: float = deg_to_rad(degrees)
-		var reach: float = Bearing.radius_for(
-				view,
-				angle,
-				_hud._bearing_clearance,
-				_hud._stick_clearance
-		)
+		var reach: float = _hud.field_bearing_radius(view, angle)
 		var dir := Vector2.from_angle(angle)
 		var tip: Vector2 = mid + dir * reach
 		for point: Vector2 in [
@@ -358,8 +361,21 @@ func _strike_order() -> void:
 	live.dismiss()
 	live._on_hit_landed(sample)
 	u.check(not live.hit_visible(), "zero damage cannot confirm a strike")
+	sample.killed = true
+	live._on_hit_landed(sample)
+	u.check(live.hit_visible() and live.marker_color() == live.kill_color,
+			"confirmed kill keeps its marker even without numeric damage")
+	live.dismiss()
+	sample.killed = false
 	sample.damage = 1.0
 	sample.weapon_id = &"chainsword"
+	live._on_hit_landed(sample)
+	sample.damage = 0.0
+	sample.is_weakpoint = true
+	live._on_hit_landed(sample)
+	u.check(live.marker_color() == live.hit_color, "blocked graze cannot upgrade a live hit")
+	sample.damage = 1.0
+	sample.is_weakpoint = false
 	# Only exercise the marker subscriber. No synthetic contact enters combat.
 	for outcomes: Array in [[2, 0, 1], [0, 2, 0], [1, 0, 2], [1, 0], [0, 1]]:
 		live.dismiss()
@@ -590,12 +606,7 @@ func _capture_break(tag: String) -> void:
 	var view: Vector2 = _readout.size
 	var arc: Dictionary = _hud._arcs[0]
 	var heading: float = Bearing.bearing(player.camera.global_basis.z, arc.dir)
-	var reach: float = Bearing.radius_for(
-			view,
-			heading,
-			_hud._bearing_clearance,
-			_hud._stick_clearance
-	)
+	var reach: float = _hud.field_bearing_radius(view, heading)
 	# Sample the two narrow crack flanks independently. A colorful section
 	# of the world anywhere else on the ring must not satisfy either test.
 	var forward := Vector2.from_angle(heading)

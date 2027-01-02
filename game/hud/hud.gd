@@ -1486,6 +1486,26 @@ func _interrupt_field() -> void:
 		field_interrupted.emit()
 
 
+func field_bearing_radius(view: Vector2, heading: float) -> float:
+	var reach := FieldBearing.radius_for(
+			view, heading, _bearing_clearance if _touch_mode else INF,
+			_stick_clearance if _touch_mode else INF
+	)
+	var down := sin(heading)
+	if down <= 0.0 or not _touch_mode:
+		return reach
+	var readout := get_node_or_null(^"../ImpactReadout")
+	if readout == null:
+		return reach
+	var guide: Rect2 = readout._guide_bounds()
+	if not guide.has_area() or guide.position.y <= view.y * 0.5:
+		return reach
+	# Keep the rear tooth and both split ends above the visible lesson strip.
+	var extent := maxf(24.0 * down, 14.0 * down + 36.0 * absf(cos(heading)))
+	var space := guide.position.y - view.y * 0.5 - extent - 5.0
+	return minf(reach, maxf(view.y * 0.09 + 12.0, space / down))
+
+
 func _draw_damage_arcs() -> void:
 	if player == null or _arcs.is_empty():
 		return
@@ -1497,10 +1517,7 @@ func _draw_damage_arcs() -> void:
 		var d: Vector3 = arc.dir
 		if field_mode:
 			var heading: float = FieldBearing.bearing(cam.global_basis.z if cam else Vector3.BACK, d)
-			var reach: float = FieldBearing.radius_for(
-					rect, heading, _bearing_clearance if _touch_mode else INF,
-					_stick_clearance if _touch_mode else INF
-			)
+			var reach := field_bearing_radius(rect, heading)
 			FieldBearing.paint(
 					damage_layer, center, heading, reach, arc, _motion_scale,
 					_field_pad if _touch_mode else null

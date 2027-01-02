@@ -31,8 +31,14 @@ func set_accent(color: Color) -> void:
 	_accent = color
 
 
+func _accepts_hit(info: HitInfo) -> bool:
+	return _player != null and info != null and info.attacker == _player and (
+			info.damage > 0.0 or info.killed
+	)
+
+
 func _on_hit_landed(info: HitInfo) -> void:
-	if _player == null or info == null or info.attacker != _player:
+	if not _accepts_hit(info):
 		return
 	var now := float(Time.get_ticks_msec()) / 1000.0
 	if now - _last_hit_seconds < 0.09:

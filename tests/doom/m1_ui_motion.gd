@@ -231,6 +231,7 @@ func _run() -> void:
 	var marker: Control = hud.get_node("%HitMarker")
 	var hit: Object = HitInfoScript.new()
 	hit.set("attacker", player)
+	hit.set("damage", 1.0)
 	hit.set("tier", 2)
 	bus.emit_signal(&"hit_landed", hit)
 	await u.frames(1)

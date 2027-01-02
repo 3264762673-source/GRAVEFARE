@@ -30,7 +30,7 @@ func set_classic(marker: CanvasItem) -> void:
 
 
 func _on_hit_landed(info: HitInfo) -> void:
-	if _player == null or info == null or info.attacker != _player:
+	if not _accepts_hit(info):
 		return
 	var tick: int = Engine.get_physics_frames()
 	# A sweep can report several recipients before the next draw. Keep one
