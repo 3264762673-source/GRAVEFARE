@@ -174,7 +174,9 @@ func _visit(button: Button, chapter: int) -> bool:
 	var total := 0
 	var meter_valid := true
 	var staging: bool = chapter >= 3 or (chapter == 2 and game._mobile_entry)
-	var timeout := 150000000 if full_opening else 30000000
+	# Later chapters include the entire unskipped transit reel. Keep a wall
+	# clock watchdog independent of reel duration and the final handoff.
+	var timeout := 150000000 if full_opening else (120000000 if chapter >= 2 else 30000000)
 	while Time.get_ticks_usec() - start < timeout:
 		await RenderingServer.frame_post_draw
 		var veil := game.get_node_or_null(^"FieldCover") as CanvasLayer
@@ -328,9 +330,29 @@ func _verify_grip(chapter: int) -> void:
 func _verify_pass(view: SubViewport, chapter: int) -> void:
 	u.check(view.msaa_3d == root.msaa_3d, "surface sample count %d" % chapter)
 	u.check(view.cached > 0 and view.pending == 0, "resident shader modes %d" % chapter)
-	u.check(view._remaining() == 0 and view.canvas_draws > 0, "HUD and post effects %d" % chapter)
-	if chapter in [1, 3, 5]:
-		u.check(view.sky_draws > 0, "sky submitted %d" % chapter)
+	# A second chapter reuses previously submitted HUD and sky programs.
+	# Require every planned pipeline, and actual draws for new submissions.
+	var plan := load("res://game/greyline/quality/field_shaders.gd") as Script
+	var warm: Script = view.get_script()
+	var missing: Array[String] = []
+	var canvas := 0
+	var sky := 0
+	for group: String in plan.CHAPTERS:
+		if str(chapter) not in group:
+			continue
+		for path: String in plan.CHAPTERS[group]:
+			var bits := 3 if path in plan.INSTANCED else 1
+			var shader: Shader = warm._resident.get(path)
+			if shader == null or (int(warm._warmed.get(path, 0)) & bits) != bits:
+				missing.append(path)
+			elif view._submitted.has(shader):
+				if shader.get_mode() == Shader.MODE_CANVAS_ITEM:
+					canvas += 1
+				elif shader.get_mode() == Shader.MODE_SKY:
+					sky += 1
+	u.check(view._remaining() == 0 and missing.is_empty(), "submitted programs %d %s" % [chapter, missing])
+	u.check(view.canvas_draws >= canvas, "HUD and post effects %d" % chapter)
+	u.check(view.sky_draws >= sky, "sky submitted %d" % chapter)
 	u.data["warm%d" % chapter] = {
 		"resident": view.cached, "materials": view.variants,
 		"geometry": view.draws, "canvas": view.canvas_draws, "sky": view.sky_draws,

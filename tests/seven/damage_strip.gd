@@ -28,6 +28,8 @@ func _run() -> void:
 	game.open_main_menu()
 	await u.frames(4)
 	u.data["optics"] = _optics
+	game.queue_free()
+	await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	u.finish("DAMAGE_STRIP_RESULT")
 
 
@@ -146,16 +148,12 @@ func _profile(image: Image) -> Vector2:
 	var seams := 0
 	var dark := false
 	var edge := 0.0
-	var dial: Control = _shield.dial
 	var samples := ceili(_length(image) * 2.0)
 	for i in range(4, samples - 3):
 		var t := float(i) / samples
 		var pixel := _pixel(image, true, t)
-		# Count only exposed joints. The values and the raised damage
-		# caption have their own shadows. Keep sampling fill through both.
-		var offset: Vector2 = dial.outline(true, t) - dial._center
-		var exposed: bool = absf(offset.y) > dial.MASK_RADIUS + 12.0
-		var gap := exposed and pixel.get_luminance() < 0.33
+		# On touch, the numbers flank the track. All three joints are exposed.
+		var gap := pixel.get_luminance() < 0.33
 		if gap and not dark:
 			seams += 1
 		dark = gap
@@ -173,8 +171,8 @@ func _read_glass(tag: String, full: Image, hit: Image, back: Image, broken: Imag
 	var active := _pixel(hit, true, 0.14)
 	var spent := _pixel(hit, true, 0.86)
 	var empty := _pixel(back, true, 0.86)
-	u.check(whole.x == 2 and cut.x == 2 and _shield.dial.CELLS == 4, tag + " four cells with two exposed seams")
-	for joint: float in [0.25, 0.75]:
+	u.check(whole.x == 3 and cut.x == 3 and _shield.dial.CELLS == 4, tag + " four cells with three exposed seams")
+	for joint: float in [0.25, 0.5, 0.75]:
 		u.check(_pixel(full, true, joint).get_luminance() < 0.33
 				and _pixel(full, true, joint - 0.04).get_luminance() > 0.5
 				and _pixel(full, true, joint + 0.04).get_luminance() > 0.5, tag + " joint at " + str(joint))

@@ -41,6 +41,9 @@ func _route() -> void:
 					paused
 					and game.desktop_input.blocked
 					and picture.is_visible_in_tree()
+					and film.get_node("Film").self_modulate.a == 1.0
+					and film.get_node("%Load").is_visible_in_tree()
+					and not game.hud.get_node("Crosshair").is_visible_in_tree()
 					and film._decoder.is_playing()
 					and film._decoder.stream_position > 0.0
 					and film._decoder.stream.file.ends_with(Cinema.path(expected_clip).get_file())
@@ -76,6 +79,7 @@ func _route() -> void:
 			return
 		u.check(game._field_cover == null and not menus.field_loading, "cover released")
 		u.check(not game.desktop_input.blocked and game.gameplay_hud_visible(), "input restored")
+		u.check(game.hud.get_node("Crosshair").is_visible_in_tree(), clip + " restores the sight")
 		u.check(_film_events(chapter) == ["start", "first", "skip" if skipped else "finish"], clip)
 		await _action(chapter)
 		u.data[clip] = _report
@@ -129,7 +133,18 @@ func _fault_reels() -> void:
 					and film.awaiting_reel == (chapter >= 4)
 			)
 			# 2 missing, 3 damaged, 4 indefinitely in flight, 5 ready during loading.
+			if chapter >= 4:
+				u.check(film.get_node("Film").self_modulate.a == 0.0 and film.get_node("%Skip").is_visible_in_tree(),
+						"show real progress and allow skip before first picture")
+				# Move the idle clock back without pausing the real renderer.
+				film._last_move_ms = Time.get_ticks_msec() - film.REEL_TIMEOUT_MS - 100
+				delivery.reel_activity_ms = film._last_move_ms
+				delivery._pack_progress("map%d_00" % chapter, 1024, 4096)
+				u.check(delivery.reel_activity_ms == film._last_move_ms, "map bytes cannot extend reel timeout")
 			if chapter == 5:
+				delivery._pack_progress("cinema-low-t45_00", 1024, 4096)
+				await _draws(2)
+				u.check(film.running and film.awaiting_reel, "active slow reel survives the original deadline")
 				delivery._movies[clip] = local
 				delivery.movie_ready.emit(clip)
 			break

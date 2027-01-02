@@ -81,7 +81,12 @@ func _process(_delta: float) -> void:
 		return
 	if awaiting_reel:
 		_show_progress()
-		if not is_instance_valid(_delivery) or not _delivery.preparing(_chapter - 1) or Time.get_ticks_msec() - _last_move_ms > REEL_TIMEOUT_MS:
+		if not is_instance_valid(_delivery) or not _delivery.preparing(_chapter - 1):
+			close("fail")
+			return
+		# A 1080p reel can take longer than 45 s on mobile. Only time out
+		# an idle transfer, never an active download or local unpack.
+		if Time.get_ticks_msec() - maxi(_last_move_ms, _delivery.reel_activity_ms) > REEL_TIMEOUT_MS:
 			close("fail")
 		return
 	_layout()
@@ -104,6 +109,8 @@ func _process(_delta: float) -> void:
 		return
 	if texture != _picture.texture:
 		_picture.texture = texture
+		$Film.self_modulate.a = 1.0
+		$Film/Inset/Footer/Progress.show()
 		$Film.show()
 		if not first_drawn:
 			RenderingServer.frame_post_draw.connect(_drawn, CONNECT_ONE_SHOT)
@@ -135,6 +142,10 @@ func begin(chapter: int, observer: Node, controls: Control, tier: StringName = &
 	if _delivery != null and _delivery.preparing(chapter - 1):
 		# Wait for the requested tier even when the base file is cached.
 		# Keep the skip command live while the map mounts behind this layer.
+		# Keep the real loading art and progress visible beneath Skip until
+		# there is a decoded picture. Only fade the ColorRect, not its children.
+		$Film.self_modulate.a = 0.0
+		$Film/Inset/Footer/Progress.hide()
 		$Film.show()
 		_last_move_ms = Time.get_ticks_msec()
 		awaiting_reel = true

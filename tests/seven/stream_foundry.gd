@@ -11,6 +11,63 @@ var peak_static := 0
 var last_texture := 0
 var failed := false
 var station_samples := {}
+var _phase := ""
+var _frame_us := 0
+var _samples := {}
+
+
+func _measure_frame() -> void:
+	var now := Time.get_ticks_usec()
+	if _frame_us > 0:
+		var gap := now - _frame_us
+		if not _samples.has(_phase):
+			_samples[_phase] = []
+		_samples[_phase].append([gap, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
+		if gap > 100000:
+			print("DIRECT_STALL ", _phase, " ms=", Time.get_ticks_msec(), " gap_us=", gap)
+	_frame_us = now
+
+
+func _profile_entry(menu: Node, chapter: int) -> bool:
+	if not game._mobile_entry or not game._mobile_audio:
+		return false
+	# Test-only admission fixture. The shipping PCK never contains it.
+	var fixture := OS.get_environment("CHECK_OUT").path_join("night.zip")
+	if not ProjectSettings.load_resource_pack(fixture):
+		return false
+	var policy: RefCounted = load("res://tests/seven/night_ticket.gd").open(game)
+	var cinema := load("res://game/greyline/transit/cinema.gd") as Script
+	var profile := OS.get_environment("PROBE_PROFILE")
+	delivery.cinema_tier = cinema.delivery_tier(true, profile)
+	game.settings.can_save = false
+	game.settings.quality = {"mobile-low": &"low", "mobile-mid": &"medium", "mobile-high": &"high"}[profile]
+	game.graphics.apply(game.settings.quality)
+	var buttons := [menu.induction_button, menu.foundry_button, menu.yard_button, menu.registry_button, menu.dawn_button]
+	_phase = "click"
+	RenderingServer.frame_post_draw.connect(_measure_frame)
+	_mark("click%d" % chapter)
+	_click(buttons[chapter - 1])
+	if not await _play(chapter):
+		return false
+	if chapter >= 3 and policy.calls.is_empty():
+		return false
+	_phase = "play"
+	var origin: Vector3 = game.player.global_position
+	var start := Time.get_ticks_msec()
+	Input.action_press(&"move_forward")
+	while Time.get_ticks_msec() - start < 5000:
+		await RenderingServer.frame_post_draw
+		if Time.get_ticks_msec() - start >= 950:
+			Input.action_release(&"move_forward")
+	Input.action_release(&"move_forward")
+	RenderingServer.frame_post_draw.disconnect(_measure_frame)
+	var travel := origin.distance_to(game.player.global_position)
+	_screen("after_move%d" % chapter)
+	print("DIRECT_RESULT ", JSON.stringify({"chapter": chapter, "tier": game.graphics.tier,
+			"movie": delivery.cinema_tier, "travel": travel, "samples": _samples}))
+	return not paused and delivery.mounted("map%d" % chapter) and not game.player.locked \
+			and travel > 0.1 and game.graphics.tier == game.settings.quality
 
 
 func _initialize() -> void:
@@ -83,7 +140,14 @@ func _play(chapter: int) -> bool:
 	while Time.get_ticks_msec() < deadline and not failed:
 		await RenderingServer.frame_post_draw
 		var film := game.get_node_or_null("FieldCover/Transit") as Node
-		if chapter == 2 and film != null and film.running:
+		if not _phase.is_empty():
+			if is_instance_valid(game.level):
+				_phase = "warm"
+			elif game.player != null:
+				_phase = "rig"
+			elif delivery.mounted("map%d" % chapter) and delivery.mounted("field"):
+				_phase = "scene"
+		if chapter >= 2 and film != null and film.running:
 			if not film._focused:
 				film._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 			if not film._window_active:
@@ -92,12 +156,16 @@ func _play(chapter: int) -> bool:
 				var now := Time.get_ticks_usec()
 				if not seen:
 					seen = true
+					var picture: TextureRect = film.get_node("%Picture")
+					if not picture.is_visible_in_tree() or picture.texture != film._decoder.get_video_texture() \
+							or game.hud.get_node("Crosshair").is_visible_in_tree():
+						return false
 					var size: Vector2 = film._decoder.get_video_texture().get_size()
 					var expected := Vector2(1920, 1080) if delivery.cinema_tier == &"high" else Vector2(854, 480)
 					print("COLD_MOVIE ", film._decoder.stream.file, " ", size)
 					if delivery._groups.has("cinema-low-t12") and size != expected:
 						return false
-					_mark("video2")
+					_mark("video%d" % chapter)
 				if last_draw != 0:
 					gaps.append(now - last_draw)
 					if film.playing_main():
@@ -105,8 +173,8 @@ func _play(chapter: int) -> bool:
 				last_draw = now
 				if film.map_ready and not mark_ready:
 					mark_ready = true
-					_mark("ready2")
-				if "--revisit" in args and not skip_sent:
+					_mark("ready%d" % chapter)
+				if ("--revisit" in args or "--skip-film" in args) and not skip_sent:
 					skip_sent = true
 					for down in [true, false]:
 						var event := InputEventAction.new()
@@ -123,7 +191,7 @@ func _play(chapter: int) -> bool:
 		if not paused and not orders.blocks_play() and not game.desktop_input.blocked \
 				and game.player.camera.current and game.gameplay_hud_visible() and not game.ticket.visible \
 				and game.player.input_owner in [&"desktop", &"touch"] and not game.player.locked:
-			if chapter == 2:
+			if chapter >= 2:
 				if not seen:
 					return false
 				if not main_gaps.is_empty():
@@ -135,7 +203,8 @@ func _play(chapter: int) -> bool:
 					print("MOVIE_GAPS count=", gaps.size(), " p95_us=", gaps[floori(gaps.size() * 0.95)],
 							" max_us=", gaps.back(), " above50=", gaps.filter(func(g: int) -> bool: return g > 50000).size())
 			_mark("play%d" % chapter)
-			return delivery.mounted("field") and _weapons_ready() and game.get_node("Player") == game.player \
+			return game.hud.get_node("Crosshair").is_visible_in_tree() and delivery.mounted("field") \
+					and _weapons_ready() and game.get_node("Player") == game.player \
 					and game.get_node("AudioDirector") is not InstancePlaceholder \
 					and game.get_node("EffectsDirector") is not InstancePlaceholder \
 					and game.get_node("HudLayer/ImpactReadout") is not InstancePlaceholder \
@@ -373,7 +442,10 @@ func _run() -> void:
 		return
 	var args := OS.get_cmdline_user_args()
 	var ok := true
-	if "--revisit" in args:
+	var selected := OS.get_environment("PROBE_CHAPTER").to_int()
+	if selected > 0:
+		ok = await _profile_entry(menu, selected)
+	elif "--revisit" in args:
 		ok = await _revisit(menu)
 	elif "--menu-only" in args:
 		ok = await _stay_in_menu(menu)
@@ -386,7 +458,7 @@ func _run() -> void:
 		ok = await _play(1)
 		if ok and "--entry-only" not in args:
 			ok = await _clear_belfry()
-	if ok and "--entry-only" not in args and "--menu-only" not in args and "--revisit" not in args:
+	if ok and selected == 0 and "--entry-only" not in args and "--menu-only" not in args and "--revisit" not in args:
 		var first_player: Node = game.player
 		ok = await _play(2)
 		if first_player != null:
@@ -396,7 +468,8 @@ func _run() -> void:
 			if delivery._groups.has("later"):
 				ok = ok and delivery.mounted("later")
 	for chapter in range(3, 6):
-		ok = ok and not delivery.mounted("map%d" % chapter)
+		if chapter != selected:
+			ok = ok and not delivery.mounted("map%d" % chapter)
 	if delivery._groups.has("showcase") and ("--direct" in args or "--entry-only" in args):
 		var backdrop: Node = game.menus._backdrop
 		ok = ok and delivery.mounted("showcase") and (not is_instance_valid(backdrop) or backdrop.marine == null)

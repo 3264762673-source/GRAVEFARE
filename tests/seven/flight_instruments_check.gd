@@ -18,7 +18,7 @@ func _run() -> void:
 	gun = player.weapons
 	player.set_input_owner(&"script")
 	await u.frames(8)
-	_check_arcs()
+	_check_bottom()
 	await _measure(gun.current)
 	for weapon: Resource in gun.catalog:
 		if weapon.id == &"bolter" or weapon.magazine_size == 0:
@@ -29,23 +29,54 @@ func _run() -> void:
 			continue
 		await u.frames(38)
 		await _measure(weapon)
+	player.set_input_owner(&"desktop")
+	pad.force_visible = false
+	pad.refresh_layout()
+	await u.frames(6)
+	if not pad._touch_enabled():
+		u.check(not panel._field_touch, "desktop restores left visor")
+		_check_arcs()
+		if DisplayServer.get_name() != "headless":
+			await RenderingServer.frame_post_draw
+			var image := root.get_texture().get_image()
+			var dial: Control = panel._dial
+			for plate: bool in [true, false]:
+				var point: Vector2 = dial.global_position + dial.outline(plate, 0.14)
+				var pixel := image.get_pixelv(Vector2i(point * Vector2(image.get_size()) / panel.size))
+				u.check(pixel.b > 0.7 and pixel.g > 0.6, "desktop fill inside arc " + str(plate))
+		var magazine: Rect2 = panel.region_rect(&"ammo")
+		u.check(absf(magazine.end.y - (panel.size.y - pad.safe_insets().w - 20.0)) <= 1.0,
+				"desktop restores magazine height")
 	u.data["readouts"] = metrics
 	game.open_main_menu()
 	await u.frames(8)
+	game.queue_free()
+	await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	u.finish("FLIGHT_RESULT")
+
+
+func _check_bottom() -> void:
+	var dial: Control = panel._dial
+	var area := dial.get_global_rect()
+	u.check(panel._field_touch and pad._grip.safe.encloses(area), "touch strip inside safe area")
+	u.check(absf(area.get_center().x - panel.size.x * 0.5) <= 1.0, "centred touch strip")
+	u.check(dial.outline(true, 0.5).y < dial.outline(false, 0.5).y, "shield above health")
+	for plate: bool in [true, false]:
+		var row: Rect2 = dial.readout(plate)
+		var icon: Vector2 = dial.global_position + dial.crest(plate)
+		var start: Vector2 = dial.global_position + dial.outline(plate, 0.0)
+		var end: Vector2 = dial.global_position + dial.outline(plate, 1.0)
+		u.check(end.x > start.x and is_equal_approx(start.y, end.y), "horizontal touch track")
+		u.check(area.encloses(row) and area.has_point(icon), "digits and icon in strip")
+		u.check((row.end.x < icon.x and icon.x < start.x) if plate else
+				(end.x < icon.x and icon.x < row.position.x), "digits flank the track")
 
 
 func _check_arcs() -> void:
 	var dial: Control = panel._dial
 	var height: float = panel.size.y
-	# The touch visor uses a shallower arc and moves the pair of labels
-	# inboard together. Measure the sagittal depth against the actual span.
-	var touch: bool = panel._field_touch
-	var arc := deg_to_rad(10.0 if touch else 40.0)
+	var arc := deg_to_rad(40.0)
 	var ratio := 0.5 * tan(arc * 0.25)
-	var safe_left: float = panel.global_position.x + pad.safe_insets().x
-	var outer: float = dial.global_position.x + dial.outline(true, 0.5).x
-	var offset := maxf(0.0, safe_left + 26.0 - outer) if touch else 0.0
 	for plate: bool in [true, false]:
 		var bottom: Vector2 = dial.global_position + dial.outline(plate, 0.0)
 		var top: Vector2 = dial.global_position + dial.outline(plate, 1.0)
@@ -58,9 +89,7 @@ func _check_arcs() -> void:
 		var label: Label = panel._armor_label if plate else panel._health_label
 		var row := label.get_global_rect()
 		var center: Vector2 = dial.global_position + dial.outline(plate, 0.5)
-		u.check((center + Vector2.RIGHT * offset).distance_to(row.get_center()) < 3.0, "rail number placement")
-		if touch:
-			u.check(row.position.x >= safe_left, "all digits clear the safe edge")
+		u.check(center.distance_to(row.get_center()) < 3.0, "rail number placement")
 		u.check(dial.outline(plate, 0.499).distance_to(dial.outline(plate, 0.501)) < 2.0, "continuous rail")
 		u.check(dial._mask(0.0) < dial._mask(28.0) and dial._mask(28.0) < dial._mask(60.0), "soft mask")
 		var icon: Vector2 = dial.global_position + dial.crest(plate)
@@ -77,7 +106,8 @@ func _measure(weapon: Resource) -> void:
 	u.check(model != null and gun.current.id == weapon.id, "held " + weapon.id)
 	u.check(model == null or not model.has_node("MagazineSight"), "no second ammo counter " + weapon.id)
 	u.check(absf(box.get_center().x - center) <= 1.0 and absf(panel._ammo_label.get_global_rect().get_center().x - center) <= 1.0, "centered " + weapon.id)
-	u.check(box.end.y <= panel.size.y - pad.safe_insets().w and box.position.y > panel.size.y * 0.76, "bottom edge " + weapon.id)
+	var safe: Rect2 = pad._grip.safe
+	u.check(box.end.y < panel._dial.global_position.y and box.position.y > safe.end.y - safe.size.y * 0.24, "bottom edge " + weapon.id)
 	u.check(not bar.is_visible_in_tree() or not box.grow(6).intersects(bar.get_global_rect()), "guide clearance " + weapon.id)
 	u.check(panel._mag_rounds == gun.rounds() and panel._ammo_box.is_visible_in_tree(), "current count " + weapon.id)
 	metrics[weapon.id] = { "box": str(box), "text": panel.ammo_text() }

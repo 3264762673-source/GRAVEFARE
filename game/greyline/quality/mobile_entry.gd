@@ -139,10 +139,16 @@ static func _collect(path: String, depth: int, seen: Dictionary, steps: Array[St
 	if seen.has(path) or ResourceLoader.has_cached(path):
 		return
 	seen[path] = true
-	if depth < DEPTH and not path.ends_with(".gd"):
+	# A nested cart, freight bay or hall can hit the depth limit at the
+	# mesh itself. Still classify those leaves before the parent is read.
+	var mesh_candidate := path.ends_with(".tres") and path.contains("/greyline/")
+	if (depth < DEPTH or mesh_candidate) and not path.ends_with(".gd"):
 		var dependencies := ResourceLoader.get_dependencies(path)
-		if dependencies.is_empty() and path.ends_with(".tres") and path.contains("/greyline/"):
+		if dependencies.is_empty() and mesh_candidate:
 			leaves.append(path)
+			return
+		if depth >= DEPTH:
+			steps.append(path)
 			return
 		for dep in dependencies:
 			var child := dep.get_slice("::", dep.get_slice_count("::") - 1)
@@ -182,7 +188,8 @@ static func prepare_belfry_data(tree: SceneTree, path: String, data: BelfryData)
 	data.reading = false
 
 
-static func _stage(tree: SceneTree, path: String, progress: Callable, current: Callable = Callable()) -> Resource:
+static func _stage(tree: SceneTree, path: String, progress: Callable, current: Callable = Callable(),
+		extra: Array[String] = [], keep: Array[Resource] = []) -> Resource:
 	await tree.process_frame
 	if not current.is_null() and (not current.is_valid() or not current.call()):
 		return null
@@ -199,11 +206,16 @@ static func _stage(tree: SceneTree, path: String, progress: Callable, current: C
 	var seen := {}
 	# A cold chapter can reach all four shared creatures through a single
 	# mission script preload. Stage their data before loading that script.
-	if film != null and not current.is_null():
-		pending = _queue_animations(BELFRY_ANIMATIONS)
+	if not current.is_null() and (film != null or not extra.is_empty()):
+		var animations := BELFRY_ANIMATIONS.duplicate()
+		if not extra.is_empty():
+			animations.append(BOOT_ANIMATIONS[0])
+		pending = _queue_animations(animations)
 		for actor in ["FieldXeno", "FieldSpitter", "FieldBloater", "FieldElite"]:
 			_collect("res://game/induction/creatures/" + actor + ".tscn", 0, seen, steps, leaves)
 	_collect(path, 0, seen, steps, leaves)
+	for dynamic_path in extra:
+		_collect(dynamic_path, 0, seen, steps, leaves)
 	var total := steps.size() + leaves.size()
 	if serial():
 		# The LAN template has no worker pool. Yield between reads, including
@@ -212,7 +224,7 @@ static func _stage(tree: SceneTree, path: String, progress: Callable, current: C
 		leaves.clear()
 	elif not leaves.is_empty():
 		held.resize(leaves.size())
-		var workers := 1 if film != null else clampi(OS.get_processor_count() - 2, 1, 3)
+		var workers := 1 if is_instance_valid(film) and film.running else clampi(OS.get_processor_count() - 2, 1, 3)
 		var group := WorkerThreadPool.add_group_task(_load_leaf.bind(leaves, held), leaves.size(), workers)
 		while not WorkerThreadPool.is_group_task_completed(group):
 			# Join this group's leaves even when its consumer has retired.
@@ -241,4 +253,8 @@ static func _stage(tree: SceneTree, path: String, progress: Callable, current: C
 			since = Time.get_ticks_usec()
 		if not ResourceLoader.has_cached(item):
 			held.append(load(item))
+	# Keep only the dynamic roots until their owners take over. All other
+	# references belong to this staging pass, including on cancellation.
+	for dynamic_path in extra:
+		keep.append(load(dynamic_path))
 	return load(path)

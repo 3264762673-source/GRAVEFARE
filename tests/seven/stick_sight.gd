@@ -39,6 +39,17 @@ func _run() -> void:
 		var hint: Rect2 = film.get_node("HudLayer/Guidance/Bar").get_global_rect()
 		u.check(pad._grip.safe.encloses(vital) and pad._grip.safe.encloses(ammo), side + " safe")
 		u.check(not hint.intersects(vital) and not hint.intersects(ammo), side + " hint clear")
+		u.check(absf(vital.get_center().x - _panel.size.x * 0.5) <= 1.0
+				and vital.get_center().y > ammo.end.y
+				and pad._grip.safe.end.y - vital.end.y < 24.0, side + " bottom centre vitals")
+		for action: StringName in [&"swap", &"throw"]:
+			u.check(not vital.intersects(pad._grip.rect(action)), side + " clear of " + action)
+		var dial: Control = _panel._dial
+		for plate: bool in [true, false]:
+			var start: Vector2 = dial.global_position + dial.outline(plate, 0.0)
+			var end: Vector2 = dial.global_position + dial.outline(plate, 1.0)
+			u.check(vital.has_point(start) and vital.has_point(end) and end.x > start.x
+					and is_equal_approx(start.y, end.y), side + " horizontal track " + str(plate))
 		var diagonal := Vector2(-0.55, 0.835).normalized()
 		await _retreat(side + "_back", mid, Vector2.DOWN * radius, true)
 		await _retreat(side + "_left", mid, diagonal * radius)
@@ -49,6 +60,8 @@ func _run() -> void:
 	u.data["samples"] = _samples
 	game.open_main_menu()
 	await u.frames(4)
+	game.queue_free()
+	await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	u.finish("STICK_SIGHT_RESULT")
 
 
@@ -112,8 +125,10 @@ func _retreat(tag: String, origin: Vector2, delta: Vector2, dual: bool = false) 
 
 
 func _inspect(tag: String, origin: Vector2, contact: Vector2) -> void:
-	# Pausing sends a focus interruption and releases the actual fingers.
-	# Hide only artwork, then repeat with the restored dial before lifting.
+	# Compare the stick on/off against the same world frame. With a transparent
+	# visor, a moving wall between captures otherwise looks like occlusion.
+	await process_frame
+	RenderingServer.force_draw(false)
 	_live = root.get_texture().get_image()
 	_scale = Vector2(_live.get_size()) / pad.size
 	_finger = contact * _scale
@@ -123,20 +138,21 @@ func _inspect(tag: String, origin: Vector2, contact: Vector2) -> void:
 	var saved: Array[Color] = []
 	var opacity: Color = stick.modulate
 	stick.modulate.a = 0.0
-	await RenderingServer.frame_post_draw
+	RenderingServer.force_draw(false)
 	_bare = root.get_texture().get_image()
 	for item: Control in labels:
 		saved.append(item.modulate)
 		item.modulate.a = 0.0
-	await RenderingServer.frame_post_draw
+	RenderingServer.force_draw(false)
 	_back = root.get_texture().get_image()
 	for i in labels.size():
 		labels[i].modulate = saved[i]
 	stick.modulate = opacity
 	_measure(tag, origin, labels)
-	await RenderingServer.frame_post_draw
+	RenderingServer.force_draw(false)
 	_live = root.get_texture().get_image()
 	_measure(tag + "_restored", origin, labels)
+	await u.frames(3)
 
 
 func _measure(tag: String, origin: Vector2, labels: Array[Control]) -> void:

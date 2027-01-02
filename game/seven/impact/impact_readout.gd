@@ -194,7 +194,8 @@ func _loss_area(track: Rect2) -> Rect2:
 	# Reserve the two deltas together. Even on a hit that breaks armour
 	# and takes health, each change stays directly over its own digits.
 	var pair: Rect2 = _vitals.vital_track(true).merge(_vitals.vital_track(false))
-	var band := Rect2(pair.position.x, pair.get_center().y - 52.0, pair.size.x, 26.0)
+	var lift := 45.0 if _vitals._field_touch else 52.0
+	var band := Rect2(pair.position.x, pair.get_center().y - lift, pair.size.x, 26.0)
 	var guide: Rect2 = _guide_bounds()
 	if _pad.visible and band.intersects(_hud._field_stick.grow(6.0)):
 		band.position.y = _hud._field_stick.position.y - 6.0 - band.size.y

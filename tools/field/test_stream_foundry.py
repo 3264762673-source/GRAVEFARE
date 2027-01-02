@@ -67,7 +67,7 @@ def revisit_report(text, samples, launch_ms):
     return dict(samples=rows, mib_per_round=slopes)
 
 
-def run(engine, pack, out, flags, later=False, concurrency=None, chunk=262144):
+def run(engine, pack, out, flags, later=False, concurrency=None, chunk=262144, chapter=None):
     directory = pack.parent / "resource-packs"
     manifest = json.loads((directory / "manifest.json").read_text())
     station = {p["id"] for p in manifest["packs"] if p["id"].startswith("station_")}
@@ -89,7 +89,10 @@ def run(engine, pack, out, flags, later=False, concurrency=None, chunk=262144):
         maps[-1]["id"] = "later_00"
         with zipfile.ZipFile(out / "later.zip", "w") as fixture:
             fixture.writestr("resource-packs/manifest.json", json.dumps(manifest))
-    if not flags and not concurrency:
+    if chapter:
+        with zipfile.ZipFile(out / "night.zip", "w") as helpers:
+            helpers.write(ROOT / "tests/seven/night_ticket.gd", "tests/seven/night_ticket.gd")
+    elif not flags and not concurrency:
         with zipfile.ZipFile(out / "pilot.zip", "w") as helpers:
             for path in ["tests/doom/check_util.gd", "tests/d54/m1_check.gd",
                          "tests/induction/film_audio.gd", "tests/induction/field_run.gd"]:
@@ -97,6 +100,8 @@ def run(engine, pack, out, flags, later=False, concurrency=None, chunk=262144):
     env = dict(os.environ, HOME=str(home), G2_GODOT_HOME=str(home), CHECK_OUT=str(out),
                XDG_DATA_HOME=str(home / "data"), XDG_CACHE_HOME=str(home / "cache"),
                GW_DEBUG_CHECKPOINT="deny")
+    env["PROBE_CHAPTER"] = str(chapter or 0)
+    env["PROBE_PROFILE"] = pack.parent.name if pack.parent.name in ("mobile-low", "mobile-high") else "mobile-mid"
     script, marker = "stream_foundry.gd", "COLD_FOUNDRY_RESULT ok=true"
     if concurrency:
         env.update(STATION_CONCURRENCY=str(concurrency), STATION_CHUNK_BYTES=str(chunk))
@@ -128,9 +133,40 @@ def run(engine, pack, out, flags, later=False, concurrency=None, chunk=262144):
     stages = [json.loads(s) for s in re.findall(r"^COLD_STAGE (.*)$", text, re.M)]
     packs = [json.loads(s) for s in re.findall(r"^COLD_PACK (.*)$", text, re.M)]
     report = dict(launch_unix_ms=unix_ms, stages=stages, packs=packs, http=server.transfers, rss=samples)
+    if chapter:
+        direct = re.search(r"^DIRECT_RESULT (.*)$", text, re.M)
+        if not direct:
+            raise RuntimeError(f"Missing chapter {chapter} result. Inspect {out / 'log'}")
+        report['direct'] = json.loads(direct[1])
+        for phase, frames in report['direct']['samples'].items():
+            gaps, calls, primitives = zip(*frames)
+            print(phase, 'frames', len(gaps), 'fps', round(1e6 / statistics.mean(gaps), 1),
+                  'p95_ms', round(sorted(gaps)[int(len(gaps)*.95)] / 1000, 1),
+                  'worst_ms', round(max(gaps) / 1000, 1), 'draws', int(statistics.median(calls)),
+                  'primitives', int(statistics.median(primitives)))
     (out / "trace.json").write_text(json.dumps(report))
     print(out, stages, "HTTP", len(server.transfers), "RSS peak", max((s or 0 for _, s in samples)))
     cold = {p["id"] for p in packs if p["ok"] and p["bytes"] > 0 and p["source"] == "network"}
+    if chapter:
+        profile = env["PROBE_PROFILE"]
+        video = "low" if profile == "mobile-low" else "high"
+        expected = {"station", "showcase", "field", f"map{chapter}"}
+        if chapter >= 3:
+            expected.add("route")
+        if chapter in (3, 5):
+            expected.add("freight")
+        if chapter >= 4:
+            expected.add("wings")
+        if chapter == 2 and later:
+            expected.add("later")
+        if chapter > 1:
+            expected.add(f"cinema-{video}-t{chapter-1}{chapter}")
+        allowed = expected | ({f"cinema-{video}-t12"} if chapter == 1 else {"epilogue"} if chapter == 5 else set())
+        mounted = {key.split("_")[0] for key in cold}
+        required = {p["id"] for p in manifest["packs"] if p["id"].split("_")[0] in expected}
+        if not expected <= mounted <= allowed or not required <= cold or report["direct"]["movie"] != video:
+            raise RuntimeError(f"Unexpected delivery for {profile} map{chapter}: "
+                               f"missing {required - cold}, extra {mounted - allowed}, film {report['direct']['movie']}")
     if showcase and (not concurrency or "--include-entry" in flags):
         # The SDK can have several consumers waiting on the same ID. Count
         # actual HTTP requests, including an immediate chapter handoff.
@@ -191,6 +227,8 @@ if __name__ == "__main__":
     parser.add_argument("--later-fixture", action="store_true")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--direct", action="store_true")
+    mode.add_argument("--chapter", type=int, choices=range(1, 6), help="Cold Android-profile menu to five seconds of play")
+    parser.add_argument("--skip-film", action="store_true", help="Request a skip on the first decoded picture")
     mode.add_argument("--entry-only", action="store_true")
     mode.add_argument("--menu-only", action="store_true")
     mode.add_argument("--revisit", action="store_true", help="Measure eight Belfry and Foundry cycles")
@@ -204,5 +242,11 @@ if __name__ == "__main__":
         parser.error("The later fixture requires a chapter 2 visit")
     flags = [flag for flag in ("--direct", "--entry-only", "--menu-only", "--include-entry", "--revisit")
              if getattr(opts, flag[2:].replace("-", "_"))]
+    if opts.skip_film:
+        if not opts.chapter or opts.chapter == 1:
+            parser.error("--skip-film requires --chapter 2 through 5")
+        flags.append("--skip-film")
+    if opts.chapter and opts.later_fixture and opts.chapter != 2:
+        parser.error("--later-fixture requires chapter 2")
     run(opts.engine, opts.pack.resolve(), opts.out.resolve(), flags, opts.later_fixture,
-        opts.station_concurrency, opts.chunk_bytes)
+        opts.station_concurrency, opts.chunk_bytes, opts.chapter)

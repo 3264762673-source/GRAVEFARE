@@ -1,6 +1,6 @@
 class_name V2Hud
 extends Control
-## The field visor uses two arcs on the left and one bottom-centred magazine.
+## Field vitals flank the left visor on desktop and sit below the magazine on touch.
 ## Other modes keep the marine layout. Presentation only: reads the
 ## player, its weapons and ObjectiveState. The classic HUD keeps the crosshair, hit marker, world
 ## marker, edge arrow, prompt and notices; its own panels are hidden in V2 mode.
@@ -372,6 +372,11 @@ func _fit_gauges(on: bool) -> void:
 			meter.configure(role)
 			if role in [Meter.Kind.LIFE, Meter.Kind.PLATE]:
 				meter.dial = _dial
+				# These fills draw in dial coordinates. A deferred container sort can
+				# move their parents after the initial redraw on an input-mode change.
+				var track := meter.get_parent() as Control
+				track.item_rect_changed.connect(meter.queue_redraw)
+				track.get_parent().item_rect_changed.connect(meter.queue_redraw)
 			if role == Meter.Kind.PLATE:
 				# Draw above the meter's own _draw pass.
 				_plate_overlay = Control.new()
@@ -430,10 +435,6 @@ func _draw_mission_plate() -> void:
 func _draw_dial_crests() -> void:
 	if not _field_mode:
 		return
-	# Keep the marks readable over moving scenery and the live stick.
-	if _field_touch:
-		for plate: bool in [true, false]:
-			_dial.draw_circle(_dial.crest(plate), 16.0, Color("061421f5"), true, -1.0, true)
 	_draw_shield(_dial, _dial.crest(true))
 	var at: Vector2 = _dial.crest(false)
 	var color := Ink.ALERT if player != null and player.health <= player.balance.max_health * 0.3 else Ink.LIGHT
@@ -633,8 +634,9 @@ func _apply_layout() -> void:
 		_objective_box.offset_bottom = _objective_box.offset_top + maxf(36.0, _objective_box.get_combined_minimum_size().y)
 		_vitals_box.offset_left = margin + _field_insets.x
 		_vitals_box.offset_right = margin + vitals_w + _field_insets.x
-		_ammo_box.offset_top = -(band + 66.0 * type_scale) - _field_insets.w
-		_ammo_box.offset_bottom = -band - _field_insets.w
+		var ammo_band := band + (AdaptiveFrame.TOUCH_VITALS if get_node(^"../Hud").is_touch_mode() else 0.0)
+		_ammo_box.offset_top = -(ammo_band + 66.0 * type_scale) - _field_insets.w
+		_ammo_box.offset_bottom = -ammo_band - _field_insets.w
 		_vitals_box.offset_top = -(band + 66.0) - _field_insets.w
 		_vitals_box.offset_bottom = -band - _field_insets.w
 	if _field_mode:
@@ -646,8 +648,12 @@ func _place_dial() -> void:
 		return
 	_field_touch = get_node(^"../Hud").is_touch_mode()
 	_dial.place(_field_insets, _field_touch)
-	_streak_label.position = _vitals_box.position + Vector2(_vitals_box.size.x + 8.0, -15.0)
 	_streak_label.size = Vector2(236.0, 34.0)
+	_streak_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if _field_touch else HORIZONTAL_ALIGNMENT_LEFT
+	if _field_touch:
+		_streak_label.position = Vector2((size.x - _streak_label.size.x) * 0.5, _field_insets.y + 108.0)
+	else:
+		_streak_label.position = _vitals_box.position + Vector2(_vitals_box.size.x + 8.0, -15.0)
 	_place_weapon_list()
 
 
@@ -856,7 +862,7 @@ func _process(delta: float) -> void:
 		_weapon_label.text = caption + reload_text
 	if has_dial():
 		if _field_touch != get_node(^"../Hud").is_touch_mode():
-			_place_dial()
+			_apply_layout()
 		_dial.update_alarm(_health_fill.anchor_right <= 0.30)
 		_instruments.sample(player, _field_touch, _field_insets)
 	if not _field_mode:

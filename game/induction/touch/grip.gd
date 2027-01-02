@@ -45,8 +45,10 @@ var _packing_defaults := false
 static func lesson_gap(touch: Control) -> float:
 	if not is_instance_valid(touch):
 		return 114.0
-	var base := LESSON_CLEARANCE if touch._touch_enabled() else 114.0
-	return maxf(base, 30.0 + ceilf(80.0 * minf(touch.interface_scale(), 1.28)))
+	var mobile: bool = touch._touch_enabled()
+	var base := LESSON_CLEARANCE if mobile else 114.0
+	var gap := maxf(base, 30.0 + ceilf(80.0 * minf(touch.interface_scale(), 1.28)))
+	return gap + AdaptiveFrame.TOUCH_VITALS if mobile else gap
 
 
 func _radius(action: StringName) -> float:

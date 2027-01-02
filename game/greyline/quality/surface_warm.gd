@@ -284,7 +284,8 @@ func run(cover: CanvasLayer) -> void:
 	_multi.instance_count = 1
 	_multi.set_instance_transform(0, Transform3D.IDENTITY)
 	var film := get_tree().get_first_node_in_group(&"transit_load_budget")
-	var batch_size := 3
+	var mobile := preload("res://game/greyline/quality/mobile_entry.gd").enabled()
+	var batch_size := 2 if mobile else 3
 	while _remaining() > _skies.size():
 		while is_instance_valid(film) and not film.take_load_slice():
 			await get_tree().process_frame
@@ -313,7 +314,15 @@ func run(cover: CanvasLayer) -> void:
 			sample.free()
 		_batch.clear()
 		var took := Time.get_ticks_usec() - start
-		batch_size = 2 if took > 125000 else mini(12, batch_size + 2)
+		if mobile:
+			# Avoid bouncing straight from a slow cold draw to another large
+			# batch. Cached submissions can grow again within a 30 Hz frame.
+			if took > 58000:
+				batch_size = maxi(1, batch_size / 2)
+			elif took < 38000:
+				batch_size = mini(6, batch_size + 1)
+		else:
+			batch_size = 2 if took > 125000 else mini(12, batch_size + 2)
 	# Change lens only after geometry samples have been retired.
 	while not _skies.is_empty():
 		while is_instance_valid(film) and not film.take_load_slice():

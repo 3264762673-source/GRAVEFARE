@@ -16,11 +16,13 @@ class Detail:
 	var near: Mesh
 	var far: Mesh
 	var rack: bool
+	var coach: bool
 	var reduced := false
 
 var _high: Array[Node3D] = []
 var _medium: Array[Node3D] = []
 var _details: Array[Detail] = []
+var _freight: Array[MeshInstance3D] = []
 var _tier: StringName
 var _passage_view: Viewport
 var _old_culling: bool
@@ -60,6 +62,7 @@ func _collect(paths: Array[NodePath], fixtures: Array[Node3D]) -> void:
 
 func _apply_tier(tier: StringName, _budget: float) -> void:
 	_tier = tier
+	_apply_yard_detail()
 	if not _details.is_empty():
 		_refresh_detail()
 	for fixture: Node3D in _high:
@@ -71,6 +74,7 @@ func _apply_tier(tier: StringName, _budget: float) -> void:
 ## Bind after the local material and display passes. Only known static meshes
 ## or rigid fittings qualify. The instance, pivots and overrides stay intact.
 func install_mobile_detail(libraries: Array[MeshLibrary]) -> void:
+	var coach := get_node_or_null("../Track/Cart/LetterBox/Coach")
 	var passage := get_node_or_null("../Generated/Navigation/SouthPassage")
 	if passage != null and not OS.has_feature("web"):
 		_passage_view = get_viewport()
@@ -85,6 +89,8 @@ func install_mobile_detail(libraries: Array[MeshLibrary]) -> void:
 		if item.mesh == null or item.skin != null or item.material_override == null:
 			continue
 		var path := item.mesh.resource_path
+		if coach != null and path.ends_with("/FreightBody.tres"):
+			_freight.append(item)
 		if not shapes.has(path):
 			continue
 		var pair := Detail.new()
@@ -92,9 +98,19 @@ func install_mobile_detail(libraries: Array[MeshLibrary]) -> void:
 		pair.near = item.mesh
 		pair.far = shapes[path]
 		pair.rack = path.ends_with("/Rack.tres")
+		pair.coach = coach != null and coach.is_ancestor_of(item)
 		_details.append(pair)
+	_apply_yard_detail()
 	set_process(not _details.is_empty())
 	_refresh_detail()
+
+
+func _apply_yard_detail() -> void:
+	# Freight bodies already ship with simpler index buffers. Only bias
+	# those rigid props, leaving the cart, switches and enemies untouched.
+	for body in _freight:
+		if is_instance_valid(body):
+			body.lod_bias = 1.0 if _tier == &"high" else (0.5 if _tier == &"medium" else 0.25)
 
 
 func _exit_tree() -> void:
@@ -119,10 +135,16 @@ func _refresh_detail() -> void:
 		# Use the nearest surface so long platforms retain their silhouette
 		# when the player walks alongside. Leave a dead band at each edge.
 		var radius := 15.0 if _tier == &"low" else 21.0
-		if pair.rack:
+		var margin := 4.0
+		# Cart trim disappears at 11.5 m. The general 15/21 m threshold
+		# kept it on its full mesh for the entire escort.
+		if pair.coach:
+			radius = 3.0 if _tier == &"low" else 5.0
+			margin = 1.0
+		elif pair.rack:
 			radius -= 4.0
 		if pair.reduced:
-			radius -= 4.0
+			radius -= margin
 		var far := _tier != &"high" and eye.distance_squared_to(closest) > radius * radius
 		if pair.reduced != far:
 			pair.node.mesh = pair.far if far else pair.near

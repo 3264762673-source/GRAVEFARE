@@ -908,7 +908,8 @@ func _reading_from(request: int, cover: CanvasLayer, from: int, previous: GameLe
 			and (level == previous if from == 0 else _departing(from, previous))
 
 
-func _read_scene(path: String, chapter: int = 0, from: int = 0, selected: bool = false) -> PackedScene:
+func _read_scene(path: String, chapter: int = 0, from: int = 0, selected: bool = false,
+		presentation: Array[Resource] = []) -> PackedScene:
 	var request := _field_request
 	var showing := selected or (from > 0 and chapter == from + 1 and _departing(from, level))
 	var covered := (_delivery != null and chapter > 0) or showing or chapter >= 3 or (chapter > 0 and (_mobile_entry or OS.has_feature("web")))
@@ -996,7 +997,18 @@ func _read_scene(path: String, chapter: int = 0, from: int = 0, selected: bool =
 		if not current.is_null() and not ResourceLoader.has_cached(path):
 			# Stage the unlocked scene on desktop too. Only dependency-free
 			# mesh data may run on workers, never a scripted PackedScene.
-			scene = await MobileEntry._stage(get_tree(), path, _field_progress, current) as PackedScene
+			var extra: Array[String] = []
+			if _mobile_entry and not prepared.is_empty() and chapter >= 2:
+				# The finisher and first-person fittings are dynamic loads.
+				# Stage them after admission while the arrival film can cover IO.
+				var engraver := load("res://game/induction/filigree/engraver.gd") as Script
+				for source: String in V2_WARM_SCENE_PATHS:
+					var resource_path := FpsPlayer.FIELD_STAGE_PATH if source == FpsPlayer.FINISHER_STAGE_PATH else source
+					if ResourceLoader.exists(resource_path):
+						extra.append(resource_path)
+				for id: StringName in engraver.chapter_models(chapter):
+					extra.append(engraver.model_path(id))
+			scene = await MobileEntry._stage(get_tree(), path, _field_progress, current, extra, presentation) as PackedScene
 		else:
 			scene = await MobileEntry.read(get_tree(), path, _field_progress) as PackedScene
 		if not is_inside_tree() or request != _field_request:
@@ -1122,7 +1134,8 @@ func _enter_induction(path: String, chapter: int, bookmark: StringName, from: in
 	var focus := get_viewport().gui_get_focus_owner() if from > 0 or selected else null
 	if campaign_metrics != null:
 		campaign_metrics.loading()
-	var scene := await _read_scene(path, chapter, from, selected)
+	var presentation: Array[Resource] = []
+	var scene := await _read_scene(path, chapter, from, selected, presentation)
 	if not is_inside_tree() or request != _field_request or is_queued_for_deletion():
 		return
 	if scene == null or (from > 0 and not _departing(from, previous)):
@@ -1157,6 +1170,7 @@ func _enter_induction(path: String, chapter: int, bookmark: StringName, from: in
 			channel.tree_exiting.connect(_discard_cover.bind(_field_cover.get_instance_id()), CONNECT_ONE_SHOT)
 		elif chapter >= 3 or (chapter == 2 and bookmark == &""):
 			await _finish_field_draws()
+			presentation.clear()
 		else:
 			# The foundry bookmark owns its ticket and input hold.
 			var saved := level
@@ -1291,12 +1305,18 @@ func _finish_field_draws() -> void:
 		var split_cast: bool = transit != null and chapter == 3 and warm.is_processing()
 		if split_cast:
 			warm.set_process(false)
-		lens.far = minf(depth, 5.0 if chapter == 3 else 10.0)
-		await get_tree().process_frame
-		if is_instance_valid(lens):
+		# Separate the hands, cart and platform draws on a cold mobile yard.
+		var ranges := [5.0 if chapter == 3 else 10.0]
+		if chapter == 3 and _mobile_entry:
+			ranges = [1.0, 6.0, 20.0]
+		for distance: float in ranges:
+			lens.far = minf(depth, distance)
+			await get_tree().process_frame
+			if not is_instance_valid(lens):
+				return
 			lens.far = depth
-		if not is_inside_tree() or not is_instance_valid(target) or level != target or cover != _field_cover:
-			return
+			if not is_inside_tree() or not is_instance_valid(target) or level != target or cover != _field_cover:
+				return
 		if split_cast:
 			await get_tree().process_frame
 			if not is_inside_tree() or not is_instance_valid(target) or level != target or cover != _field_cover:
@@ -1312,14 +1332,15 @@ func _finish_field_draws() -> void:
 		# The staging pass itself blocks field controls, so Transit.suspended() is
 		# true during this loop by design. Waiting on it here deadlocks the handoff
 		# when a reel has already failed or is unavailable.
-		var waiting: bool = _v2_warm_running or _entry_warmup.is_running()
-		if not waiting and stager.is_done() and not warm.is_processing() and not target.get_node("Orders").waiting_for_surfaces:
-			break
-		# Allow the optional SDK pass to continue in the background, but
-		# never release input before the chapter's required draws complete.
-		if Time.get_ticks_usec() >= warm_deadline and not target.get_node("Orders").waiting_for_surfaces:
-			push_warning("Field entry warmup exceeded 3 seconds, continuing with deferred warmup")
-			break
+		# Desktop may have no SurfaceWarm node. A skip still has to wait
+		# for scenery and actors. Only the optional SDK pass may time out.
+		if stager.is_done() and not warm.is_processing() and not _v2_warm_running \
+				and not target.get_node("Orders").waiting_for_surfaces:
+			if not _entry_warmup.is_running():
+				break
+			if Time.get_ticks_usec() >= warm_deadline:
+				push_warning("Field entry warmup exceeded 3 seconds, continuing with deferred warmup")
+				break
 		cover.set_progress(0.74 + 0.25 * stager.reveal_share())
 	if $CampaignScore.web_audio:
 		$CampaignScore.enter(chapter)
@@ -1583,13 +1604,12 @@ func _mount_level(scene: PackedScene, allow_tutorial: bool, first_wheel: StringN
 		_hud_bound = true
 		hud.call(&"bind", player, objective)
 		v2_hud.call(&"bind", player, objective)
-	# Keep the visor presentation for every playable field chapter. The legacy HUD
-	# remains available to the source and tests, but never appears in the shipped
-	# campaign so a chapter cannot switch to the old visual language.
+	# Hud owns the live crosshair, damage arcs and interaction feedback.
+	# Its V2 mode hides the classic panels while keeping those siblings visible.
 	var unified_hud: bool = v2_mode or field
 	var hud_requested: bool = hud.visible or v2_hud.visible or unified_hud
-	hud.call(&"set_v2_mode", v2_mode)
-	hud.visible = hud_requested and not unified_hud
+	hud.call(&"set_v2_mode", unified_hud)
+	hud.visible = hud_requested
 	v2_hud.visible = hud_requested and unified_hud
 	defence_indicator.visible = v2_hud.visible
 	if _mobile_audio:
@@ -2229,7 +2249,7 @@ func _set_gameplay_blocked(value: bool) -> void:
 func _set_gameplay_hud_visible(value: bool) -> void:
 	var unified_hud: bool = v2_mode or (level != null and is_field_level())
 	if hud != null:
-		hud.visible = value and not unified_hud
+		hud.visible = value
 	if v2_hud != null:
 		v2_hud.visible = value and unified_hud
 		# The reticle ring is a sibling of V2Hud. Its last draw otherwise

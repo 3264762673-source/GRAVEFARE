@@ -20,13 +20,17 @@ const FITTINGS := {
 var _issued: Dictionary[StringName, PackedScene] = {}
 
 
+static func model_path(id: StringName) -> String:
+	return "res://assets/client/greyline/armory/%s.tscn" % FITTINGS[id]
+
+
 func fitted_model(id: StringName, original: PackedScene) -> PackedScene:
 	# Far Beacon keeps its animated StarDial scene and shared optical material.
 	if not FITTINGS.has(id):
 		return original
 	# Repeated swaps reuse the immutable meshes while each instance owns its heat pulse.
 	if not _issued.has(id):
-		var model := load("res://assets/client/greyline/armory/%s.tscn" % FITTINGS[id]) as PackedScene
+		var model := load(model_path(id)) as PackedScene
 		if model == null:
 			push_error("Missing Field assembly for %s" % id)
 			return original
@@ -34,14 +38,21 @@ func fitted_model(id: StringName, original: PackedScene) -> PackedScene:
 	return _issued[id]
 
 
-## Load the first-person versions too. Racks use different meshes. Retain
-## the packed scenes on this grip across swaps and discard the sample nodes.
-func prepare_models(view: SubViewport, chapter: int = 0) -> void:
+static func chapter_models(chapter: int) -> Array[StringName]:
+	var ids: Array[StringName] = []
 	for id: StringName in FITTINGS:
 		# The rotary gun comes from the yard and bridge pads. The heavy
 		# minigun belongs to the old hall. Keep standalone previews complete.
 		if chapter > 0 and (id == &"heavy_minigun" or (id == &"chaingun" and chapter not in [3, 5])):
 			continue
+		ids.append(id)
+	return ids
+
+
+## Load the first-person versions too. Racks use different meshes. Retain
+## the packed scenes on this grip across swaps and discard the sample nodes.
+func prepare_models(view: SubViewport, chapter: int = 0) -> void:
+	for id: StringName in chapter_models(chapter):
 		if not is_instance_valid(view) or not is_inside_tree():
 			return
 		var model := fitted_model(id, null)

@@ -29,6 +29,7 @@ var _imports := {}
 var _denied := {}
 var _film_epoch := 0
 var _projecting := 0
+var reel_activity_ms := 0
 var _projection_tier: StringName = &""
 var _bridge: GameWaveHostBridge
 var _subscription := 0
@@ -128,6 +129,10 @@ func _index_imports(id: String) -> void:
 
 func _pack_progress(id: String, received: int, total: int) -> void:
 	# The SDK reports snapshots, not deltas. A retry may restart from zero.
+	if _projecting in [1, 2, 3, 4] and received > int(_received.get(id, 0)):
+		var group := id.get_slice("_", 0)
+		if group == _cinema_pack_id(_projecting, _projection_tier) or group == "film%d" % (_projecting + 1):
+			reel_activity_ms = Time.get_ticks_msec()
 	_received[id] = clampi(received, 0, total)
 
 
@@ -339,6 +344,7 @@ func projection(chapter: int, tier: StringName = &"", allow_download: bool = tru
 	cancel_projection()
 	var epoch := _film_epoch
 	_projecting = chapter
+	reel_activity_ms = Time.get_ticks_msec()
 	_projection_tier = tier
 	# Give any required map requests first use of the SDK download slots.
 	await get_tree().process_frame
@@ -459,6 +465,7 @@ func _write_reels(clip: String, epoch: int) -> bool:
 		for start in range(0, data.size(), 524288):
 			if not _reel_sink.store_buffer(data.slice(start, start + 524288)):
 				return false
+			reel_activity_ms = Time.get_ticks_msec()
 			await get_tree().process_frame
 			if not _current(epoch):
 				return false

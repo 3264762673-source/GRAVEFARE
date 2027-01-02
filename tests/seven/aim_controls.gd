@@ -23,6 +23,7 @@ func _run() -> void:
 	mission.set_physics_process(false)
 	player.set_input_owner(&"touch")
 	await u.frames(20)
+	_check_reticle("touch entry")
 	u.check(_prefs.aim_toggle and _prefs.gyro_mode == &"off", "fresh defaults")
 	await _rifle()
 	await _cycle_sights()
@@ -30,6 +31,7 @@ func _run() -> void:
 	await _mouse()
 	game.open_main_menu()
 	await u.frames(5)
+	u.check(not game.hud.get_node("Crosshair").is_visible_in_tree(), "menu hides sight")
 	game.queue_free()
 	await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	u.finish("AIM_CONTROLS_RESULT")
@@ -76,6 +78,7 @@ func _rifle() -> void:
 	game.resume()
 	await u.frames(4)
 	u.check(not intent.aim and not paused, "resume cannot re-enter aim")
+	_check_reticle("touch resume")
 
 
 func _gyro() -> void:
@@ -155,6 +158,14 @@ func _right_button(down: bool) -> void:
 	await u.frames(4)
 
 
+func _check_reticle(stage: String) -> void:
+	var sight: Control = game.hud.get_node("Crosshair")
+	u.check(sight.is_visible_in_tree() and sight.get_global_transform_with_canvas().origin.distance_to(
+			root.get_visible_rect().get_center()) < 1.0, stage + " centered sight")
+	for panel in ["FloatingHud", "StatusBar", "ArsenalBar", "KeySlots"]:
+		u.check(not game.hud.get_node(panel).is_visible_in_tree(), stage + " hides " + panel)
+
+
 func _mouse() -> void:
 	player.set_input_owner(&"desktop")
 	pad.force_visible = false
@@ -166,6 +177,7 @@ func _mouse() -> void:
 		_prefs.set_value(&"aim_toggle", toggle)
 		await _right_button(true)
 		u.check(player.input_owner == &"desktop" and intent.aim, "RMB enters aim")
+		_check_reticle("desktop aim")
 		await _right_button(false)
 		u.check(intent.aim == toggle, "RMB release follows setting")
 		if toggle:
@@ -179,3 +191,4 @@ func _mouse() -> void:
 	game.resume()
 	await u.frames(5)
 	u.check(not intent.aim and not paused, "desktop resume clears toggle")
+	_check_reticle("desktop resume")

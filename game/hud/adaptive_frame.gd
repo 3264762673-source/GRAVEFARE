@@ -2,6 +2,9 @@ extends RefCounted
 ## Geometry is in canvas units, including insets from TouchControls. Only the
 ## texture backing a map needs a conversion to the window's drawable pixels.
 
+## Additional space below the magazine on the touch visor.
+const TOUCH_VITALS := 36.0
+
 
 static func safe_rect(view: Vector2, inset: Vector4) -> Rect2:
 	var room := view - Vector2(inset.x + inset.z, inset.y + inset.w)
