@@ -71,7 +71,8 @@ func _route() -> void:
 					u.check(game._field_cover == null, "late skip goes straight to play")
 			break
 		u.check(seen, "station projected " + clip)
-		if not await _reach_play(chapter, 2400):
+		# A 24-second film can occupy more than 2400 frames on a 120 Hz screen.
+		if not await _reach_play(chapter, 2400, 90000):
 			return
 		u.check(game._field_cover == null and not menus.field_loading, "cover released")
 		u.check(not game.desktop_input.blocked and game.gameplay_hud_visible(), "input restored")
@@ -80,7 +81,7 @@ func _route() -> void:
 		u.data[clip] = _report
 		if chapter == 4:
 			game.restart_level()
-			if not await _reach_play(chapter, 2400):
+			if not await _reach_play(chapter, 2400, 90000):
 				return
 			u.check(_film_events(chapter).size() == 3, "retry skips movie")
 		game.open_main_menu()
@@ -133,7 +134,7 @@ func _fault_reels() -> void:
 				delivery.movie_ready.emit(clip)
 			break
 		u.check(observed, clip + " normal progress while film unavailable")
-		if not await _reach_play(chapter, 2400):
+		if not await _reach_play(chapter, 2400, 90000):
 			break
 		var expected := ["start", "first", "finish"] if chapter == 5 else ["start", "fail"]
 		u.check(_film_events(chapter) == expected, clip + " terminal phases")

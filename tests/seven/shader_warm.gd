@@ -3,6 +3,7 @@ extends SceneTree
 ## Every shader is submitted alone, twice. Check engine stderr as well:
 ## driver compilation failures can fall through to a fallback draw.
 ## -- --all-layers additionally exercises each exported selector value.
+## -- --chapter-plan draws every chapter with cold and revisited program sets.
 
 const VIEW := "res://game/greyline/quality/SurfaceWarm.tscn"
 var _paths: Array[String] = []
@@ -35,6 +36,9 @@ func _run() -> void:
 		quit(2)
 		return
 	var stage := load(VIEW) as PackedScene
+	if "--chapter-plan" in OS.get_cmdline_user_args():
+		await _check_chapters(stage)
+		return
 	var selectors := RegEx.create_from_string(r"\bfield_layer\s*==\s*(\d+)")
 	var all_layers := "--all-layers" in OS.get_cmdline_user_args()
 	_catalog("res://")
@@ -77,6 +81,38 @@ func _run() -> void:
 	_held.clear()
 	await process_frame
 	quit(0 if _failed == 0 and not _paths.is_empty() else 1)
+
+
+func _check_chapters(stage: PackedScene) -> void:
+	var plan := load("res://game/greyline/quality/field_shaders.gd") as Script
+	var warm := load("res://game/greyline/quality/surface_warm.gd") as Script
+	for chapter in range(1, 6):
+		var needed := {}
+		for group: String in plan.CHAPTERS:
+			if str(chapter) in group:
+				for path: String in plan.CHAPTERS[group]:
+					needed[path] = 3 if path in plan.INSTANCED else 1
+		warm._warmed.clear()
+		for lap in 2:
+			var view: SubViewport = stage.instantiate()
+			root.add_child(view)
+			view.begin_chapter(&"medium")
+			view.collect_cached(chapter)
+			await view.run(null)
+			for path: String in needed:
+				var bits := int(warm._warmed.get(path, 0))
+				if (bits & int(needed[path])) != needed[path]:
+					push_error("Missing submitted variant: " + path)
+					_failed += 1
+			if needed.is_empty() or view.pending != 0 or view._remaining() != 0:
+				_failed += 1
+			if (lap == 0 and (view.draws == 0 or view.canvas_draws == 0)) or (lap == 1 and view.variants != 0):
+				_failed += 1
+			print("CHAPTER_WARM ", chapter, " lap=", lap, " files=", needed.size(), " variants=", view.variants,
+					" draws=", view.draws, " canvas=", view.canvas_draws, " sky=", view.sky_draws)
+			view.free()
+	print("CHAPTER_WARM_RESULT failures=", _failed)
+	quit(0 if _failed == 0 else 1)
 
 
 func _submit(view: SubViewport, material: ShaderMaterial, record: Dictionary) -> int:

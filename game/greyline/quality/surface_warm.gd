@@ -22,12 +22,14 @@ var variants := 0
 ## Full two-light coverage remains available to the offline shader sweep.
 var compact := false
 static var _warmed: Dictionary[String, int] = {}
+static var _profile := ""
 static var _resident: Dictionary[String, Shader] = {}
 static var _templates: Dictionary[String, BaseMaterial3D] = {}
 static var _staged: Dictionary[String, bool] = {}
 var _submitted: Dictionary = {}
 
 const COMPACT_FOLDER := "res://game/greyline/quality/programs"
+const FieldShaders := preload("res://game/greyline/quality/field_shaders.gd")
 
 
 ## Pin a file-backed program without holding any chapter ShaderMaterial.
@@ -48,6 +50,12 @@ static func _retain(shader: Shader) -> bool:
 
 
 func _include(material: Material, instanced: bool) -> void:
+	while material != null:
+		_queue_surface(material, instanced)
+		material = material.next_pass
+
+
+func _queue_surface(material: Material, instanced: bool) -> void:
 	if material == null:
 		return
 	# Standard materials generate their shader from feature flags. Keep
@@ -81,10 +89,32 @@ static func _index(folder: String) -> void:
 			_files.append(path)
 
 
-## Include hidden HUD, post effects, sky and loaded scene resources that
-## have no live mesh yet. Only inspect resident shaders. Never read scenes
-## belonging to another chapter or pin their textures for the next map.
-func collect_cached() -> void:
+func begin_chapter(tier: StringName) -> void:
+	compact = true
+	var profile := "%s/%s/%s" % [RenderingServer.get_current_rendering_method(), tier, msaa_3d]
+	if profile != _profile:
+		_profile = profile
+		_warmed.clear()
+
+
+## Include the admitted chapter plus resident HUD and runtime effects.
+## Never open a scene or hold its textures to warm a program.
+func collect_cached(chapter: int = 0) -> void:
+	# Streamed builds retain original shader paths. A resident Shader alone
+	# has not submitted either the plain or the MultiMesh render pipeline.
+	var planned := {}
+	if chapter > 0:
+		for chapters: String in FieldShaders.CHAPTERS:
+			if str(chapter) in chapters:
+				for path: String in FieldShaders.CHAPTERS[chapters]:
+					planned[path] = true
+		for path: String in planned:
+			var shader := load(path) as Shader
+			if shader == null:
+				pending += 1
+				push_error("Missing chapter %d shader %s" % [chapter, path])
+				continue
+			_queue_shader(shader)
 	if _files.is_empty():
 		if ResourceLoader.exists(COMPACT_FOLDER + "/interface.gdshader"):
 			# The export groups every sky and canvas program in this folder.
@@ -94,30 +124,49 @@ func collect_cached() -> void:
 			for path in ["res://game", "res://effects", "res://assets"]:
 				_index(path)
 	for path in _files:
+		if planned.has(path):
+			continue
 		var shader := ResourceLoader.get_cached_ref(path) as Shader
-		if shader == null:
+		if shader == null or _resident.get(path) == shader:
 			continue
-		cached += 1
-		if compact and shader.get_mode() == Shader.MODE_SPATIAL:
-			# The editable game and streamed builds can use the original
-			# shader paths as well as the grouped mobile programs.
-			_retain(shader)
-			continue
-		if _seen[0].has(shader) or _seen[1].has(shader):
-			continue
-		var material := ShaderMaterial.new()
-		material.shader = shader
-		match shader.get_mode():
-			Shader.MODE_CANVAS_ITEM:
-				_canvas.append(material)
-				variants += 1
-			Shader.MODE_SKY:
-				_skies.append(material)
-				variants += 1
-			Shader.MODE_SPATIAL:
-				_include(material, false)
-			_:
-				pending += 1
+		if OS.is_debug_build() and chapter > 0:
+			print("FIELD_SHADER_EXTRA ", chapter, " ", path)
+		_queue_shader(shader)
+
+
+func _queue_shader(shader: Shader) -> void:
+	cached += 1
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	if shader.get_mode() == Shader.MODE_SPATIAL:
+		_include(material, false)
+		if shader.resource_path in FieldShaders.INSTANCED:
+			_include(material, true)
+		return
+	if compact and _retain(shader):
+		if _warmed.get(shader.resource_path, 0) & 1:
+			return
+		_submitted[shader] = 1
+	match shader.get_mode():
+		Shader.MODE_CANVAS_ITEM:
+			_canvas.append(material)
+		Shader.MODE_SKY:
+			_skies.append(material)
+		_:
+			pending += 1
+			return
+	variants += 1
+
+
+func collect_level(branch: Node) -> void:
+	_visit_materials(branch, _collect_live)
+
+
+func _collect_live(material: Material, instanced: bool) -> void:
+	while material != null:
+		if material is ShaderMaterial:
+			_queue_surface(material, instanced)
+		material = material.next_pass
 
 
 func collect(branch: Node) -> void:
@@ -210,8 +259,7 @@ func place_canvas(material: ShaderMaterial) -> void:
 	var plane := ColorRect.new()
 	plane.size = size
 	plane.material = material
-	if material.shader.resource_path == COMPACT_FOLDER + "/interface.gdshader":
-		plane.draw.connect(_draw_visor_shapes.bind(plane))
+	plane.draw.connect(_draw_visor_shapes.bind(plane))
 	add_child(plane)
 	_batch.append(plane)
 

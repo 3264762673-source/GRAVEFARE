@@ -27,6 +27,15 @@ func _expect(ok: bool, what: String) -> void:
 
 
 func _check_chapter(delivery: Node, chapter: int, isolated: bool) -> void:
+	var plan := load("res://game/greyline/quality/field_shaders.gd") as Script
+	var required := {}
+	for chapters: String in plan.CHAPTERS:
+		if str(chapter) in chapters:
+			for path: String in plan.CHAPTERS[chapters]:
+				required[path] = true
+				_expect(load(path) is Shader, "Missing shader for map%d: %s" % [chapter, path])
+	_expect(not required.is_empty(), "Empty chapter shader list")
+	print("STREAM_SHADERS map", chapter, " ", required.size())
 	var expected := {"route": chapter >= 3, "freight": chapter in [3, 5], "wings": chapter >= 4, "showcase": true}
 	if isolated:
 		for group in delivery._groups:

@@ -5,7 +5,7 @@ extends Node
 
 # Bump for changes to entry materials or camera layout in local builds. The SDK
 # also keys by hosted release (or application version), backend, tier and MSAA.
-const PLAN_REVISION := "gravefare-station-2"
+const PLAN_REVISION := "gravefare-field-3"
 # FieldEdge primes the first-person flare on its real weapon mesh while
 # MonsterPrewarm is active. The following effects are separate impact, shell
 # and glint paths. Do not repeat the FieldEdge draw in an SDK proxy.

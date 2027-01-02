@@ -1148,7 +1148,7 @@ func _enter_induction(path: String, chapter: int, bookmark: StringName, from: in
 	_mount_level(scene, false, bookmark)
 	if is_instance_valid(_field_cover):
 		var channel: Node = level.get_node("Orders")
-		if _mobile_entry or OS.has_feature("web"):
+		if _mobile_entry or OS.has_feature("web") or is_instance_valid(_delivery):
 			_prime_field_surfaces(level, channel)
 		if chapter == 1 and channel.preparing:
 			_field_cover.set_progress(0.74)
@@ -1235,7 +1235,7 @@ func _prime_field_surfaces(target: Node, channel: Node) -> void:
 		if not is_instance_valid(target) or level != target:
 			return
 		prime_field_melee(player.camera)
-	pass_view.compact = true
+	pass_view.begin_chapter(graphics.tier)
 	pass_view.collect(player)
 	pass_view.collect($EffectsDirector)
 	var fitter := player.view_model.find_child("Engraver", true, false)
@@ -1243,7 +1243,8 @@ func _prime_field_surfaces(target: Node, channel: Node) -> void:
 		await fitter.prepare_models(pass_view, field_chapter())
 		if not is_instance_valid(target) or level != target:
 			return
-	pass_view.collect_cached()
+	pass_view.collect_level(target)
+	pass_view.collect_cached(field_chapter())
 	await pass_view.run(_field_cover)
 	if not is_instance_valid(target) or level != target:
 		return
@@ -1314,7 +1315,9 @@ func _finish_field_draws() -> void:
 		var waiting: bool = _v2_warm_running or _entry_warmup.is_running()
 		if not waiting and stager.is_done() and not warm.is_processing() and not target.get_node("Orders").waiting_for_surfaces:
 			break
-		if Time.get_ticks_usec() >= warm_deadline:
+		# Allow the optional SDK pass to continue in the background, but
+		# never release input before the chapter's required draws complete.
+		if Time.get_ticks_usec() >= warm_deadline and not target.get_node("Orders").waiting_for_surfaces:
 			push_warning("Field entry warmup exceeded 3 seconds, continuing with deferred warmup")
 			break
 		cover.set_progress(0.74 + 0.25 * stager.reveal_share())
