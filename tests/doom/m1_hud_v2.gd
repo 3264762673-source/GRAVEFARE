@@ -32,11 +32,13 @@ func _run() -> void:
 
 	var badge_label := hud.get_node("%BadgeBandLabel") as Label
 	var bar_badge_label := hud.get_node("%BarBadgeBandLabel") as Label
-	u.check(badge_label.text == "ROOT ACCESS", "chapter 1 badge band says ROOT ACCESS for Root")
+	var root_badge := GameText.text("hud.badge.root", "ROOT ACCESS")
+	var sudo_badge := GameText.text("hud.badge.sudo", "SUDO ACCESS")
+	u.check(badge_label.text == root_badge, "chapter 1 badge band shows localized Root access")
 	root.get_node("GameState").call(&"set_protagonist", &"sudo")
 	await u.frames(2)
-	u.check(badge_label.text == "SUDO ACCESS", "badge band follows the chosen protagonist")
-	u.check(bar_badge_label.text == "SUDO ACCESS", "chapter 2 badge band follows the protagonist")
+	u.check(badge_label.text == sudo_badge, "badge band follows the chosen protagonist")
+	u.check(bar_badge_label.text == sudo_badge, "chapter 2 badge band follows the protagonist")
 
 	var list: Control = hud.get_node("%WeaponList")
 	u.check(int(list.call(&"row_count")) == 3, "weapon list has pistol/rifle/shotgun rows")
@@ -77,19 +79,33 @@ func _run() -> void:
 
 	# Push card: all GameState notices use it, the first stays readable, the next queues.
 	var card: PanelContainer = hud.get_node("%NotificationCard")
-	root.get_node("GameState").call(&"notify", &"key.collected", "获得红色访问令牌", {})
+	var label: Label = card.get_node("Body/Text")
+	var state := root.get_node("GameState")
+	var red := GameText.text("v2.key.red", "red")
+	var token_params := {"color": func() -> String: return GameText.text("v2.key.red", "red")}
+	var token_text := GameText.text("key.collected", "", {"color": red})
+	var secret_text := GameText.text("secret.found", "")
+	state.call(&"notify", &"key.collected", "Got the {color} access token", token_params)
 	await u.frames(2)
 	u.check(card.visible and String(card.call(&"notice_type")) == "token", "token notice shows in the push card with a token icon type")
-	u.check(String(hud.call(&"current_notice")).contains("令牌"), "push card shows the notice text")
+	u.check(not red.is_empty() and token_text.contains(red) and not token_text.contains("{color}")
+			and label.is_visible_in_tree() and label.text == token_text
+			and hud.current_notice() == token_text and card.current_key() == &"key.collected",
+			"push card shows the localized token color and notice text")
 	u.check(String(card.get_node("Body/IconBox/TypeIcon").get("kind")) == "token", "token notice draws the token glyph")
-	root.get_node("GameState").call(&"notify", &"key.collected", "获得红色访问令牌", {})
+	state.call(&"notify", &"key.collected", "Got the {color} access token", token_params)
 	await u.frames(2)
 	u.check(int(card.call(&"queue_size")) == 0, "identical notice inside the repeat guard does not queue")
-	root.get_node("GameState").call(&"notify", &"secret.found", "发现秘密！", {})
+	state.call(&"notify", &"secret.found", "Secret found!", {})
 	await u.frames(2)
-	u.check(String(hud.call(&"current_notice")).contains("令牌") and int(card.call(&"queue_size")) == 1, "second notice queues behind the first")
+	u.check(card.queue_size() == 1, "second notice queues behind the first")
+	u.check(card.current_key() == &"key.collected" and label.text == token_text
+			and hud.current_notice() == token_text, "queued notice does not replace the token early")
 	await u.frames(125)
-	u.check(String(hud.call(&"current_notice")).contains("秘密") and String(card.call(&"notice_type")) == "secret", "queued secret notice shows after the minimum time")
+	u.check(card.queue_size() == 0 and card.current_key() == &"secret.found"
+			and card.notice_type() == &"secret", "queued secret notice advances exactly once")
+	u.check(not secret_text.is_empty() and label.is_visible_in_tree() and label.text == secret_text
+			and hud.current_notice() == secret_text, "queued secret notice shows its localized text")
 	u.check(String(card.get_node("Body/IconBox/TypeIcon").get("kind")) == "secret", "secret notice draws the secret glyph")
 	await u.frames(125)
 	u.check(not card.visible, "push card hides after its stay time")
