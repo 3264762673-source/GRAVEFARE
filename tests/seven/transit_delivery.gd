@@ -27,6 +27,10 @@ func _run() -> void:
 	if not u.out_dir.is_absolute_path() or not OS.get_user_data_dir().begins_with(u.out_dir + "/"):
 		quit(2)
 		return
+	for profile in ["mobile-low", "mobile-mid", "mobile-high", "medium", "high", "", null, 100]:
+		var expected := &"high" if profile in ["mobile-mid", "mobile-high"] else &"low"
+		u.check(Cinema.delivery_tier(true, profile) == expected, "Android mounted profile " + str(profile))
+		u.check(Cinema.delivery_tier(false, profile) == &"low", "non-Android " + str(profile))
 	delivery = Reels.new()
 	root.add_child(delivery)
 	delivery.add_to_group(&"field_delivery")

@@ -33,6 +33,15 @@ var _prefix := ""
 var _reload: PackedScene
 
 
+func _forwarded_focus() -> void:
+	super._forwarded_focus()
+	var film := game.get_node_or_null("FieldCover/Transit")
+	if film != null and not film._focused:
+		film._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	if film != null and not film._window_active:
+		film._notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_IN)
+
+
 func _run() -> void:
 	u = Util.new(self)
 	if (
@@ -233,7 +242,7 @@ func _focus_cover() -> void:
 	_tap(_menu.induction_button)
 	if not await _reach_play(1) or not await _victory(1):
 		return
-	await _cross(2, "close")
+	await _cross(2, "finish")
 
 
 func _handoff() -> void:
@@ -391,16 +400,16 @@ func _ticket_branches() -> void:
 
 func _late() -> void:
 	_tap(_menu.yard_button)
-	if not await _reach_play(3) or not await _victory(3):
+	if not await _reach_play(3, 2400) or not await _victory(3):
 		return
 	if not await _cross(4, "finish"):
 		return
-	u.check(_sample_count == 3 and _seam_cycle == 3, "only three ambient cycles")
+	u.check(_sample_count >= 4 and _seam_cycle >= 4, "ambient cycles cover a late map")
 	u.check(not _seams.is_empty() and _seams.min() > 0.08, "no black join on actual scene")
 	u.data["seams"] = [_seams.size(), _seams.min(), _seams.max()]
-	u.check(_report.get("progress_only_us", 0) > 29000000, "ambient to progress while still held")
+	u.check(_report.get("extended_tail_us", 0) > 29000000, "tail still visible while staging")
 	u.check(
-			_report.release_us > _report.get("progress_only_us", INF),
+			_report.release_us > _report.get("extended_tail_us", INF),
 			"30 seconds cannot grant control"
 	)
 
@@ -572,13 +581,11 @@ func _cross(chapter: int, terminal: String) -> bool:
 		await process_frame
 		if _profile == "slow" and is_instance_valid(_held):
 			var film := game.get_node_or_null("FieldCover/Transit")
-			if film != null and not film.running and not _report.has("progress_only_us"):
-				_report["progress_only_us"] = Time.get_ticks_usec() - _start_us
+			if film != null and film._cycle >= 4 and not _report.has("extended_tail_us"):
+				_report["extended_tail_us"] = Time.get_ticks_usec() - _start_us
 				_hold_until = Time.get_ticks_msec() + 150
-				u.check(
-						film._decoder.stream == null and not film._decoder.is_playing(),
-						"exhausted media cleared"
-				)
+				u.check(film.running and not film.map_ready and film._decoder.stream != null,
+						"ambient tail continues until the map is ready")
 			if Time.get_ticks_msec() >= _hold_until:
 				_held.set_process(true)
 				_held = null
@@ -724,8 +731,8 @@ func _background() -> void:
 			break
 	await _draws(4)
 	u.check(
-			film.suspended() and not film.running and film._decoder.stream == null,
-			"background projector cleared"
+			film.suspended() and film.running and film._decoder.paused and film._decoder.stream != null,
+			"background pauses the current film without skipping it"
 	)
 	u.check(
 			_scene_ready and game._field_cover != null and paused,
@@ -951,6 +958,7 @@ func _edge(down: bool) -> void:
 		5:
 			var button := InputEventMouseButton.new()
 			button.button_index = MOUSE_BUTTON_LEFT
-			button.position = skip_position
+			button.position = root.get_final_transform() * skip_position
+			button.global_position = button.position
 			button.pressed = down
 			Input.parse_input_event(button)

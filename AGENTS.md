@@ -1,8 +1,10 @@
 # World game development rules
 
+GameStudio builds the checkout directly. Keep the root Schema v2 `gamewave-resource-packs.json`, catalog fonts, streamed scenes and source reels together. After editing campaign assets, fonts, localization or startup scenes, regenerate with `python3 -B tools/field/stream_release.py --sync-root` and check with `--check-root`. Use the project's Godot 4.8 for both. Check that `gamewave packs check --project .` reports `PACKS_OK` (the CLI can exit zero when unconfigured). Exercise `tools/field/check_stream_delivery.py` against a direct root build and check the chapter 2 first video frame with `test_stream_foundry.py --direct`. Leave authored scenes and original fonts available for editing.
+
 For chapter material or warmup changes, run `python3 -B tools/field/test_stream_foundry.py "$low" "$out" --engine godot-agent --revisit` on a fresh mobile-low export. Keep chapter textures out of the program cache. See [G2-MEM](docs/execution/G2-MEM.md).
 
-For streamed menu changes, check `--menu-only` and `--entry-only` with separate empty output directories. Keep the authored Marine subtree intact in the editor. Only the release copy defers its shared models until after the menu accepts input. Verify WebFixed and native pack sizes independently.
+For streamed menu changes, check `--menu-only` and `--entry-only` with separate empty output directories. Keep the authored Marine subtree intact in the editor. Only the streamed entry defers its shared models until after the menu accepts input. Verify WebFixed and native pack sizes independently.
 
 For transit CG tiers, keep `game/greyline/transit/cinema_tiers.gd` synchronized with the 24 bundled OGV files in `assets/client/greyline/cinema/`, including each file's dimensions, byte count and SHA-256.
 

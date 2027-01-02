@@ -1,9 +1,9 @@
 [gd_resource type="Theme" load_steps=10 format=3]
 
-[ext_resource type="Font" path="res://assets/fonts/noto-sans-sc/font.ttf" id="1_ui_font"]
+[ext_resource type="Font" path="res://assets/fonts/noto-sans-sc/catalog.ttf" id="1_ui_font"]
 
 [ext_resource type="Font" path="res://assets/fonts/notosansthai/font.ttf" id="2_thai"]
-[ext_resource type="Font" path="res://assets/fonts/notosanskr/font.ttf" id="3_kr"]
+[ext_resource type="Font" path="res://assets/fonts/notosanskr/catalog.ttf" id="3_kr"]
 
 [sub_resource type="FontVariation" id="thai_400"]
 base_font = ExtResource("2_thai")

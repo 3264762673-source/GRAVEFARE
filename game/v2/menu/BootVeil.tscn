@@ -1,9 +1,9 @@
 [gd_scene load_steps=22 format=3]
 
-[ext_resource type="Font" path="res://assets/fonts/generated/ui_font.tres" id="font_intl"]
+[ext_resource type="Font" path="res://assets/fonts/generated/field_font.tres" id="font_intl"]
 [ext_resource type="Script" path="res://game/v2/menu/boot_veil.gd" id="1_script"]
-[ext_resource type="FontFile" path="res://assets/fonts/noto-serif-sc/font.ttf" id="2_serif"]
-[ext_resource type="FontFile" path="res://assets/fonts/noto-sans-sc/font.ttf" id="3_sans"]
+[ext_resource type="FontFile" path="res://assets/fonts/noto-serif-sc/catalog.ttf" id="2_serif"]
+[ext_resource type="FontFile" path="res://assets/fonts/noto-sans-sc/catalog.ttf" id="3_sans"]
 [ext_resource type="Shader" path="res://game/v2/menu/title_metal.gdshader" id="4_metal"]
 
 [ext_resource type="Script" path="res://game/v2/menu/fare_plate.gd" id="5_dial"]

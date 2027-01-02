@@ -6,11 +6,17 @@ const AdaptiveFrame = preload("res://game/hud/adaptive_frame.gd")
 const Cinema = preload("res://game/greyline/transit/cinema.gd")
 const MAIN_SECONDS := 24.0
 const TAIL_SECONDS := 2.0
-const MAX_TAILS := 3
+const REEL_TIMEOUT_MS := 45000
+const SLOW_FRAME_US := 38000
+var _next_draw := 0
+var _last_tick := 0
+var _recovery_draw := -2
 signal closed(phase: String)
 var first_drawn := false
 var running := false
 var awaiting_reel := false
+var map_ready := false
+var _tier: StringName = &"low"
 var _delivery: Node
 var _frame_size: Vector2
 var _clip: String
@@ -47,6 +53,18 @@ func _ready() -> void:
 	set_process(false)
 
 
+# Scene reveals, shaders and enemy rehearsals share one submission per
+# rendered frame. A missed video frame reserves the next draw for playback.
+func take_load_slice() -> bool:
+	if not running:
+		return true
+	var frame := Engine.get_frames_drawn()
+	if frame < _next_draw:
+		return false
+	_next_draw = frame + 1
+	return true
+
+
 func _process(_delta: float) -> void:
 	if not is_instance_valid(_controls) or not _cover.visible or _cover.is_queued_for_deletion():
 		close("close")
@@ -54,8 +72,16 @@ func _process(_delta: float) -> void:
 	$Rotate.visible = _controls.is_portrait()
 	if not running:
 		return
+	var tick := Time.get_ticks_usec()
+	if _last_tick > 0 and tick - _last_tick > SLOW_FRAME_US and Engine.get_frames_drawn() > _recovery_draw + 1:
+		_recovery_draw = Engine.get_frames_drawn()
+		_next_draw = _recovery_draw + 1
+	_last_tick = tick
+	if not _awake or not _focused or not _window_active:
+		return
 	if awaiting_reel:
-		if not is_instance_valid(_delivery) or not _delivery.preparing(_chapter - 1):
+		_show_progress()
+		if not is_instance_valid(_delivery) or not _delivery.preparing(_chapter - 1) or Time.get_ticks_msec() - _last_move_ms > REEL_TIMEOUT_MS:
 			close("fail")
 		return
 	_layout()
@@ -83,10 +109,11 @@ func _process(_delta: float) -> void:
 			RenderingServer.frame_post_draw.connect(_drawn, CONNECT_ONE_SHOT)
 
 
-func begin(chapter: int, observer: Node, controls: Control) -> void:
+func begin(chapter: int, observer: Node, controls: Control, tier: StringName = &"low") -> void:
 	if _chapter != 0 or chapter < 2 or chapter > 5:
 		return
 	_chapter = chapter
+	_tier = tier
 	_clip = "transit%d%d" % [chapter - 1, chapter]
 	_frame_size = Vector2(Cinema.CLIPS[_clip].size)
 	_delivery = get_tree().get_first_node_in_group(&"field_delivery")
@@ -102,10 +129,14 @@ func begin(chapter: int, observer: Node, controls: Control) -> void:
 	if focus != null:
 		focus.release_focus()
 	running = true
+	add_to_group(&"transit_load_budget")
 	_observe("start")
 	set_process(true)
-	if _delivery != null and _delivery.preparing(chapter - 1) and _delivery.movie(_clip).is_empty():
-		# The regular progress screen stays in control during a cold download.
+	if _delivery != null and _delivery.preparing(chapter - 1):
+		# Wait for the requested tier even when the base file is cached.
+		# Keep the skip command live while the map mounts behind this layer.
+		$Film.show()
+		_last_move_ms = Time.get_ticks_msec()
 		awaiting_reel = true
 		_delivery.movie_ready.connect(_reel_arrived)
 		return
@@ -113,7 +144,7 @@ func begin(chapter: int, observer: Node, controls: Control) -> void:
 
 
 func _reel_arrived(clip: String) -> void:
-	if running and awaiting_reel and clip == _clip:
+	if running and awaiting_reel and (clip == _clip or clip == _clip + "_" + String(_tier)):
 		awaiting_reel = false
 		_delivery.movie_ready.disconnect(_reel_arrived)
 		_project()
@@ -124,7 +155,7 @@ func _project() -> void:
 		return
 	_changing = false
 	var base_clip := _clip if _cycle == 0 else _clip + "_tail"
-	var clip := Cinema.variant(base_clip, _quality_tier())
+	var clip := Cinema.variant(base_clip, _tier, _delivery)
 	_frame_size = Vector2(Cinema.metadata(clip).get("size", Cinema.metadata(base_clip).size))
 	_layout()
 	var path: String = load("res://game/greyline/quality/field_delivery.gd").resolve(get_tree(), Cinema.path(clip))
@@ -142,30 +173,15 @@ func _project() -> void:
 	_last_move_ms = Time.get_ticks_msec()
 	_decoder.stream = stream
 	_decoder.play()
+	_decoder.paused = not _awake or not _focused or not _window_active
+
+
+func playing_main() -> bool:
+	return running and _cycle == 0
 
 
 func _quality_tier() -> StringName:
-	var selected := &"auto"
-	if is_instance_valid(_observer):
-		var settings: Node = _observer.get_node_or_null(^"GameSettings")
-		if settings != null:
-			var raw: Variant = settings.get(&"quality")
-			if raw is String or raw is StringName:
-				selected = StringName(raw)
-		if selected == &"auto":
-			var graphics: Node = _observer.get_node_or_null(^"GraphicsQuality")
-			if graphics != null:
-				var current: Variant = graphics.get(&"tier")
-				if current is String or current is StringName:
-					selected = StringName(current)
-	# Cutscenes ship in two delivery tiers. The visual settings keep their
-	# existing three-level contract, while the middle movie choice follows the
-	# low movie pack to avoid downloading the high-quality pack on mobile.
-	if selected == &"medium":
-		selected = &"low"
-	if selected not in [&"high", &"low"]:
-		selected = &"low" if _mobile else &"high"
-	return selected
+	return _tier
 
 
 func _ended() -> void:
@@ -174,7 +190,7 @@ func _ended() -> void:
 	var duration := MAIN_SECONDS if _cycle == 0 else TAIL_SECONDS
 	if _position < duration - 0.5:
 		close("fail")
-	elif _cycle == MAX_TAILS:
+	elif map_ready:
 		close("finish")
 	else:
 		_cycle += 1
@@ -240,8 +256,9 @@ func _notification(what: int) -> void:
 			close("close")
 		_:
 			return
-	if not _awake or not _focused or not _window_active:
-		close("close")
+	if running and is_instance_valid(_decoder):
+		_decoder.paused = not _awake or not _focused or not _window_active
+		_last_move_ms = Time.get_ticks_msec()
 
 
 func suspended() -> bool:
@@ -255,13 +272,12 @@ func suspended() -> bool:
 
 
 func _input(event: InputEvent) -> void:
-	if _chapter == 0 or not is_instance_valid(_controls) or _controls._blocked():
+	if not running or _chapter == 0 or not is_instance_valid(_controls) or _controls._blocked():
 		return
-	# The cover still owns all edges when the film has returned to progress.
+	# Once skipped, leave retry/cancel controls on the transfer panel usable.
 	get_viewport().set_input_as_handled()
 	if (
-			not running
-			or suspended()
+			suspended()
 			or event.device == InputEvent.DEVICE_ID_EMULATION
 			or event.is_echo()
 	):
@@ -296,6 +312,9 @@ func close(phase: String) -> void:
 	if not running:
 		return
 	running = false
+	remove_from_group(&"transit_load_budget")
+	set_process(false)
+	$Rotate.hide()
 	if awaiting_reel:
 		awaiting_reel = false
 		if is_instance_valid(_delivery) and _delivery.movie_ready.is_connected(_reel_arrived):
@@ -303,13 +322,13 @@ func close(phase: String) -> void:
 		if phase == "finish":
 			phase = "fail"
 	_observe(phase)
-	closed.emit(phase)
 	$Film.hide()
 	_picture.texture = null
 	_decoder.stop()
 	_decoder.stream = null
 	if RenderingServer.frame_post_draw.is_connected(_drawn):
 		RenderingServer.frame_post_draw.disconnect(_drawn)
+	closed.emit(phase)
 
 
 func _exit_tree() -> void:

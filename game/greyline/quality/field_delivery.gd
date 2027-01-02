@@ -29,6 +29,10 @@ var _imports := {}
 var _denied := {}
 var _film_epoch := 0
 var _projecting := 0
+var _projection_tier: StringName = &""
+var _bridge: GameWaveHostBridge
+var _subscription := 0
+var cinema_tier: StringName = &"low"
 var _reel_sink: FileAccess
 var _temporary := ""
 var _movies := {}
@@ -50,6 +54,23 @@ static func install(host: Node) -> Node:
 	owner.add_to_group(&"field_delivery")
 	owner._configure(catalog)
 	return owner
+
+
+func _ready() -> void:
+	if not OS.has_feature("android") or OS.has_feature("web"):
+		return
+	_bridge = await GameWave.host_bridge()
+	if not is_inside_tree() or not is_instance_valid(_bridge):
+		return
+	_subscription = _bridge.subscribe("game.info_changed", _refresh_profile)
+	_refresh_profile({})
+
+
+func _refresh_profile(_payload: Dictionary) -> void:
+	var reply := _bridge.get_mobile_info()
+	var data: Variant = reply.get("data")
+	var profile: Variant = data.get("selected_profile") if reply.get("status") == "ok" and data is Dictionary else null
+	cinema_tier = Cinema.delivery_tier(OS.has_feature("android") and not OS.has_feature("web"), profile)
 
 
 func _configure(catalog: Variant) -> void:
@@ -199,6 +220,10 @@ func require_groups(groups: Array, cover: CanvasLayer, first: bool) -> bool:
 	panel.process_mode = Node.PROCESS_MODE_ALWAYS
 	cover.add_child(panel)
 	panel.begin(cover, first)
+	# The transfer controls belong beneath the film. They become usable on skip.
+	var film := cover.get_node_or_null("Transit")
+	if film != null:
+		cover.move_child(film, -1)
 	var ok := false
 	while is_inside_tree() and is_instance_valid(panel):
 		var code := await _batch(groups, panel)
@@ -209,6 +234,8 @@ func require_groups(groups: Array, cover: CanvasLayer, first: bool) -> bool:
 			ok = true
 			break
 		_last_group_error = code
+		if is_instance_valid(film):
+			film.close("fail")
 		if code == "PACK_CANCELLED" or not await panel.offer_retry(code, code not in TERMINAL):
 			break
 	if is_instance_valid(panel):
@@ -243,8 +270,8 @@ func prefetch(chapter: int, tier: StringName = &"") -> void:
 		await _batch(_required_groups(["field", "map%d" % chapter]))
 	# Warm only the tier selected by the caller. This keeps high and low cinema
 	# payloads in separate packs and lets the transition join the verified cache.
-	if chapter in [1, 2, 3, 4] and tier in [&"high", &"low"]:
-		await require_cinema_tier(chapter, tier)
+	if chapter == 2 and tier in [&"high", &"low"]:
+		await projection(1, tier)
 
 
 # A win must stay actionable without a network connection. This optional
@@ -259,7 +286,7 @@ func request_portrait() -> bool:
 
 
 func _cinema_pack_id(chapter: int, tier: StringName) -> String:
-	var selected := "low" if tier == &"low" else "high"
+	var selected := "high" if tier == &"high" else "low"
 	return "cinema-%s-t%d%d" % [selected, chapter, chapter + 1]
 
 
@@ -274,12 +301,18 @@ func require_cinema_tier(chapter: int, tier: StringName, cover: CanvasLayer = nu
 	var pack_id := _cinema_pack_id(chapter, tier)
 	if not _groups.has(pack_id):
 		return true
-	# Use the regular group flow so the Transfer panel owns cancellation,
-	# progress and retry. The chapter cover is a BootVeil, not that panel.
-	if not await require_groups([pack_id], cover, false):
-		_last_cinema_cancelled = _last_group_error == "PACK_CANCELLED"
+	var epoch := _film_epoch
+	# The cover is a CanvasLayer, never a Transfer panel. Background jobs have
+	# no UI owner, and must retire before a different reel uses the shared sink.
+	if cover != null:
+		if not await require_groups([pack_id], cover, false):
+			_last_cinema_cancelled = _last_group_error == "PACK_CANCELLED"
+			return false
+	elif await _batch([pack_id], null, epoch) != "":
 		return false
-	var selected := "low" if tier == &"low" else "high"
+	if not _current(epoch):
+		return false
+	var selected := "high" if tier == &"high" else "low"
 	var clip := "transit%d%d_%s" % [chapter, chapter + 1, selected]
 	var tail := "transit%d%d_tail_%s" % [chapter, chapter + 1, selected]
 	for name in [clip, tail]:
@@ -288,8 +321,8 @@ func require_cinema_tier(chapter: int, tier: StringName, cover: CanvasLayer = nu
 			_movies[name] = target
 			_movies[Cinema.path(name).get_file().get_basename()] = target
 			continue
-		await _unpack(name, _film_epoch)
-		if not _movies.has(name):
+		await _unpack(name, epoch)
+		if not _current(epoch) or not _movies.has(name):
 			return false
 	return true
 
@@ -301,31 +334,34 @@ func cinema_cancelled() -> bool:
 func projection(chapter: int, tier: StringName = &"", allow_download: bool = true) -> void:
 	# Optional video never gates the next chapter. Do not fetch the next
 	# map here: paid maps must wait for the ticket check.
-	if chapter < 1 or chapter > 5 or preparing(chapter):
+	if chapter < 1 or chapter > 5 or (preparing(chapter) and tier == _projection_tier):
 		return
 	cancel_projection()
 	var epoch := _film_epoch
 	_projecting = chapter
+	_projection_tier = tier
 	# Give any required map requests first use of the SDK download slots.
 	await get_tree().process_frame
 	if not _current(epoch):
 		return
 	var main := "transit%d%d" % [chapter, chapter + 1]
-	var names: Array[String] = []
-	if chapter == 5:
-		names = ["after_two_taps"]
-	else:
-		names = [main, main + "_tail"]
-	var selected_tier := tier if tier in [&"high", &"low"] else &""
-	if not allow_download and selected_tier != &"" and not mounted(_cinema_pack_id(chapter, selected_tier)):
+	var has_tier := chapter < 5 and tier in [&"high", &"low"] and _groups.has(_cinema_pack_id(chapter, tier))
+	var group := "epilogue" if chapter == 5 else "film%d" % (chapter + 1)
+	if not allow_download and not mounted(_cinema_pack_id(chapter, tier) if has_tier else group):
 		_projecting = 0
 		return
-	if chapter < 5 and selected_tier != &"":
-		Cinema.register_bundled_variants()
-		var selected_main := Cinema.variant(main, selected_tier)
-		var selected_tail := Cinema.variant(main + "_tail", selected_tier)
-		if selected_main != main and selected_tail != main + "_tail":
-			names = [selected_main, selected_tail]
+	if has_tier:
+		var ready := await require_cinema_tier(chapter, tier)
+		if not _current(epoch):
+			return
+		if ready:
+			# Cached clips do not emit _unpack's per-file signal.
+			movie_ready.emit(main)
+			if _current(epoch):
+				_projecting = 0
+			return
+	# Older manifests and failed optional tiers can still show the base film.
+	var names := ["after_two_taps"] if chapter == 5 else [main, main + "_tail"]
 	var pending: Array[String] = []
 	for clip: String in names:
 		var target := "user://field_%s.ogv" % clip
@@ -338,10 +374,7 @@ func projection(chapter: int, tier: StringName = &"", allow_download: bool = tru
 			_movies.erase(clip)
 			pending.append(clip)
 	if not pending.is_empty():
-		var group := "epilogue" if chapter == 5 else "film%d" % (chapter + 1)
-		if selected_tier != &"" and chapter < 5 and names[0].ends_with("_%s" % selected_tier):
-			group = _cinema_pack_id(chapter, selected_tier)
-		if await _batch([group], null, epoch) == "":
+		if (allow_download or mounted(group)) and await _batch([group], null, epoch) == "":
 			for clip in pending:
 				if not _current(epoch):
 					return
@@ -451,6 +484,8 @@ func movie(path: String) -> String:
 
 
 func _exit_tree() -> void:
+	if _subscription != 0 and is_instance_valid(_bridge):
+		_bridge.unsubscribe(_subscription)
 	cancel_projection()
 	if is_instance_valid(_loader):
 		_loader.cancel_pending()

@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="Font" path="res://assets/fonts/generated/ui_font.tres" id="font_intl"]
+[ext_resource type="Font" path="res://assets/fonts/generated/field_font.tres" id="font_intl"]
 [ext_resource type="Script" path="res://game/induction/epilogue/field_epilogue.gd" id="1_report"]
 [ext_resource type="Script" path="res://game/induction/order_seal.gd" id="2_clock"]
-[ext_resource type="FontFile" path="res://assets/fonts/noto-serif-sc/font.ttf" id="3_serif"]
+[ext_resource type="FontFile" path="res://assets/fonts/noto-serif-sc/catalog.ttf" id="3_serif"]
 [ext_resource type="PackedScene" path="res://game/induction/epilogue/Stat.tscn" id="4_stat"]
 
 [ext_resource type="PackedScene" path="res://game/seven/arrival/Commute.tscn" id="7_guest"]

@@ -72,10 +72,21 @@ static func register_bundled_variants() -> void:
 		register_variant(row.clip, row.tier, row.path, row.bytes, row.size, row.sha256)
 
 
-static func variant(clip: String, tier: StringName) -> String:
+# Only the mounted native Android package can opt in to 1080p. A graphics
+# setting, requested profile or browser user agent is not a delivery profile.
+static func delivery_tier(android: bool, profile: Variant) -> StringName:
+	if android and profile is String and profile in ["mobile-mid", "mobile-high"]:
+		return &"high"
+	return &"low"
+
+
+static func variant(clip: String, tier: StringName, delivery: Node = null) -> String:
 	var candidate := "%s_%s" % [clip, String(tier)]
 	var entry: Dictionary = _variants.get(candidate, {})
-	return candidate if not entry.is_empty() and FileAccess.file_exists(entry.path) else clip
+	if entry.is_empty():
+		return clip
+	var resolved: String = delivery.movie(entry.path) if delivery != null else entry.path
+	return candidate if not resolved.is_empty() and FileAccess.file_exists(resolved) else clip
 
 
 static func path(clip: String) -> String:

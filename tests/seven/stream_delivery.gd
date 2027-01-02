@@ -58,10 +58,16 @@ func _check_cinema_tiers(delivery: Node) -> void:
 		tiers = [&"high"]
 	for tier in tiers:
 		for chapter in range(1, 5):
-			_expect(await delivery.require_cinema_tier(chapter, tier, null), "Cinema pack unavailable %s t%d" % [tier, chapter])
+			# Exercise the campaign scheduler. Calling the low-level loader directly
+			# would pass even if a cold campaign never requested a reel.
+			await delivery.projection(chapter, tier)
+			var group := "cinema-%s-t%d%d" % [tier, chapter, chapter + 1]
+			_expect(delivery.mounted(group), "Cinema pack unavailable " + group)
 			var stem := "transit%d%d_%s" % [chapter, chapter + 1, tier]
 			var tail := "transit%d%d_tail_%s" % [chapter, chapter + 1, tier]
 			for clip in [stem, tail]:
+				var base := String(clip).trim_suffix("_" + String(tier))
+				_expect(cinema.variant(base, tier, delivery) == clip, "Mounted variant selected " + clip)
 				var authored: String = cinema.path(clip)
 				var movie: String = delivery.movie(authored)
 				var video: VideoStream = cinema.stream(clip, movie)
@@ -97,7 +103,8 @@ func _run() -> void:
 		quit(1)
 		return
 	print("STREAM_STATION ", Time.get_ticks_msec() - start)
-	var game := load("res://game/GameRoot.tscn") as PackedScene
+	var entry := load("res://game/greyline/quality/mobile_entry.gd") as Script
+	var game := load(entry.STREAM_ROOT) as PackedScene
 	_expect(game != null and game.can_instantiate(), "GameRoot failed")
 	var menu := load("res://game/v2/menu/V2MainMenu.tscn") as PackedScene
 	_expect(menu != null and menu.can_instantiate(), "Menu failed")
@@ -131,7 +138,14 @@ func _run() -> void:
 	if "--films" in args:
 		var cinema := load("res://game/greyline/transit/cinema.gd")
 		for c in range(1,6):
-			await delivery.projection(c)
+			if c == 5:
+				# A verified assembled OGV survives relaunch. Only cold starts
+				# need to mount the source pack again.
+				var cached: bool = cinema.valid("after_two_taps", "user://field_after_two_taps.ogv")
+				await delivery.projection(c, &"low")
+				_expect(cached or delivery.mounted("epilogue"), "Final replay must use the epilogue pack")
+			else:
+				await delivery.projection(c)
 			var stem := "after_two_taps" if c == 5 else "transit%d%d" % [c, c+1]
 			for ext in ([".ogv"] if c == 5 else [".ogv", "_tail.ogv"]):
 				var movie: String = delivery.movie(stem + ext)

@@ -40,7 +40,7 @@ const EndingLedgerScene := preload("res://game/hud/EndingLedger.tscn")
 const SQUAD_ENTRY_PATH := "res://game/squad/squad_entry.gd"
 ## D-38 V2 main menu (title, vertical list, footer) and its 3D hall backdrop (camera + idle marine).
 const V2MainMenuScene := preload("res://game/v2/menu/V2MainMenu.tscn")
-const MenuBackdropScene := preload("res://game/v2/menu/MenuBackdrop.tscn")
+const StationBackdrop := preload("res://game/v2/menu/StationBackdrop.tscn")
 
 ## Fade to black after a V2 menu choice before the game signal fires (design_v2 §13.2).
 @export var v2_fade_time: float = 0.4
@@ -680,6 +680,14 @@ func _on_v2_menu_visibility() -> void:
 		_detach_backdrop()
 
 
+# The editable menu keeps its equipped Marine. A streamed build must not
+# resolve that tree (or its weapons) until the showcase packs are mounted.
+func _backdrop_scene() -> PackedScene:
+	if get_tree().get_first_node_in_group(&"field_delivery") != null:
+		return StationBackdrop
+	return load("res://game/v2/menu/MenuBackdrop.tscn") as PackedScene
+
+
 ## A chapter with a separate cinematic camera can supply a quay marker.
 ## Classic levels without a marker or intro retain their dark scrim.
 func _attach_backdrop() -> void:
@@ -699,7 +707,7 @@ func _attach_backdrop() -> void:
 		return
 	if not is_instance_valid(_backdrop):
 		var t_inst := Time.get_ticks_usec()
-		_backdrop = MenuBackdropScene.instantiate() as Node3D
+		_backdrop = _backdrop_scene().instantiate() as Node3D
 		_root_mark(&"backdrop_instantiate", t_inst)
 	var t_add := Time.get_ticks_usec()
 	if _backdrop.get_parent() != level:
@@ -717,7 +725,7 @@ func _attach_backdrop() -> void:
 func prepare_backdrop() -> Node3D:
 	if not is_instance_valid(_backdrop):
 		var t_inst := Time.get_ticks_usec()
-		_backdrop = MenuBackdropScene.instantiate() as Node3D
+		_backdrop = _backdrop_scene().instantiate() as Node3D
 		_root_mark(&"backdrop_instantiate", t_inst)
 	return _backdrop
 

@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://game/v2/campaign/armor_upgrade_card.gd" id="1_card"]
 [ext_resource type="PackedScene" path="res://game/v2/hud/ArmorTierBadge.tscn" id="2_badge"]
-[ext_resource type="FontFile" path="res://assets/fonts/noto-serif-sc/font.ttf" id="3_serif"]
-[ext_resource type="FontFile" path="res://assets/fonts/noto-sans-sc/font.ttf" id="4_sans"]
+[ext_resource type="FontFile" path="res://assets/fonts/noto-serif-sc/catalog.ttf" id="3_serif"]
+[ext_resource type="FontFile" path="res://assets/fonts/noto-sans-sc/catalog.ttf" id="4_sans"]
 
 [sub_resource type="StyleBoxFlat" id="CardPanel"]
 bg_color = Color(0.03, 0.05, 0.07, 0.82)

@@ -17,15 +17,15 @@ const TOKENS := {
 	# 字体角色：正文、加粗正文、展示字（标题）、HUD 衬线（拉丁数字 + 中文补字）。路径写项目里的字体文件，
 	# 缺字时依次用 fallback。
 	# 留空或文件不存在时用引擎默认字体，它没有中文。
-	"font_body": "res://assets/fonts/noto-sans-sc/font.ttf",
-	"font_bold": "res://assets/fonts/noto-sans-sc/font.ttf",
-	"font_display": "res://assets/fonts/zcool-qingke-huangyou/font.ttf",
+	"font_body": "res://assets/fonts/noto-sans-sc/catalog.ttf",
+	"font_bold": "res://assets/fonts/noto-sans-sc/catalog.ttf",
+	"font_display": "res://assets/fonts/zcool-qingke-huangyou/catalog.ttf",
 	"font_serif": "res://assets/fonts/cormorant-garamond/font.ttf",
 	"font_fallback": [
-		"res://assets/fonts/noto-serif-sc/font.ttf",
-		"res://assets/fonts/noto-sans-sc/font.ttf",
+		"res://assets/fonts/noto-serif-sc/catalog.ttf",
+		"res://assets/fonts/noto-sans-sc/catalog.ttf",
 		"res://assets/fonts/notosansthai/font.ttf",
-		"res://assets/fonts/notosanskr/font.ttf",
+		"res://assets/fonts/notosanskr/catalog.ttf",
 	],
 
 	# 文字：text* 用在面板上，scene_* 用在直接浮于 3D 画面上的文字

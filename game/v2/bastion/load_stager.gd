@@ -47,12 +47,15 @@ func _process(_delta: float) -> void:
 	if _pending.is_empty():
 		set_process(false)
 		return
+	var film := get_tree().get_first_node_in_group(&"transit_load_budget")
+	if film != null and not film.take_load_slice():
+		return
 	# A staged prop can leave the tree while the player is already moving.
 	# Validate before casting, since a freed object cannot become a Node3D.
 	var node: Variant = _pending.pop_front()
 	if is_instance_valid(node):
 		node.visible = true
-		if not group_small_props:
+		if film != null or not group_small_props:
 			return
 		# Only collect repeated small props from the same authored series.
 		# Leave weapon racks, machines and architecture on separate draws.

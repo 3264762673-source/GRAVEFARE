@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/V2-MARINE/V2-MARINE.tscn" id="2_marine"]
+[ext_resource type="PackedScene" path="res://assets/models/V2-BOLTER/V2-BOLTER.tscn" id="4_bolter"]
+[ext_resource type="PackedScene" path="res://assets/models/V2-CHAINSWORD/V2-CHAINSWORD.tscn" id="5_sword"]
+[ext_resource type="Script" path="res://game/v2/menu/marine_pose.gd" id="11_pose"]
+[ext_resource type="ArrayMesh" path="res://assets/models/FieldRegalia/performer.res" id="12_performer"]
+[ext_resource type="Mesh" path="res://assets/models/FieldRegalia/Lantern.obj" id="13_helm"]
+[ext_resource type="Mesh" path="res://assets/models/Spanwatch/Rivet.res" id="14_plate"]
+[ext_resource type="Shader" path="res://game/induction/regalia.gdshader" id="15_livery"]
+[ext_resource type="PackedScene" path="res://game/seven/helm/Head.tscn" id="seven_Head"]
+[ext_resource type="PackedScene" path="res://game/seven/helm/Chest.tscn" id="seven_Chest"]
+[ext_resource type="PackedScene" path="res://game/seven/helm/Gorget.tscn" id="seven_Gorget"]
+[ext_resource type="PackedScene" path="res://game/seven/harness/Harness.tscn" id="seven_Harness"]
+[ext_resource type="ShaderMaterial" path="res://game/seven/helm/Signal.tres" id="span_glass"]
+[ext_resource type="ShaderMaterial" path="res://game/seven/helm/Porcelain.tres" id="span_coat"]
+
+[sub_resource type="ShaderMaterial" id="Livery"]
+resource_local_to_scene = true
+shader = ExtResource("15_livery")
+shader_parameter/signal_energy = 1.55
+
+[node name="StationDisplay" type="Node3D"]
+
+[node name="Marine" parent="." instance=ExtResource("2_marine")]
+transform = Transform3D(-1.3978748, 0, 0.21912162, 0, 1.41, 0, -0.21912162, 0, -1.3978748, 1.5, 30, -6.2)
+
+[node name="AnimationPlayer" parent="Marine" index="1"]
+callback_mode_process = 2
+
+[node name="char1" parent="Marine/Model/Armature/Skeleton3D" index="0"]
+mesh = ExtResource("12_performer")
+surface_material_override/0 = ExtResource("span_coat")
+
+[node name="ArmsOutPose" type="SkeletonModifier3D" parent="Marine/Model/Armature/Skeleton3D"]
+script = ExtResource("11_pose")
+left_arm_euler = Vector3(0, 0, 4)
+right_arm_euler = Vector3(4, 0, -6)
+left_forearm_euler = Vector3(0, 0, 5)
+right_forearm_euler = Vector3(4, 4, 0)
+
+[node name="Helm" type="BoneAttachment3D" parent="Marine/Model/Armature/Skeleton3D"]
+bone_name = "Head"
+
+[node name="Lantern" type="MeshInstance3D" parent="Marine/Model/Armature/Skeleton3D/Helm"]
+cast_shadow = 0
+mesh = ExtResource("13_helm")
+material_override = SubResource("Livery")
+
+[node name="Plate" type="BoneAttachment3D" parent="Marine/Model/Armature/Skeleton3D"]
+bone_name = "Spine01"
+
+[node name="Belltower" type="MeshInstance3D" parent="Marine/Model/Armature/Skeleton3D/Plate"]
+cast_shadow = 0
+mesh = ExtResource("14_plate")
+material_override = ExtResource("span_glass")
+
+[node name="Head" parent="Marine/Model/Armature/Skeleton3D/Helm" instance=ExtResource("seven_Head")]
+
+[node name="Chest" parent="Marine/Model/Armature/Skeleton3D/Plate" instance=ExtResource("seven_Chest")]
+
+[node name="Gorget" parent="Marine/Model/Armature/Skeleton3D" instance=ExtResource("seven_Gorget")]
+
+[node name="Harness" parent="Marine/Model/Armature/Skeleton3D" instance=ExtResource("seven_Harness")]
+
+[node name="BolterAttach" type="BoneAttachment3D" parent="Marine/Model/Armature/Skeleton3D"]
+bone_name = "RightHand"
+
+[node name="Grip" type="Node3D" parent="Marine/Model/Armature/Skeleton3D/BolterAttach"]
+transform = Transform3D(-36.71416, 80.826355, 34.35367, 16.826387, 43.01856, -83.23027, -86.19714, -26.02899, -30.879581, -0.49127197, 5.767227, -0.2639351)
+
+[node name="Bolter" parent="Marine/Model/Armature/Skeleton3D/BolterAttach/Grip" instance=ExtResource("4_bolter")]
+transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, 0, 0, 0)
+
+[node name="SwordAttach" type="BoneAttachment3D" parent="Marine/Model/Armature/Skeleton3D"]
+bone_name = "LeftHand"
+
+[node name="Grip" type="Node3D" parent="Marine/Model/Armature/Skeleton3D/SwordAttach"]
+transform = Transform3D(12.561252, 76.1997, -68.856155, 3.8032227, 68.97654, 77.02672, 102.630875, -11.882352, 5.5731, 1.6088257, 5.4641094, 1.0616531)
+
+[node name="Chainsword" parent="Marine/Model/Armature/Skeleton3D/SwordAttach/Grip" instance=ExtResource("5_sword")]
+transform = Transform3D(1.04, 0, 0, 0, 1.04, 0, 0, 0, 1.04, 0, 0, 0)
+
+[editable path="Marine"]
+[editable path="Marine/Model"]

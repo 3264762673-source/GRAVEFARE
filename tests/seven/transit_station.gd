@@ -28,7 +28,7 @@ func _route() -> void:
 		_report = {}
 		_tap(buttons[chapter - 2])
 		var seen := false
-		var skipped := chapter == 3
+		var skipped := chapter in [3, 5]
 		var clip := "transit%d%d" % [chapter - 1, chapter]
 		for frame in 600:
 			await RenderingServer.frame_post_draw
@@ -52,8 +52,23 @@ func _route() -> void:
 			var shot := root.get_texture().get_image()
 			u.check(shot.save_png(u.out_dir.path_join(clip + ".png")) == OK, clip + " retained")
 			if skipped:
+				if chapter == 5:
+					for wait_frame in 600:
+						if not is_instance_valid(film) or film.map_ready:
+							break
+						await RenderingServer.frame_post_draw
+				if not is_instance_valid(film):
+					u.check(false, "map readiness cannot retire the projector")
+					return
+				u.check(film.running and film.map_ready == (chapter == 5), "skip timing " + clip)
 				_edge(true)
 				_edge(false)
+				await _draws(1)
+				if chapter == 3:
+					u.check(is_instance_valid(film) and not film.running and film._bar.is_visible_in_tree(),
+							"early skip returns to real loading progress")
+				else:
+					u.check(game._field_cover == null, "late skip goes straight to play")
 			break
 		u.check(seen, "station projected " + clip)
 		if not await _reach_play(chapter, 2400):
@@ -86,6 +101,8 @@ func _fault_reels() -> void:
 	for chapter in range(2, 6):
 		var clip := "transit%d%d" % [chapter - 1, chapter]
 		var local := MOVIES + str(chapter - 1) + str(chapter) + ".ogv"
+		delivery._movies["low_" + clip] = "user://missing.ogv"
+		delivery._movies[clip] = "user://missing.ogv"
 		if chapter == 3:
 			var bytes := FileAccess.get_file_as_bytes(local)
 			bytes[bytes.size() - 20] ^= 1
@@ -106,7 +123,7 @@ func _fault_reels() -> void:
 					paused
 					and game.desktop_input.blocked
 					and film._decoder.stream == null
-					and not film.get_node("%Picture").is_visible_in_tree()
+					and film.get_node("%Picture").texture == null
 					and film._bar.is_visible_in_tree()
 					and film.awaiting_reel == (chapter >= 4)
 			)
@@ -116,7 +133,7 @@ func _fault_reels() -> void:
 				delivery.movie_ready.emit(clip)
 			break
 		u.check(observed, clip + " normal progress while film unavailable")
-		if not await _reach_play(chapter):
+		if not await _reach_play(chapter, 2400):
 			break
 		var expected := ["start", "first", "finish"] if chapter == 5 else ["start", "fail"]
 		u.check(_film_events(chapter) == expected, clip + " terminal phases")

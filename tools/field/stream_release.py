@@ -1,7 +1,8 @@
-"""Prepare a fresh GameWave Schema v2 release copy. No SDK patches or PCK surgery."""
+"""Generate or verify the SDK inputs shared by Studio and local GameWave builds."""
 import argparse
 import collections
 import fnmatch
+import filecmp
 import json
 import math
 import os
@@ -17,6 +18,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from godot_import import copy_export_project
 
 ROOT = Path(__file__).resolve().parents[2]
+CATALOG = "gamewave-resource-packs.json"
+STREAM_ROOT = "game/greyline/quality/StreamRoot.tscn"
+STREAM_AUDIO = "game/greyline/quality/StreamAudio.tscn"
+STATION_SCENE = "game/v2/menu/StationBackdrop.tscn"
 REELS = "assets/client/greyline/reels"
 MAPS = ["game/induction/FieldBelfry.tscn", "game/greyline/foundry/FieldFoundry.tscn",
         "game/greyline/yard/FieldRailyard.tscn", "game/greyline/archive/FieldReliquary.tscn",
@@ -105,35 +110,14 @@ def defer_showcase(target):
     (target / DISPLAY_SCENE).write_text('[gd_scene format=3]\n\n' + ''.join(refs) + '\n'
                                         + livery + '[node name="StationDisplay" type="Node3D"]\n\n'
                                         + nodes + ''.join(editable))
-    backdrop.write_text(base)
+    (target / STATION_SCENE).write_text(base.rstrip() + '\n')
 
 
 def configure(target, local_web=False):
-    # As in the existing private exporter, keep text scenes intact. The
-    # 4.7.2 NativeFixed converter retains dependencies at shutdown.
-    from build_release import prepare_scene_export
-    prepare_scene_export(target)
-    cfg = target / 'export_presets.cfg'
-    lines = cfg.read_text().splitlines()
-    client = True
-    for i,line in enumerate(lines):
-        # Match the local WebFixed import without changing the Android or
-        # hosted source configuration. The Studio desktop exporter rejects
-        # mobile Web texture compression when no ETC2 imports exist.
-        if local_web and line == 'vram_texture_compression/for_mobile=true':
-            lines[i] = 'vram_texture_compression/for_mobile=false'
-        if line.startswith('[preset.2]'):
-            client = False
-        if client and line.startswith('exclude_filter='):
-            # No media transcoding. Only the original unimportable OGV files
-            # are replaced by the release-only, independently mountable reels.
-            lines[i] = line[:-1] + ',assets/client/greyline/cinema/*.ogv,assets/client/greyline/cinema_packs/high/*.ogv,assets/client/greyline/cinema_packs/low/*.ogv,assets/video/*.ogv,addons/gamewave_sdk/*.md"'
-        if client and line.startswith('include_filter='):
-            lines[i] = (line.replace(',assets/video/*.ogv','')
-                        .replace(',assets/client/greyline/cinema/*.ogv','')
-                        .replace(',assets/client/greyline/cinema_packs/high/*.ogv','')
-                        .replace(',assets/client/greyline/cinema_packs/low/*.ogv',''))
-    cfg.write_text('\n'.join(lines)+'\n')
+    if local_web:
+        cfg = target / 'export_presets.cfg'
+        cfg.write_text(cfg.read_text().replace('vram_texture_compression/for_mobile=true',
+                                               'vram_texture_compression/for_mobile=false'))
     # Keep source authoring references in the editable scene only.
     scene = target / 'game/GameRoot.tscn'
     lines = scene.read_text().splitlines()
@@ -142,30 +126,15 @@ def configure(target, local_web=False):
          not any('/'+n+'.ogg"' in line for n in ('menu', 'clear', 'death'))) or
         line.startswith(('kits = Array[AudioStream]', 'riffs = Array[AudioStream]', 'basses = Array[AudioStream]',
                          'chapters = Array[AudioStream]', 'home = ExtResource("score_home")')))]
-    scene.write_text('\n'.join(defer_field_nodes(lines))+'\n')
+    data = '\n'.join(defer_field_nodes(lines)) + '\n'
+    (target / STREAM_ROOT).write_text(data.replace('res://audio/AudioDirector.tscn', 'res://' + STREAM_AUDIO))
     defer_showcase(target)
     # GameRoot._configure_mode mutes the old root/sudo taunts in every
     # campaign chapter. Keep the slot, without loading those seventy takes.
     # ECHO and the campaign's radio use independent players.
     audio = target / 'audio/AudioDirector.tscn'
     lines = defer_field_nodes(audio.read_text().splitlines(), {'VoicePlayer'})
-    audio.write_text('\n'.join(lines) + '\n')
-    # Campaign UI only needs the localized catalog at startup.
-    normal = target / 'assets/fonts/generated/ui_font.tres'
-    normal.write_text('[gd_resource type="FontVariation" format=3]\n'
-                      '[ext_resource type="FontFile" path="res://assets/fonts/noto-sans-sc/font.ttf" id="1"]\n'
-                      '[ext_resource type="FontFile" path="res://assets/fonts/notosanskr/font.ttf" id="2"]\n'
-                      '[ext_resource type="FontFile" path="res://assets/fonts/notosansthai/font.ttf" id="3"]\n'
-                      '[resource]\nbase_font = ExtResource("1")\n'
-                      'fallbacks = Array[Font]([ExtResource("2"), ExtResource("3")])\n')
-    # The boot screen
-    # already has same-family subsets covering the entire translated catalog.
-    boot = target / 'game/v2/menu/BootVeil.tscn'
-    s = boot.read_text().replace('res://assets/fonts/generated/ui_font.tres','res://assets/fonts/notosanskr/font.ttf')
-    s = s.replace('[ext_resource type="Font" path="res://assets/fonts/notosanskr/font.ttf"',
-                  '[ext_resource type="FontFile" path="res://assets/fonts/notosanskr/font.ttf"')
-    s = s.replace('id="font_intl"]','id="font_intl"]\n[ext_resource type="FontFile" path="res://assets/fonts/notosansthai/font.ttf" id="font_thai"]')
-    boot.write_text(s.replace('([ExtResource("font_intl")])','([ExtResource("font_intl"), ExtResource("font_thai")])'))
+    (target / STREAM_AUDIO).write_text('\n'.join(lines)+'\n')
 
 
 def owners(root):
@@ -183,13 +152,13 @@ def owners(root):
             visit(ref,owner)
     # Only the live, lightweight root is required by the station. References
     # from other scripts still preclude chapter-exclusive ownership.
-    visit('game/GameRoot.tscn', 0)
+    visit(STREAM_ROOT, 0)
     station = set(seen)
     visit(DISPLAY_SCENE, 0)
     showcase = set(seen) - station
     # GLB-extracted images and the dynamic bolter trim are not text edges.
     showcase.update(Path(__file__).with_name("station_assets.txt").read_text().splitlines())
-    for path in re.findall(r'instance_placeholder="res://([^"]+)"', (root/'game/GameRoot.tscn').read_text()):
+    for path in re.findall(r'instance_placeholder="res://([^"]+)"', (root / STREAM_ROOT).read_text()):
         visit(path, 0)
     for k in ['game/induction/passage/SouthPassage.tscn', 'game/induction/star_rail.tres',
               'assets/models/FieldGauntlet/V2-ARMS-Field.tscn', 'game/seven/quest/QuestLog.tscn',
@@ -326,7 +295,7 @@ def rules(root):
             path = source.relative_to(root).as_posix()
             if ignore.fullmatch(path) or not source.exists() or any((d/'.gdignore').exists() for d in source.parents if d.is_relative_to(root)):
                 continue
-            if path in ['game/v2/menu/BootVeil.tscn','assets/client/greyline/greyport.png','assets/gamewave-logo.png']:
+            if path in [STREAM_ROOT, STREAM_AUDIO, STATION_SCENE, DISPLAY_SCENE, 'game/v2/menu/BootVeil.tscn','assets/client/greyline/greyport.png','assets/gamewave-logo.png']:
                 continue
             if path.startswith('assets/fonts/') and not path.endswith('.woff2'):
                 continue
@@ -395,32 +364,73 @@ def rules(root):
             packs.append(dict(id=f'{name}_{i:02}', include=sorted(names),
                               retention='core' if name=='station' else 'standard'))
     data = dict(schema_version=2,base_url_argument='--resource-packs-url',packs=packs)
-    (root/'gamewave-resource-packs.json').write_text(json.dumps(data,indent=2)+'\n')
+    (root / CATALOG).write_text(json.dumps(data,indent=2)+'\n')
+
+
+def generate(dst, engine, local_web=False):
+    # Always derive the SDK inputs from authored sources. Never take yesterday's
+    # packed reels or scene copies as an input to today's routing graph.
+    copy_export_project(ROOT, dst, exclude_paths=[ROOT / REELS])
+    shutil.copytree(ROOT / '.gamewave', dst / '.gamewave', ignore=shutil.ignore_patterns("build-source"))
+    shutil.copytree(ROOT / 'addons/gamewave_sdk', dst / 'addons/gamewave_sdk', dirs_exist_ok=True)
+    configure(dst, local_web)
+    prepare(dst, catalog=True)
+    reels(dst, engine)
+    rules(dst)
+    cli = os.environ.get('GAMEWAVE_CLI') or shutil.which('gamewave') or 'gamewave'
+    subprocess.run([cli, 'packs', 'check', '--project', dst], check=True)
+    subprocess.run([cli, 'sdk', 'check', '--project', dst], check=True)
+
+
+def root_inputs(dst, write):
+    # SDK uploads the project root directly. Keep only source-format inputs
+    # here, never .pck files or the compiled Schema v1 resource-packs catalog.
+    files = [STREAM_ROOT, STREAM_AUDIO, STATION_SCENE, DISPLAY_SCENE]
+    files += [p.relative_to(dst).as_posix() for p in sorted((dst / 'assets/fonts').glob('*/catalog.ttf'))]
+    files += [p.relative_to(dst).as_posix() for p in sorted((dst / REELS).glob('*.res'))]
+    files.append(CATALOG)
+    old = {p.relative_to(ROOT).as_posix() for p in (ROOT / REELS).glob('*.res')}
+    if old.difference(files):
+        raise ValueError(f"Review obsolete reel sources: {sorted(old.difference(files))}")
+    stale = []
+    for name in files:
+        source, target = dst / name, ROOT / name
+        if target.is_file() and filecmp.cmp(source, target, shallow=False):
+            continue
+        stale.append(name)
+        if write:
+            target.parent.mkdir(exist_ok=True, parents=True)
+            shutil.copyfile(source, target)
+    if stale and not write:
+        raise ValueError(f"Run stream_release.py --sync-root to refresh {stale}")
+    print('ROOT_INPUTS_OK', len(files), 'updated', len(stale))
 
 
 def main():
-    ap=argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--out',type=Path,required=True)
-    ap.add_argument('--godot',default='godot')
-    ap.add_argument('--local-web',action='store_true', help='Standalone desktop WebFixed diagnostic only')
-    opts=ap.parse_args()
-    dst=opts.out.resolve()
-    if not dst.is_relative_to(ROOT/'tmp') or dst.exists():
-        ap.error('Use a fresh private directory under tmp/')
-    (ROOT/'tmp').mkdir(exist_ok=True)
-    (ROOT/'tmp/.gdignore').touch()
-    copy_export_project(ROOT,dst)
-    shutil.copytree(ROOT/'.gamewave',dst/'.gamewave')
-    # Preserve the complete SDK lock including its .gdignore templates.
-    shutil.copytree(ROOT/'addons/gamewave_sdk',dst/'addons/gamewave_sdk',dirs_exist_ok=True)
-    prepare(dst)
-    reels(dst,opts.godot)
-    configure(dst, opts.local_web)
-    rules(dst)
-    cli = os.environ.get('GAMEWAVE_CLI') or shutil.which('gamewave') or 'gamewave'
-    subprocess.run([cli,'packs','check','--project',dst],check=True)
-    subprocess.run([cli,'sdk','check','--project',dst],check=True)
+    ap = argparse.ArgumentParser(description=__doc__)
+    mode = ap.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--out', type=Path)
+    mode.add_argument('--sync-root', action='store_true', help='Regenerate the versioned Studio source inputs')
+    mode.add_argument('--check-root', action='store_true', help='Detect missing or stale Studio source inputs')
+    ap.add_argument('--godot', default='godot')
+    ap.add_argument('--local-web', action='store_true', help='Standalone desktop WebFixed diagnostic only')
+    opts = ap.parse_args()
+    tmp = ROOT / 'tmp'
+    tmp.mkdir(exist_ok=True)
+    (tmp / '.gdignore').touch()
+    if opts.out:
+        dst = opts.out.resolve()
+        if not dst.is_relative_to(tmp) or dst.exists():
+            ap.error('Use a fresh private directory under tmp/')
+        generate(dst, opts.godot, opts.local_web)
+    else:
+        if opts.local_web:
+            ap.error('--local-web applies only to --out')
+        with tempfile.TemporaryDirectory(dir=tmp) as work:
+            dst = Path(work) / 'source'
+            generate(dst, opts.godot)
+            root_inputs(dst, opts.sync_root)
 
 
-if __name__=='__main__':
+if __name__ == '__main__':
     main()

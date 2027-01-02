@@ -1,9 +1,9 @@
 [gd_resource type="FontVariation" format=3]
 
-[ext_resource type="Font" path="res://assets/fonts/notosanskr/font.ttf" id="fallback_kr"]
+[ext_resource type="Font" path="res://assets/fonts/notosanskr/catalog.ttf" id="fallback_kr"]
 [ext_resource type="Font" path="res://assets/fonts/notosansthai/font.ttf" id="fallback_th"]
-[ext_resource type="FontFile" path="res://assets/fonts/noto-sans-sc/font.ttf" id="1"]
-[ext_resource type="FontVariation" path="res://assets/fonts/generated/ui_font_bold.tres" id="2"]
+[ext_resource type="FontFile" path="res://assets/fonts/noto-sans-sc/catalog.ttf" id="1"]
+[ext_resource type="FontVariation" path="res://assets/fonts/generated/field_font_bold.tres" id="2"]
 
 ; The bundled Korean variable font defaults to Thin (100).
 [sub_resource type="FontVariation" id="korean"]

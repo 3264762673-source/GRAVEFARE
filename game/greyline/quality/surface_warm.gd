@@ -235,10 +235,16 @@ func run(cover: CanvasLayer) -> void:
 	_multi.mesh = sample_mesh
 	_multi.instance_count = 1
 	_multi.set_instance_transform(0, Transform3D.IDENTITY)
+	var film := get_tree().get_first_node_in_group(&"transit_load_budget")
 	var batch_size := 3
 	while _remaining() > _skies.size():
+		while is_instance_valid(film) and not film.take_load_slice():
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return
 		var start := Time.get_ticks_usec()
-		for i in batch_size:
+		var count := 1 if is_instance_valid(film) and film.running else batch_size
+		for i in count:
 			if not _plain.is_empty():
 				_place(_plain.pop_back(), false)
 			elif not _instanced.is_empty():
@@ -262,6 +268,10 @@ func run(cover: CanvasLayer) -> void:
 		batch_size = 2 if took > 125000 else mini(12, batch_size + 2)
 	# Change lens only after geometry samples have been retired.
 	while not _skies.is_empty():
+		while is_instance_valid(film) and not film.take_load_slice():
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return
 		await draw_sky(_skies.pop_back())
 		if not is_inside_tree():
 			return

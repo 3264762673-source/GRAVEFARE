@@ -83,6 +83,9 @@ func _process(delta: float) -> void:
 			begin()
 		return
 	if not _queue.is_empty():
+		var film := get_tree().get_first_node_in_group(&"transit_load_budget")
+		if film != null and not film.take_load_slice():
+			return
 		var path: String = _queue.pop_front()
 		var scene := load(path) as PackedScene
 		held.append(scene)

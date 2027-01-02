@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="Font" path="res://assets/fonts/generated/ui_font.tres" id="font_intl"]
-[ext_resource type="FontFile" path="res://assets/fonts/noto-serif-sc/font.ttf" id="1_serif"]
+[ext_resource type="Font" path="res://assets/fonts/generated/field_font.tres" id="font_intl"]
+[ext_resource type="FontFile" path="res://assets/fonts/noto-serif-sc/catalog.ttf" id="1_serif"]
 
 [sub_resource type="FontVariation" id="Figures"]
 base_font = ExtResource("1_serif")

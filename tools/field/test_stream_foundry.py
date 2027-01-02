@@ -155,7 +155,12 @@ def run(engine, pack, out, flags, later=False, concurrency=None, chunk=262144):
         direct = "--direct" in flags
         groups = {"station", "field", "map2", "later"} if direct else {"station", "field", "map1"}
         groups.add("showcase")
-        optional = {"film2", "film3"} if direct else {"film2"}
+        # The external desktop harness must stay on the low film, whatever
+        # the mounted texture profile. Older exports retain the base reel.
+        tiered = any(p["id"].startswith("cinema-low-t12_") for p in manifest["packs"])
+        optional = {"cinema-low-t12"} if tiered else {"film2", "film3"} if direct else {"film2"}
+        if direct and tiered:
+            groups.add("cinema-low-t12")
         required = {p["id"] for p in manifest["packs"] if p["id"].split("_")[0] in groups}
         allowed = {"/" + p["file"] for p in manifest["packs"]
                    if p["id"].split("_")[0] in groups | optional}

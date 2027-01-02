@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Font" path="res://assets/fonts/notosanskr/font.ttf" id="fallback_kr"]
+[ext_resource type="Font" path="res://assets/fonts/notosanskr/catalog.ttf" id="fallback_kr"]
 [ext_resource type="Font" path="res://assets/fonts/notosansthai/font.ttf" id="fallback_th"]
 [ext_resource type="PackedScene" path="res://game/greyline/through/RouteBoard.tscn" id="10_log"]
 
@@ -9,8 +9,8 @@
 
 [ext_resource type="Script" path="res://game/v2/menu/v2_main_menu.gd" id="1_menu"]
 [ext_resource type="Script" path="res://game/v2/menu/menu_banner.gd" id="2_banner"]
-[ext_resource type="FontFile" path="res://assets/fonts/noto-serif-sc/font.ttf" id="3_serif"]
-[ext_resource type="FontFile" path="res://assets/fonts/noto-sans-sc/font.ttf" id="4_sans"]
+[ext_resource type="FontFile" path="res://assets/fonts/noto-serif-sc/catalog.ttf" id="3_serif"]
+[ext_resource type="FontFile" path="res://assets/fonts/noto-sans-sc/catalog.ttf" id="4_sans"]
 [ext_resource type="FontFile" path="res://assets/fonts/cormorant-garamond/font.ttf" id="5_latin"]
 [ext_resource type="PackedScene" path="res://game/v2/menu/V2MissionSelect.tscn" id="6_select"]
 [ext_resource type="Shader" path="res://game/v2/menu/title_metal.gdshader" id="7_metal"]

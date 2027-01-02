@@ -4,7 +4,9 @@ extends RefCounted
 
 # Reserve the rest of a 30 Hz frame for drawing and input while covered.
 const STEP_USEC := 18000
+const FILM_STEP_USEC := 2000
 const DEPTH := 3
+const STREAM_ROOT := "res://game/greyline/quality/StreamRoot.tscn"
 const STATION_DISPLAY := "res://game/v2/menu/StationDisplay.tscn"
 
 # These scene-owned animation libraries contain only Animation subresources.
@@ -81,6 +83,8 @@ static func mount(parent: Node, path: String) -> Node:
 		if not is_instance_valid(parent) or not parent.is_inside_tree():
 			return null
 	if delivery != null:
+		if path == "res://game/GameRoot.tscn":
+			path = STREAM_ROOT
 		if not await delivery.require_groups(["station"], cover, true):
 			return null
 		if not is_instance_valid(parent) or not parent.is_inside_tree():
@@ -182,6 +186,7 @@ static func _stage(tree: SceneTree, path: String, progress: Callable, current: C
 	await tree.process_frame
 	if not current.is_null() and (not current.is_valid() or not current.call()):
 		return null
+	var film := tree.get_first_node_in_group(&"transit_load_budget")
 	var steps: Array[String] = []
 	var held: Array[Resource] = []
 	var since := Time.get_ticks_usec()
@@ -191,7 +196,14 @@ static func _stage(tree: SceneTree, path: String, progress: Callable, current: C
 		pending = _queue_animations(BELFRY_ANIMATIONS)
 	elif path == STATION_DISPLAY:
 		pending = _queue_animations([BOOT_ANIMATIONS[0]])
-	_collect(path, 0, {}, steps, leaves)
+	var seen := {}
+	# A cold chapter can reach all four shared creatures through a single
+	# mission script preload. Stage their data before loading that script.
+	if film != null and not current.is_null():
+		pending = _queue_animations(BELFRY_ANIMATIONS)
+		for actor in ["FieldXeno", "FieldSpitter", "FieldBloater", "FieldElite"]:
+			_collect("res://game/induction/creatures/" + actor + ".tscn", 0, seen, steps, leaves)
+	_collect(path, 0, seen, steps, leaves)
 	var total := steps.size() + leaves.size()
 	if serial():
 		# The LAN template has no worker pool. Yield between reads, including
@@ -200,7 +212,7 @@ static func _stage(tree: SceneTree, path: String, progress: Callable, current: C
 		leaves.clear()
 	elif not leaves.is_empty():
 		held.resize(leaves.size())
-		var workers := clampi(OS.get_processor_count() - 2, 1, 3)
+		var workers := 1 if film != null else clampi(OS.get_processor_count() - 2, 1, 3)
 		var group := WorkerThreadPool.add_group_task(_load_leaf.bind(leaves, held), leaves.size(), workers)
 		while not WorkerThreadPool.is_group_task_completed(group):
 			# Join this group's leaves even when its consumer has retired.
@@ -217,10 +229,13 @@ static func _stage(tree: SceneTree, path: String, progress: Callable, current: C
 	var budget := 8000 if serial() else STEP_USEC
 	for i in steps.size():
 		var item := steps[i]
-		if Time.get_ticks_usec() - since >= budget:
+		var playing: bool = is_instance_valid(film) and film.running
+		if Time.get_ticks_usec() - since >= (FILM_STEP_USEC if playing else budget):
 			if progress.is_valid():
 				progress.call(float(i + leaves.size()) / total)
 			await tree.process_frame
+			while is_instance_valid(film) and not film.take_load_slice():
+				await tree.process_frame
 			if not current.is_null() and (not current.is_valid() or not current.call()):
 				return null
 			since = Time.get_ticks_usec()

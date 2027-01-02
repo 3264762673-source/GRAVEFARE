@@ -72,9 +72,47 @@ func _weapons_ready() -> bool:
 
 
 func _play(chapter: int) -> bool:
+	var seen := false
+	var mark_ready := false
+	var skip_sent := false
+	var args := OS.get_cmdline_user_args()
+	var last_draw := 0
+	var gaps: Array[int] = []
+	var main_gaps: Array[int] = []
 	var deadline := Time.get_ticks_msec() + 120000
 	while Time.get_ticks_msec() < deadline and not failed:
 		await RenderingServer.frame_post_draw
+		var film := game.get_node_or_null("FieldCover/Transit") as Node
+		if chapter == 2 and film != null and film.running:
+			if not film._focused:
+				film._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+			if not film._window_active:
+				film._notification(Node.NOTIFICATION_WM_WINDOW_FOCUS_IN)
+			if film.first_drawn:
+				var now := Time.get_ticks_usec()
+				if not seen:
+					seen = true
+					var size: Vector2 = film._decoder.get_video_texture().get_size()
+					var expected := Vector2(1920, 1080) if delivery.cinema_tier == &"high" else Vector2(854, 480)
+					print("COLD_MOVIE ", film._decoder.stream.file, " ", size)
+					if delivery._groups.has("cinema-low-t12") and size != expected:
+						return false
+					_mark("video2")
+				if last_draw != 0:
+					gaps.append(now - last_draw)
+					if film.playing_main():
+						main_gaps.append(now - last_draw)
+				last_draw = now
+				if film.map_ready and not mark_ready:
+					mark_ready = true
+					_mark("ready2")
+				if "--revisit" in args and not skip_sent:
+					skip_sent = true
+					for down in [true, false]:
+						var event := InputEventAction.new()
+						event.action = &"tutorial_skip"
+						event.pressed = down
+						Input.parse_input_event(event)
 		if game.field_chapter() != chapter or is_instance_valid(game._field_cover) or game.player == null:
 			continue
 		var orders: Node = game.level.get_node("Orders")
@@ -85,6 +123,17 @@ func _play(chapter: int) -> bool:
 		if not paused and not orders.blocks_play() and not game.desktop_input.blocked \
 				and game.player.camera.current and game.gameplay_hud_visible() and not game.ticket.visible \
 				and game.player.input_owner in [&"desktop", &"touch"] and not game.player.locked:
+			if chapter == 2:
+				if not seen:
+					return false
+				if not main_gaps.is_empty():
+					main_gaps.sort()
+					print("MAIN_GAPS count=", main_gaps.size(), " p95_us=", main_gaps[floori(main_gaps.size() * 0.95)],
+							" max_us=", main_gaps.back(), " above50=", main_gaps.filter(func(g: int) -> bool: return g > 50000).size())
+				if not gaps.is_empty():
+					gaps.sort()
+					print("MOVIE_GAPS count=", gaps.size(), " p95_us=", gaps[floori(gaps.size() * 0.95)],
+							" max_us=", gaps.back(), " above50=", gaps.filter(func(g: int) -> bool: return g > 50000).size())
 			_mark("play%d" % chapter)
 			return delivery.mounted("field") and _weapons_ready() and game.get_node("Player") == game.player \
 					and game.get_node("AudioDirector") is not InstancePlaceholder \

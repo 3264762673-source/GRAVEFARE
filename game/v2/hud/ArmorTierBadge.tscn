@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://game/v2/hud/armor_tier_badge.gd" id="1_badge"]
-[ext_resource type="FontFile" path="res://assets/fonts/noto-serif-sc/font.ttf" id="2_serif"]
+[ext_resource type="FontFile" path="res://assets/fonts/noto-serif-sc/catalog.ttf" id="2_serif"]
 
 [node name="ArmorTierBadge" type="Control"]
 custom_minimum_size = Vector2(30, 30)

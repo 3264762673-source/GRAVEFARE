@@ -43,6 +43,10 @@ window/stretch/aspect="expand"
 window/handheld/orientation=0
 window/stretch/aspect.web="expand"
 
+[editor]
+
+export/convert_text_resources_to_binary=false
+
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/gamewave_sdk/editor/plugin.cfg")

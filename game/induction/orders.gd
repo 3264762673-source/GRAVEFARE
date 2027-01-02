@@ -11,7 +11,6 @@ signal dialogue_hold_changed()
 
 const EchoCopy = preload("res://game/seven/lesson/echo_copy.gd")
 const Story = preload("res://game/induction/last_train_story.gd")
-const Front = preload("res://game/induction/front_line.gd")
 const LINES := [
 	["Fall in", "The belfry is silent. Take the passage on the left.", "Left stick to move · Drag on the right to look", "WASD to move, Shift to sprint"],
 	["First contact", "Movement in the gallery. Fire when the reticle turns red.", "Hold Fire and drag to aim", "Hold {key} to fire, move the mouse to track"],
@@ -118,6 +117,7 @@ var _result_left: float = 0.0
 @onready var transmission: Label = $HudLayer/Transmission
 var _visor: Control
 var _battle: Node3D
+var _front_track: Script
 
 
 func _ready() -> void:
@@ -130,6 +130,9 @@ func _ready() -> void:
 	_radio = $HudLayer/Film/Radio
 	_drama = get_node_or_null("RailDrama")
 	_battle = get_node_or_null("RailDrama/Defence")
+	# Only the opening owns this track. Do not load its rigs for radio calls.
+	if _battle != null:
+		_front_track = _battle.get_script()
 	_camera = $Camera
 	_film_mask = _camera.cull_mask
 	_film_far = _camera.far
@@ -203,25 +206,25 @@ func _front_frame(clock: float, sound: bool) -> void:
 		var yaw := 0.0
 		var pitch := 0.0
 		var tilt := 0.0
-		if clock < Front.WAKE:
+		if clock < _front_track.WAKE:
 			# Follow the breached flanks, then lock on the final sweep.
 			yaw = 0.19*smoothstep(0.1,1.0,clock) - 0.32*smoothstep(1.74,2.53,clock)
 			yaw += 0.69*smoothstep(3.54,4.21,clock) - 1.11*smoothstep(5.87,6.75,clock)
 			yaw += 0.26*smoothstep(8.17,9.52,clock) + 0.55*smoothstep(9.81,11.32,clock)
-			var fall := smoothstep(Front.HIT, Front.HIT+0.85,clock)
-			var age := maxf(0.0,clock-Front.HIT)
+			var fall := smoothstep(_front_track.HIT, _front_track.HIT+0.85,clock)
+			var age := maxf(0.0,clock-_front_track.HIT)
 			pitch = -0.118*(1.0-smoothstep(9.81,11.3,clock)) - fall*0.32
 			pitch += strength*0.09*sin(age*26.0)*exp(-age*4.5)
 			eye.y -= fall*1.2
 			eye.z += 1.1*fall
 			tilt = fall*0.96*roll
-			if clock >= Front.HELMET:
+			if clock >= _front_track.HELMET:
 				var travel: Vector3 = _battle.helmet_travel(clock,strength)
 				eye += travel
 				yaw += atan2(travel.x,5.8+travel.z)
 				tilt += .012*strength*cos(_battle.stride(clock))*(1.-fall)
 			_camera.fov = 72.0+fall*9.0*strength
-			black = maxf(1.0-smoothstep(0.0,0.32,clock), smoothstep(Front.HIT+0.12,Front.DARK,clock))
+			black = maxf(1.0-smoothstep(0.0,0.32,clock), smoothstep(_front_track.HIT+0.12,_front_track.DARK,clock))
 		else:
 			# Wake looking at Finn. The first attempt to rise fails.
 			var wake := smoothstep(13.95,15.42,clock)
@@ -242,7 +245,7 @@ func _front_frame(clock: float, sound: bool) -> void:
 			var blink := smoothstep(15.37,15.65,clock)*(1.0-smoothstep(15.68,16.25,clock))
 			black = maxf(1.0-wake+0.43*blink,smoothstep(59.32,59.7,clock))
 		var local := Transform3D(Basis.from_euler(Vector3(pitch,yaw,tilt)),eye)
-		if clock < Front.HELMET:
+		if clock < _front_track.HELMET:
 			local = _battle.crane(clock)
 			_camera.fov = 53.0 if clock < 3.12 else 61.0
 		_camera.environment = _battle.night
@@ -526,7 +529,7 @@ func _process(delta: float) -> void:
 			_calibration.field_tick(delta, self, show_hint)
 		return
 	var step := minf(delta / maxf(Engine.time_scale, 0.001), 0.075)
-	elapsed = Front.advance(elapsed, step) if index == 0 else elapsed + step
+	elapsed = _front_track.advance(elapsed, step) if index == 0 else elapsed + step
 	var progress: float = clampf(elapsed / _duration, 0.0, 1.0)
 	_sample_timeline(elapsed)
 	if progress >= 1.0:

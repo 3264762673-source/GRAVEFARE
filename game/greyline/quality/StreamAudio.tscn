@@ -1,0 +1,109 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://audio/audio_director.gd" id="1_dir"]
+[ext_resource type="Resource" path="res://audio/sfx/SfxLibrary.tres" id="2_lib"]
+[ext_resource type="PackedScene" path="res://audio/ambience/AmbiencePlayer.tscn" id="4_ambience"]
+[ext_resource type="PackedScene" path="res://audio/enemies/EnemyVoices.tscn" id="5_enemy_voices"]
+
+[ext_resource type="AudioStream" path="res://audio/field_takes/body0.wav" id="take_body0"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/body1.wav" id="take_body1"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/bolt.wav" id="take_bolt"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/carbine.wav" id="take_carbine"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/catch.wav" id="take_catch"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/clank.wav" id="take_clank"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/dive.wav" id="take_dive"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/dry.wav" id="take_dry"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/fabric.wav" id="take_fabric"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/flight.wav" id="take_flight"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/ground.wav" id="take_ground"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/heavy.wav" id="take_heavy"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/jaw.wav" id="take_jaw"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/key.wav" id="take_key"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/latch.wav" id="take_latch"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/mag.wav" id="take_mag"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/marksman.wav" id="take_marksman"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/pistol.wav" id="take_pistol"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/pump.wav" id="take_pump"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/rifle0.wav" id="take_rifle0"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/rifle1.wav" id="take_rifle1"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/rifle2.wav" id="take_rifle2"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/seat.wav" id="take_seat"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/shards.wav" id="take_shards"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/shell.wav" id="take_shell"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/sidearm.wav" id="take_sidearm"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/snap.wav" id="take_snap"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/steel0.wav" id="take_steel0"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/steel1.wav" id="take_steel1"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/steel2.wav" id="take_steel2"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/step0.wav" id="take_step0"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/step1.wav" id="take_step1"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/step2.wav" id="take_step2"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/swing.wav" id="take_swing"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/wet.wav" id="take_wet"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/wood.wav" id="take_wood"]
+
+[node name="AudioDirector" type="Node"]
+script = ExtResource("1_dir")
+library = ExtResource("2_lib")
+field_takes = Dictionary[StringName, Array]({
+&"ak_bolt": [ExtResource("take_bolt")],
+&"ak_mag_in": [ExtResource("take_seat")],
+&"ak_mag_out": [ExtResource("take_mag")],
+&"ak_mech_low": [ExtResource("take_catch")],
+&"ak_shot": [ExtResource("take_rifle0"), ExtResource("take_rifle1")],
+&"axe_hit": [ExtResource("take_body0")],
+&"axe_swing": [ExtResource("take_swing")],
+&"bolter_shot": [ExtResource("take_carbine"), ExtResource("take_rifle0"), ExtResource("take_rifle1")],
+&"chaingun_shot": [ExtResource("take_rifle0"), ExtResource("take_rifle1")],
+&"dbs_shot": [ExtResource("take_rifle2"), ExtResource("take_heavy")],
+&"door_close": [ExtResource("take_clank")],
+&"door_locked": [ExtResource("take_latch")],
+&"door_open": [ExtResource("take_bolt")],
+&"dry_fire": [ExtResource("take_dry")],
+&"footstep_floor": [ExtResource("take_step0"), ExtResource("take_step1"), ExtResource("take_step2")],
+&"footstep_metal": [ExtResource("take_steel0"), ExtResource("take_steel1"), ExtResource("take_steel2")],
+&"glock_bolt": [ExtResource("take_bolt")],
+&"glock_mag_in": [ExtResource("take_seat")],
+&"glock_mag_out": [ExtResource("take_mag")],
+&"glock_mech": [ExtResource("take_catch")],
+&"glock_mech_low": [ExtResource("take_catch")],
+&"glock_shot": [ExtResource("take_pistol")],
+&"grenade_bounce": [ExtResource("take_shards")],
+&"grenade_shot": [ExtResource("take_heavy")],
+&"heavy_minigun_shot": [ExtResource("take_rifle1"), ExtResource("take_rifle0")],
+&"hit_flesh_heavy": [ExtResource("take_body1"), ExtResource("take_body0")],
+&"hit_flesh_light": [ExtResource("take_body0"), ExtResource("take_body1")],
+&"kick_hit": [ExtResource("take_body1")],
+&"kick_swing": [ExtResource("take_swing")],
+&"land": [ExtResource("take_ground")],
+&"laseraxe_hit": [ExtResource("take_body1")],
+&"laseraxe_swing": [ExtResource("take_dive")],
+&"melee_crack": [ExtResource("take_wood")],
+&"mp133_pump": [ExtResource("take_pump")],
+&"mp133_shell_in": [ExtResource("take_shell")],
+&"mp133_shot": [ExtResource("take_heavy")],
+&"pickup_ammo": [ExtResource("take_mag")],
+&"plasma_hit": [ExtResource("take_wet")],
+&"plasma_shot": [ExtResource("take_flight")],
+&"rail_shot": [ExtResource("take_marksman")],
+&"revolver_shot": [ExtResource("take_sidearm")],
+&"rocket_shot": [ExtResource("take_dive")],
+&"saw_bite": [ExtResource("take_jaw")],
+&"ui_back": [ExtResource("take_dry")],
+&"ui_confirm": [ExtResource("take_latch")],
+&"ui_move": [ExtResource("take_snap")],
+&"ui_rank": [ExtResource("take_seat")],
+&"ui_tally": [ExtResource("take_key")],
+&"weapon_get": [ExtResource("take_seat")],
+&"weapon_switch": [ExtResource("take_fabric")]
+})
+
+[node name="AmbienceSlot" type="Node" parent="."]
+
+[node name="AmbiencePlayer" parent="AmbienceSlot" instance=ExtResource("4_ambience")]
+
+[node name="EnemyVoices" parent="AmbienceSlot" instance=ExtResource("5_enemy_voices")]
+
+[node name="VoiceSlot" type="Node" parent="."]
+
+[node name="VoicePlayer" parent="VoiceSlot" instance_placeholder="res://audio/voice/VoicePlayer.tscn"]

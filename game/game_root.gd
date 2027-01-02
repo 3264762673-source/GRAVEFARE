@@ -768,12 +768,7 @@ func field_chapter() -> int:
 
 
 func cinema_quality_tier() -> StringName:
-	var selected: StringName = settings.quality
-	if selected == &"auto":
-		selected = graphics.tier
-	if selected == &"medium":
-		selected = &"low"
-	return selected if selected in [&"high", &"low"] else &"high"
+	return _delivery.cinema_tier if is_instance_valid(_delivery) else &"low"
 
 
 ## The pressure release owns a brief paused interval before the ticket exists.
@@ -787,25 +782,25 @@ func _held_furnace() -> bool:
 
 ## Only the streamed export uses placeholders. Keep the original node names,
 ## sibling order and menu instance, including its saved settings and ticket.
-func _mount_field_nodes(request: int) -> bool:
-	if player != null:
-		return true
-	var slots: Array[InstancePlaceholder] = []
-	var scenes: Array[PackedScene] = []
+func _read_field_nodes(request: int) -> Dictionary[InstancePlaceholder, PackedScene]:
+	var prepared: Dictionary[InstancePlaceholder, PackedScene] = {}
 	# The readout binds to both the player and RelayCast in _ready.
 	for path in ["Player", "EffectsDirector", "StrikeRack", "FieldEdge",
 			"AudioDirector", "RelayCast", "HudLayer/ImpactReadout"]:
 		var slot := get_node(path) as InstancePlaceholder
 		if slot == null:
 			push_error("Missing field placeholder " + path)
-			return false
+			return {}
 		var scene := await MobileEntry._stage(get_tree(), slot.get_instance_path(), Callable()) as PackedScene
 		if not is_inside_tree() or request != _field_request or scene == null or not scene.can_instantiate():
-			return false
-		slots.append(slot)
-		scenes.append(scene)
-	for i in slots.size():
-		slots[i].create_instance(true, scenes[i])
+			return {}
+		prepared[slot] = scene
+	return prepared
+
+
+func _mount_field_nodes(prepared: Dictionary[InstancePlaceholder, PackedScene]) -> void:
+	for slot: InstancePlaceholder in prepared:
+		slot.create_instance(true, prepared[slot])
 	player = $Player
 	desktop_input = $Player/DesktopInput
 	_bind_field_player()
@@ -813,7 +808,6 @@ func _mount_field_nodes(request: int) -> bool:
 	_apply_setting(&"quality")
 	if _mobile_entry:
 		_prefetch_hands()
-	return true
 
 
 ## A split build waits for the shared field packs before reading gauntlets.
@@ -919,12 +913,20 @@ func _read_scene(path: String, chapter: int = 0, from: int = 0, selected: bool =
 	var showing := selected or (from > 0 and chapter == from + 1 and _departing(from, level))
 	var covered := (_delivery != null and chapter > 0) or showing or chapter >= 3 or (chapter > 0 and (_mobile_entry or OS.has_feature("web")))
 	var current := Callable()
+	var prepared: Dictionary[InstancePlaceholder, PackedScene] = {}
+	var transit: Node
 	var has_cover := covered and boot_veil_scene != null and DisplayServer.get_name() != "headless"
 	if not has_cover and _delivery != null and chapter > 0:
 		if not await _delivery.require_groups(["field", "map%d" % chapter], null, false):
 			return null
-		if not is_inside_tree() or request != _field_request or not await _mount_field_nodes(request):
+		if not is_inside_tree() or request != _field_request:
 			return null
+		if player == null:
+			prepared = await _read_field_nodes(request)
+			if prepared.is_empty():
+				return null
+			_mount_field_nodes(prepared)
+			prepared.clear()
 		$CampaignScore.prepare_chapter(chapter)
 	if has_cover:
 		menus.field_loading = true
@@ -935,28 +937,35 @@ func _read_scene(path: String, chapter: int = 0, from: int = 0, selected: bool =
 		add_child(_field_cover)
 		_field_cover.get_node("Veil").mouse_filter = Control.MOUSE_FILTER_STOP
 		_field_progress(0.0)
-		if _delivery != null and chapter > 0:
-			if not await _delivery.require_groups(["field", "map%d" % chapter], _field_cover, false):
-				return null
-			if not is_inside_tree() or request != _field_request or not is_instance_valid(_field_cover):
-				return null
-			if not await _mount_field_nodes(request):
-				return null
-			$CampaignScore.prepare_chapter(chapter)
-			# Cinema is optional presentation. Start it only after the playable map
-			# groups are ready so a stalled reel can never block chapter entry.
-			if showing:
-				_delivery.projection(chapter - 1, cinema_quality_tier(), false)
-		if _web_programs != null:
-			_web_programs.cover(chapter, _field_cover)
 		if showing:
 			_field_staging(true)
 			current = _reading_from.bind(request, _field_cover, from, level)
-			var transit: Node = load("res://game/greyline/transit/Transit.tscn").instantiate()
+			var tier := cinema_quality_tier()
+			if _delivery != null:
+				_delivery.projection(chapter - 1, tier)
+			transit = load("res://game/greyline/transit/Transit.tscn").instantiate()
 			_field_cover.add_child(transit)
-			transit.begin(chapter, campaign_metrics, touch)
-			# Let a decoded frame reach the screen before any blocking work.
-			# A missing or stalled projector yields to the regular loading bar.
+			transit.begin(chapter, campaign_metrics, touch, tier)
+		if _delivery != null and chapter > 0:
+			if not await _delivery.require_groups(["field", "map%d" % chapter], _field_cover, false):
+				if showing and is_instance_valid(_delivery) and request == _field_request:
+					_delivery.cancel_projection()
+				return null
+			if not is_inside_tree() or request != _field_request or not is_instance_valid(_field_cover):
+				return null
+			if player == null:
+				prepared = await _read_field_nodes(request)
+				if prepared.is_empty():
+					return null
+				if not showing:
+					_mount_field_nodes(prepared)
+					prepared.clear()
+			$CampaignScore.prepare_chapter(chapter)
+		if _web_programs != null:
+			_web_programs.cover(chapter, _field_cover)
+		if showing:
+			# An in-flight movie must not stall map loading. Once decoding,
+			# submit its first frame before staging more scene resources.
 			while true:
 				await RenderingServer.frame_post_draw
 				if not current.call():
@@ -1000,6 +1009,21 @@ func _read_scene(path: String, chapter: int = 0, from: int = 0, selected: bool =
 		await RenderingServer.frame_post_draw
 		if not is_inside_tree() or request != _field_request:
 			return null
+	# First entry from the station still has to create the entire FPS rig.
+	# Read both the rig and map during the main clip, but leave unsliceable
+	# GPU work for the ambient loop. Warm transfers can stage immediately.
+	if scene != null and not prepared.is_empty():
+		while is_instance_valid(transit) and transit.playing_main():
+			await get_tree().process_frame
+			if not current.call():
+				return null
+		if not current.call():
+			return null
+		_mount_field_nodes(prepared)
+		while _prefetching:
+			await get_tree().process_frame
+			if not current.call():
+				return null
 	_loading_audio_scene = false
 	if not current.is_null() and not current.call():
 		return null
@@ -1142,7 +1166,10 @@ func _enter_induction(path: String, chapter: int, bookmark: StringName, from: in
 				_close_field_cover()
 	# The current reel keeps its opportunity until the map takes over.
 	if is_inside_tree() and request == _field_request and is_instance_valid(_delivery) and field_chapter() == chapter:
-		_delivery.projection(chapter, cinema_quality_tier(), false)
+		# The first transfer is free. Wait for ticket approval before fetching
+		# any paid destination. The final chapter retains its own epilogue.
+		if chapter == 1 or chapter == 5:
+			_delivery.projection(chapter, cinema_quality_tier())
 
 
 # These use vertex layouts and surface flags that the shared enamel quad
@@ -1294,16 +1321,18 @@ func _finish_field_draws() -> void:
 	if $CampaignScore.web_audio:
 		$CampaignScore.enter(chapter)
 	if is_instance_valid(transit):
+		# Keep ownership even if the map finishes before the first video byte.
+		transit.map_ready = true
+		if transit.running:
+			await transit.closed
+			if not is_inside_tree() or level != target or cover != _field_cover:
+				return
 		# Polling bypasses GUI consumption. Retire continuous actions and
 		# contacts before returning control, including a held skip click.
 		for action: StringName in [&"move_forward", &"move_back", &"move_left", &"move_right", &"sprint", &"fire", &"aim"]:
 			if Input.is_action_pressed(action):
 				Input.action_release(action)
 		player.weapons.clear_field_requests()
-		# Cinema is optional presentation. Once the map and its first draw are
-		# ready, hand control back immediately instead of making the full reel
-		# duration part of chapter loading. The same decoded reel remains
-		# available for explicit playback and retry paths.
 	_close_field_cover("finish")
 	_field_staging(false)
 

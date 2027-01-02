@@ -9,7 +9,7 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 
 
-def prepare(root: Path):
+def prepare(root: Path, *, catalog=False):
     fonts = root / "assets/fonts"
     text = (root / 'localization/messages.json').read_text()
     chars = set(text)
@@ -18,7 +18,7 @@ def prepare(root: Path):
             if file.suffix in ('.gd','.tscn','.json'):
                 chars.update(file.read_text())
     unicodes = set(map(ord, chars)) | set(range(0x250)) | set(range(0xe00,0xe80))
-    for path in sorted(fonts.rglob('*.ttf')):
+    for path in sorted(fonts.glob('*/font.ttf')):
         if path.stat().st_size < 2_000_000:
             continue
         original = TTFont(path, recalcTimestamp=False)
@@ -30,9 +30,13 @@ def prepare(root: Path):
         worker = subset.Subsetter(options=options)
         worker.populate(unicodes=needed)
         worker.subset(original)
+        if catalog:
+            path = path.with_name("catalog.ttf")
         original.save(path)
         assert needed <= set(TTFont(path).getBestCmap())
         print(path, len(needed), path.stat().st_size)
+    if catalog:
+        return
     config = root / '.gamewave/fonts.json'
     plan = json.loads(config.read_text())
     for font in plan['fonts']:
